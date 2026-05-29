@@ -15,7 +15,8 @@ function createWindow() {
         title: '看剧助手',
         webPreferences: {
             nodeIntegration: false,
-            contextIsolation: true
+            contextIsolation: true,
+            webviewTag: true
         }
     });
 
