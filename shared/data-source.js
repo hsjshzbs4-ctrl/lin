@@ -1,59 +1,91 @@
 // data-source.js - 数据源模块
-// 职责：对接 TVmaze API，获取剧集列表、详情、搜索
-// API 文档：https://www.tvmaze.com/api
+// 职责：合并 TVmaze API（海外剧）+ 本地数据库（国产剧），统一对外接口
 
 var TV_MAZE_API = 'https://api.tvmaze.com';
 
 /**
- * 获取热门剧集列表（按评分排序）
+ * 判断 ID 是否为国产剧（负数 ID）
+ * @param {number} id
+ * @returns {boolean}
+ */
+function isChineseShowId(id) {
+    return id < 0;
+}
+
+/**
+ * 获取热门剧集列表（国产剧 + 海外剧合并，国产剧在前）
  * @returns {Promise<Array>} 剧集列表数组
  */
 function getShowList() {
+    // 先加入国产剧
+    var chineseList = getChineseShowList();
+
+    // 尝试获取海外剧
     var url = TV_MAZE_API + '/shows?page=0';
     return fetch(url)
         .then(function (response) {
             if (!response.ok) {
-                throw new Error('网络请求失败：' + response.status);
+                // 海外 API 挂了也不影响国产剧展示
+                return [];
             }
             return response.json();
         })
         .then(function (shows) {
-            // 按评分从高到低排序，取前 50 条
             shows.sort(function (a, b) {
                 return (b.rating.average || 0) - (a.rating.average || 0);
             });
-            return shows.slice(0, 50).map(formatShowItem);
+            var overseas = shows.slice(0, 30).map(formatShowItem);
+            // 国产剧在前，海外剧在后
+            return chineseList.concat(overseas);
+        })
+        .catch(function () {
+            // 网络故障时，至少返回国产剧
+            return chineseList;
         });
 }
 
 /**
- * 搜索剧集
+ * 搜索剧集（同时搜索国产剧和海外剧）
  * @param {string} keyword - 搜索关键词
  * @returns {Promise<Array>} 搜索结果列表
  */
 function searchShows(keyword) {
+    // 先搜索国产剧
+    var chineseResults = searchChineseShows(keyword);
+
+    // 同时搜索海外剧
     var url = TV_MAZE_API + '/search/shows?q=' + encodeURIComponent(keyword);
     return fetch(url)
         .then(function (response) {
             if (!response.ok) {
-                throw new Error('搜索失败：' + response.status);
+                return chineseResults;
             }
             return response.json();
         })
         .then(function (results) {
-            return results.map(function (item) {
+            var overseas = results.map(function (item) {
                 return formatShowItem(item.show);
             });
+            // 国产匹配在前
+            return chineseResults.concat(overseas);
+        })
+        .catch(function () {
+            return chineseResults;
         });
 }
 
 /**
  * 获取剧集详情（包含分集列表）
- * @param {number} showId - 剧集 ID
+ * @param {number} showId - 剧集 ID（负数为国产剧）
  * @returns {Promise<Object>} 剧集详情对象
  */
 function getShowDetail(showId) {
-    // 同时获取基本信息 + 分集列表
+    // 国产剧走本地数据库
+    if (isChineseShowId(showId)) {
+        return getChineseShowDetail(showId);
+    }
+
+    // 海外剧走 TVmaze API
     var showUrl = TV_MAZE_API + '/shows/' + showId;
     var episodesUrl = TV_MAZE_API + '/shows/' + showId + '/episodes';
 
@@ -74,6 +106,7 @@ function getShowDetail(showId) {
             premieredDate: show.premiered || '',
             rating: show.rating ? show.rating.average : null,
             officialSite: show.officialSite || '',
+            source: 'overseas',
             episodes: episodes.map(function (ep) {
                 return {
                     id: ep.id,
@@ -104,7 +137,7 @@ function getImageUrl(imageObj) {
 }
 
 /**
- * 将 API 返回的原始剧集数据格式化为统一结构
+ * 将 TVmaze API 返回的原始剧集数据格式化为统一结构
  * @param {Object} show - API 原始数据
  * @returns {Object} 格式化后的剧集简要信息
  */
@@ -117,6 +150,7 @@ function formatShowItem(show) {
         genres: show.genres || [],
         rating: show.rating ? show.rating.average : null,
         status: show.status || '未知',
-        premieredDate: show.premiered || ''
+        premieredDate: show.premiered || '',
+        source: 'overseas'
     };
 }

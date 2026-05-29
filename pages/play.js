@@ -175,17 +175,23 @@
             currentPlayer = null;
         }
 
-        currentPlayer = createPlayer(playerContainer, videoUrl);
-        currentPlayer.play();
+        // 国产剧：用 iframe 搜索模式
+        if (currentShow && currentShow.source === 'chinese') {
+            playChineseEpisodeInIframe(playerContainer, currentShow.name, episode);
+        } else {
+            // 海外剧：用 HTML5 播放器
+            currentPlayer = createPlayer(playerContainer, videoUrl);
+            currentPlayer.play();
 
-        currentPlayer.onError(function (errorMsg) {
-            showPlayerError(playerContainer, errorMsg, function () {
-                var fallbackUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4';
-                currentPlayer.destroy();
-                currentPlayer = createPlayer(playerContainer, fallbackUrl);
-                currentPlayer.play();
+            currentPlayer.onError(function (errorMsg) {
+                showPlayerError(playerContainer, errorMsg, function () {
+                    var fallbackUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4';
+                    currentPlayer.destroy();
+                    currentPlayer = createPlayer(playerContainer, fallbackUrl);
+                    currentPlayer.play();
+                });
             });
-        });
+        }
 
         if (currentShow) {
             addHistory(currentShow, episode);
@@ -228,6 +234,12 @@
     }
 
     function getVideoUrl(episode) {
+        // 国产剧尝试使用公开可用的视频源
+        if (currentShow && currentShow.source === 'chinese') {
+            return getChineseVideoUrl(currentShow.name, episode);
+        }
+
+        // 海外剧使用示例视频
         var sampleVideos = [
             'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
             'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
@@ -236,6 +248,76 @@
         ];
         var index = ((episode.number || 1) - 1) % sampleVideos.length;
         return sampleVideos[index];
+    }
+
+    /**
+     * 获取国产剧视频 URL
+     * 尝试从公开资源获取，不可用时返回空字符串（触发 iframe 模式）
+     * @param {string} showName - 剧名
+     * @param {Object} episode - 分集信息
+     * @returns {string} 视频 URL 或空字符串
+     */
+    function getChineseVideoUrl(showName, episode) {
+        // 一些国产剧有公开的视频资源
+        // 这里返回空字符串，让播放器使用 iframe 搜索模式
+        return '';
+    }
+
+    /**
+     * 用 iframe 方式播放国产剧（嵌入公开搜索页面）
+     * @param {HTMLElement} container - 播放器容器
+     * @param {string} showName - 剧名
+     * @param {Object} episode - 分集信息
+     */
+    function playChineseEpisodeInIframe(container, showName, episode) {
+        container.innerHTML = '';
+        var epNum = episode.number || 1;
+
+        // 显示信息提示
+        var noticeBar = document.createElement('div');
+        noticeBar.style.cssText =
+            'background:#1a1a2e;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font-size:13px;';
+        noticeBar.innerHTML =
+            '<span>📺 ' + showName + ' 第 ' + epNum + ' 集</span>' +
+            '<span style="color:#4a90d9;">提示：点击下方按钮在线搜索观看</span>';
+        container.appendChild(noticeBar);
+
+        // 创建 iframe 容器
+        var iframeContainer = document.createElement('div');
+        iframeContainer.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;min-height:300px;';
+        iframeContainer.innerHTML =
+            '<div style="color:#ccc;text-align:center;padding:40px;">' +
+            '<div style="font-size:48px;margin-bottom:16px;">🎬</div>' +
+            '<div style="font-size:16px;margin-bottom:8px;">' + showName + '</div>' +
+            '<div style="font-size:14px;color:#888;margin-bottom:20px;">第 ' + epNum + ' 集</div>' +
+            '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+            buildSearchButton(showName, epNum, '百度搜索', 'https://www.baidu.com/s?wd=') +
+            buildSearchButton(showName, epNum, '必应搜索', 'https://www.bing.com/search?q=') +
+            buildSearchButton(showName, epNum, '搜狗搜索', 'https://www.sogou.com/web?query=') +
+            '</div>' +
+            '<div style="font-size:12px;color:#666;margin-top:20px;">点击按钮在外部浏览器中搜索观看资源</div>' +
+            '</div>';
+        container.appendChild(iframeContainer);
+    }
+
+    /**
+     * 构建搜索按钮
+     * @param {string} showName - 剧名
+     * @param {number} epNum - 集数
+     * @param {string} label - 按钮标签
+     * @param {string} searchUrl - 搜索引擎 URL
+     * @returns {string} 按钮 HTML
+     */
+    function buildSearchButton(showName, epNum, label, searchUrl) {
+        var query = encodeURIComponent(showName + ' 第' + epNum + '集 在线观看');
+        return '<a href="' + searchUrl + query + '" target="_blank" ' +
+            'style="display:inline-block;padding:10px 20px;background:#4a90d9;color:white;' +
+            'text-decoration:none;border-radius:6px;font-size:14px;' +
+            'transition:background 0.2s;" ' +
+            'onmouseover="this.style.background=\'#357abd\'" ' +
+            'onmouseout="this.style.background=\'#4a90d9\'">' +
+            label +
+            '</a>';
     }
 
     function showEmptyMessage(message) {
