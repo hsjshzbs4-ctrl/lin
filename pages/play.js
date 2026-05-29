@@ -274,27 +274,172 @@
         // 重置容器样式
         container.style.maxHeight = 'none';
         container.style.aspectRatio = 'auto';
-        container.style.height = '60vh';
+        container.style.height = '65vh';
 
         // 显示加载状态
         container.innerHTML =
             '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0a14;color:#ccc;">' +
             '<div class="spinner" style="margin-bottom:16px;"></div>' +
-            '<div style="font-size:14px;">正在搜索 ' + showName + ' 第' + epNum + '集...</div>' +
+            '<div style="font-size:14px;">正在搜索 ' + showName + ' 第' + epNum + '集...（Puppeteer 爬虫）</div>' +
             '</div>';
 
-        // 通过 preload 调用主进程搜索（Node.js 无 CORS 限制，支持标题严格匹配）
-        window.videoSearch.search(showName, epNum).then(function (result) {
-            if (result.type === 'bilibili' && result.url) {
-                // 成功匹配到 B站视频
-                embedBilibiliPlayer(container, result.url, result.bvid, showName, episode);
+        // 通过 preload 调用主进程 Puppeteer 爬虫
+        window.videoSearch.search(showName, epNum).then(function (results) {
+            if (!results || results.length === 0) {
+                fallbackToWebview(container, showName, episode);
+                return;
+            }
+
+            var first = results[0];
+
+            // 爬虫提取到的 iframe/视频直链 → 直接嵌入播放
+            if (first.type === 'iframe') {
+                embedIframePlayer(container, first.url, first.allUrls || [], showName, episode);
+            } else if (first.type === 'direct') {
+                embedDirectVideo(container, first.url, showName, episode);
+            } else if (first.type === 'webpage') {
+                // 视频页面：用 webview 直接加载（是具体集数页，不是搜索页）
+                loadWebviewWithResults(container, showName, episode, [first]);
+            } else if (first.type === 'bilibili') {
+                embedBilibiliPlayer(container, first.url, first.bvid, showName, episode);
             } else {
-                // 未匹配到，降级为 webview 搜索
                 fallbackToWebview(container, showName, episode);
             }
         }).catch(function () {
             fallbackToWebview(container, showName, episode);
         });
+    }
+
+    /**
+     * 嵌入 iframe 播放器（爬虫提取到的视频 iframe 地址）
+     * 只嵌入播放器 iframe，不是整个网页
+     */
+    function embedIframePlayer(container, iframeUrl, allUrls, showName, episode) {
+        container.innerHTML = '';
+        container.style.background = '#000';
+
+        // 顶部切换条
+        var toolbar = document.createElement('div');
+        toolbar.style.cssText =
+            'background:#1a1a2e;color:#fff;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;flex-wrap:wrap;gap:4px;';
+        var btnHtml = '<span style="white-space:nowrap;">▶ ' + showName + ' 第' + (episode.number || 1) + '集</span>';
+
+        // 多个备选源切换按钮
+        if (allUrls && allUrls.length > 1) {
+            for (var i = 0; i < allUrls.length; i++) {
+                var style = (i === 0) ? ' style="background:#4a90d9;color:#fff;"' : '';
+                btnHtml += '<button class="webview-source-btn"' + style +
+                    ' data-url="' + allUrls[i] + '">源' + (i + 1) + '</button>';
+            }
+        }
+        toolbar.innerHTML = btnHtml;
+        container.appendChild(toolbar);
+
+        // iframe 嵌入视频播放器
+        var iframe = document.createElement('iframe');
+        iframe.id = 'videoIframe';
+        iframe.src = iframeUrl;
+        iframe.style.cssText = 'flex:1;width:100%;border:none;';
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media');
+        container.appendChild(iframe);
+
+        // 绑定切换按钮
+        var buttons = toolbar.querySelectorAll('.webview-source-btn');
+        for (var b = 0; b < buttons.length; b++) {
+            buttons[b].addEventListener('click', function () {
+                var url = this.getAttribute('data-url');
+                var f = document.getElementById('videoIframe');
+                if (f) f.src = url;
+                var allBtns = toolbar.querySelectorAll('.webview-source-btn');
+                for (var a = 0; a < allBtns.length; a++) {
+                    allBtns[a].style.background = 'transparent';
+                    allBtns[a].style.color = '#4a90d9';
+                }
+                this.style.background = '#4a90d9';
+                this.style.color = '#fff';
+            });
+        }
+    }
+
+    /**
+     * 嵌入 mp4/m3u8 直链播放
+     */
+    function embedDirectVideo(container, videoUrl, showName, episode) {
+        // 如果是 m3u8，需要特殊播放器，这里简化处理：用 iframe 包装
+        if (videoUrl.indexOf('.m3u8') !== -1) {
+            // 用 video.js 或其他 HLS 播放器的 iframe 包装
+            var iframeHtml = '<html><body style=\"margin:0;background:#000;\">' +
+                '<video src=\"' + videoUrl + '\" controls autoplay ' +
+                'style=\"width:100%;height:100%;\" playsinline></video></body></html>';
+            container.innerHTML = '';
+            container.style.background = '#000';
+            var iframe = document.createElement('iframe');
+            iframe.src = 'data:text/html;charset=utf-8,' + encodeURIComponent(iframeHtml);
+            iframe.style.cssText = 'flex:1;width:100%;border:none;';
+            iframe.setAttribute('allowfullscreen', 'true');
+            container.appendChild(iframe);
+        } else {
+            // mp4 直链用 HTML5 播放器
+            currentPlayer = createPlayer(container, videoUrl);
+            currentPlayer.play();
+        }
+    }
+
+    /**
+     * 用 webview 加载搜索结果页
+     * 自动加载第一个结果，顶部提供源切换按钮
+     */
+    function loadWebviewWithResults(container, showName, episode, results) {
+        container.innerHTML = '';
+        var epNum = episode.number || 1;
+
+        if (results.length === 0) {
+            fallbackToWebview(container, showName, episode);
+            return;
+        }
+
+        // 顶部源切换工具条
+        var toolbar = document.createElement('div');
+        toolbar.style.cssText =
+            'background:#1a1a2e;color:#fff;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;overflow-x:auto;';
+        var btnHtml = '<span style="margin-right:8px;white-space:nowrap;">▶ ' + showName + ' 第' + epNum + '集</span>';
+        for (var i = 0; i < results.length; i++) {
+            var activeClass = (i === 0) ? ' style="background:#4a90d9;color:#fff;"' : '';
+            btnHtml += '<button class="webview-source-btn"' + activeClass +
+                ' data-url="' + results[i].url + '" data-index="' + i + '">' +
+                (results[i].source || '源' + (i + 1)) + '</button>';
+        }
+        // 加一个通用搜索按钮
+        var searchQuery = encodeURIComponent(showName + ' 第' + epNum + '集');
+        btnHtml += '<button class="webview-source-btn" data-url="https://www.bing.com/search?q=' + searchQuery + '+在线观看" data-index="search">搜索</button>';
+        toolbar.innerHTML = btnHtml;
+        container.appendChild(toolbar);
+
+        // webview 加载第一个结果
+        var webview = document.createElement('webview');
+        webview.id = 'videoWebview';
+        webview.style.cssText = 'flex:1;width:100%;height:100%;';
+        webview.setAttribute('src', results[0].url);
+        webview.setAttribute('allowpopups', '');
+        container.appendChild(webview);
+
+        // 绑定切换按钮
+        var buttons = toolbar.querySelectorAll('.webview-source-btn');
+        for (var b = 0; b < buttons.length; b++) {
+            buttons[b].addEventListener('click', function () {
+                var targetUrl = this.getAttribute('data-url');
+                webview.setAttribute('src', targetUrl);
+                // 高亮
+                var allBtns = toolbar.querySelectorAll('.webview-source-btn');
+                for (var a = 0; a < allBtns.length; a++) {
+                    allBtns[a].style.background = 'transparent';
+                    allBtns[a].style.color = '#4a90d9';
+                }
+                this.style.background = '#4a90d9';
+                this.style.color = '#fff';
+            });
+        }
     }
 
     /**

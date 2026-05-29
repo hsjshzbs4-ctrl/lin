@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "electron": "^33.0.0"
+  },
+  "dependencies": {
+    "puppeteer": "^25.1.0"
   }
 }
