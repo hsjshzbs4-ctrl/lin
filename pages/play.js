@@ -175,9 +175,9 @@
             currentPlayer = null;
         }
 
-        // 国产剧：用 iframe 搜索模式
+        // 国产剧：自动搜索并嵌入 B站播放器
         if (currentShow && currentShow.source === 'chinese') {
-            playChineseEpisodeInWebview(playerContainer, currentShow.name, episode);
+            playChineseEpisode(playerContainer, currentShow.name, episode);
         } else {
             // 海外剧：用 HTML5 播放器
             currentPlayer = createPlayer(playerContainer, videoUrl);
@@ -258,27 +258,111 @@
      * @returns {string} 视频 URL 或空字符串
      */
     function getChineseVideoUrl(showName, episode) {
-        // 国产剧使用 webview 嵌入播放，不走 HTML5 播放器
         return '';
     }
 
     /**
-     * 使用 webview 内嵌视频搜索页面，直接在应用内播放
+     * 播放国产剧：自动搜索视频并嵌入播放器
+     * 流程：显示加载 → 调B站API搜索 → 获取视频ID → 嵌入播放器自动播放
      * @param {HTMLElement} container - 播放器容器
      * @param {string} showName - 剧名
      * @param {Object} episode - 分集信息
      */
-    function playChineseEpisodeInWebview(container, showName, episode) {
+    function playChineseEpisode(container, showName, episode) {
+        var epNum = episode.number || 1;
+
+        // 重置容器样式
+        container.style.maxHeight = 'none';
+        container.style.aspectRatio = 'auto';
+        container.style.height = '60vh';
+
+        // 显示加载状态
+        container.innerHTML =
+            '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0a14;color:#ccc;">' +
+            '<div class="spinner" style="margin-bottom:16px;"></div>' +
+            '<div style="font-size:14px;">正在搜索 ' + showName + ' 第' + epNum + '集...</div>' +
+            '</div>';
+
+        // 通过 preload 调用主进程搜索（Node.js 无 CORS 限制，支持标题严格匹配）
+        window.videoSearch.search(showName, epNum).then(function (result) {
+            if (result.type === 'bilibili' && result.url) {
+                // 成功匹配到 B站视频
+                embedBilibiliPlayer(container, result.url, result.bvid, showName, episode);
+            } else {
+                // 未匹配到，降级为 webview 搜索
+                fallbackToWebview(container, showName, episode);
+            }
+        }).catch(function () {
+            fallbackToWebview(container, showName, episode);
+        });
+    }
+
+    /**
+     * 嵌入 B站播放器 iframe
+     * @param {HTMLElement} container - 播放器容器
+     * @param {string} bvid - B站视频 BV 号
+     * @param {string} showName - 剧名
+     * @param {Object} episode - 分集信息
+     */
+    function embedBilibiliPlayer(container, playerUrl, bvid, showName, episode) {
+        container.innerHTML = '';
+        container.style.background = '#000';
+
+        // 顶部信息条 + 按钮
+        var infoBar = document.createElement('div');
+        infoBar.style.cssText =
+            'background:#1a1a2e;color:#fff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;';
+        infoBar.innerHTML =
+            '<span>▶ ' + showName + ' 第' + (episode.number || 1) + '集</span>' +
+            '<span style="display:flex;gap:6px;">' +
+            '<button class="webview-source-btn" id="refreshBiliBtn">刷新</button>' +
+            '<button class="webview-source-btn" id="fallbackBtn" style="border-color:#f5a623;color:#f5a623;">搜索其他源</button>' +
+            '</span>';
+        container.appendChild(infoBar);
+
+        // 刷新按钮
+        var refreshBtn = infoBar.querySelector('#refreshBiliBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', function () {
+                var player = document.getElementById('biliPlayer');
+                if (player) {
+                    player.src = player.src;
+                }
+            });
+        }
+
+        // 降级按钮
+        var fallbackBtn = infoBar.querySelector('#fallbackBtn');
+        if (fallbackBtn) {
+            fallbackBtn.addEventListener('click', function () {
+                fallbackToWebview(container, showName, episode);
+            });
+        }
+
+        // B站播放器 iframe（使用主进程构造好的完整 URL）
+        var iframe = document.createElement('iframe');
+        iframe.id = 'biliPlayer';
+        iframe.src = playerUrl;
+        iframe.style.cssText = 'flex:1;width:100%;border:none;';
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media');
+        container.appendChild(iframe);
+    }
+
+    /**
+     * 降级方案：webview 搜索模式（API 调用失败时使用）
+     * @param {HTMLElement} container - 播放器容器
+     * @param {string} showName - 剧名
+     * @param {Object} episode - 分集信息
+     */
+    function fallbackToWebview(container, showName, episode) {
         container.innerHTML = '';
         container.style.maxHeight = 'none';
         container.style.aspectRatio = 'auto';
         container.style.height = '65vh';
         var epNum = episode.number || 1;
-
-        // 构建搜索关键词
         var searchQuery = encodeURIComponent(showName + ' 第' + epNum + '集');
 
-        // 工具条
         var toolbar = document.createElement('div');
         toolbar.style.cssText =
             'background:#1a1a2e;color:#fff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;';
@@ -292,23 +376,19 @@
             '</span>';
         container.appendChild(toolbar);
 
-        // webview 元素
         var webview = document.createElement('webview');
         webview.id = 'videoWebview';
         webview.style.cssText = 'flex:1;width:100%;height:100%;';
         webview.setAttribute('src', 'https://search.bilibili.com/all?keyword=' + searchQuery + '&order=click');
-        // 允许所有权限
         webview.setAttribute('allowpopups', '');
         webview.setAttribute('disablewebsecurity', '');
         container.appendChild(webview);
 
-        // 绑定切换按钮
         var buttons = toolbar.querySelectorAll('.webview-source-btn');
         for (var b = 0; b < buttons.length; b++) {
             buttons[b].addEventListener('click', function () {
                 var newSrc = this.getAttribute('data-src');
                 webview.setAttribute('src', newSrc);
-                // 高亮当前按钮
                 var allBtns = toolbar.querySelectorAll('.webview-source-btn');
                 for (var a = 0; a < allBtns.length; a++) {
                     allBtns[a].style.background = 'transparent';
@@ -318,7 +398,6 @@
                 this.style.color = '#fff';
             });
         }
-        // 默认高亮 B站按钮
         buttons[0].style.background = '#4a90d9';
         buttons[0].style.color = '#fff';
     }
