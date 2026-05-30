@@ -92,8 +92,9 @@ async function searchAppleCMSMulti(showName, episodeNum) {
                 var siteResults = [];
                 for (var i = 0; i < videos.length; i++) {
                     var v = videos[i];
-                    // 名称匹配
-                    if (!isShowMatch(v.vod_name, showName)) continue;
+                    // 名称匹配评分
+                    var matchScore = scoreShowMatch(v.vod_name, showName);
+                    if (matchScore <= 0) continue;
 
                     // 解析播放地址
                     var playInfo = api.getEpisodePlayUrl(
@@ -105,6 +106,17 @@ async function searchAppleCMSMulti(showName, episodeNum) {
                     if (!playInfo || !playInfo.url) continue;
 
                     var isM3u8 = playInfo.url.indexOf('.m3u8') !== -1;
+                    // 正剧加分：非短剧、非解说
+                    var isDrama = isTVDrama(v.type_name || '');
+                    var year = parseInt(v.vod_year, 10) || 0;
+
+                    // 综合优先级：匹配分 + 类型分 + 年份分 + m3u8分
+                    var priority = 1;
+                    if (matchScore >= 100) priority = 1;      // 精确匹配
+                    else if (matchScore >= 40) priority = 2;  // 词边界匹配
+                    else priority = 5;                         // 模糊匹配
+                    if (!isM3u8) priority += 2;
+                    if (!isDrama && matchScore < 100) priority += 2; // 非电视剧降权
 
                     siteResults.push({
                         type: 'direct',
@@ -112,17 +124,29 @@ async function searchAppleCMSMulti(showName, episodeNum) {
                         title: v.vod_name + ' 第' + episodeNum + '集',
                         source: 'applecms',
                         sourceLabel: site.name + '·' + playInfo.sourceName,
-                        priority: isM3u8 ? 1 : 3,
+                        priority: priority,
                         extra: {
                             siteName: site.name,
                             sourceName: playInfo.sourceName,
                             isM3u8: isM3u8,
                             vodId: v.vod_id,
                             vodRemarks: v.vod_remarks || '',
+                            vodYear: v.vod_year || '',
+                            typeName: v.type_name || '',
+                            matchScore: matchScore,
                             referer: site.apiUrl.replace(/\/api\.php.*$/, '')
                         }
                     });
                 }
+
+                // 站点内按匹配分排序
+                siteResults.sort(function (a, b) {
+                    var sa = a.extra.matchScore || 0;
+                    var sb = b.extra.matchScore || 0;
+                    if (sa !== sb) return sb - sa;
+                    return (a.priority || 5) - (b.priority || 5);
+                });
+
                 return siteResults;
             })
             .catch(function (err) {
@@ -160,11 +184,82 @@ async function searchAppleCMSMulti(showName, episodeNum) {
     return results;
 }
 
-function isShowMatch(vodName, searchName) {
-    if (!vodName || !searchName) return false;
+/**
+ * 剧名匹配评分（0=不匹配，越高越好）
+ * - 精确匹配优先
+ * - 完整词边界匹配
+ * - 排除短剧/AI短剧干扰
+ * - 排除解说/预告/花絮
+ */
+function scoreShowMatch(vodName, searchName) {
+    if (!vodName || !searchName) return 0;
     var v = vodName.toLowerCase().replace(/\s+/g, '');
     var s = searchName.toLowerCase().replace(/\s+/g, '');
-    return v.indexOf(s) !== -1;
+
+    // 完全不包含 → 0分
+    if (v.indexOf(s) === -1) return 0;
+
+    var score = 1; // 基础分：包含关键词
+
+    // 精确完全匹配 → +200（压倒性优势）
+    if (v === s) score += 200;
+    // 名称以搜索词开头且紧接标点/空格/结束 → +100
+    else if (v.indexOf(s) === 0) {
+        var nextChar = v.charAt(s.length);
+        if (!nextChar || /[\s·\-_【】《》、，。！？:：第]/.test(nextChar)) {
+            score += 100;
+        } else {
+            score += 40; // 开头但紧接其他字（如"狂飙巨富"）
+        }
+    }
+    // 搜索词≥3字且作为独立词出现 → +80
+    else if (s.length >= 3) {
+        var idx = v.indexOf(s);
+        var charBefore = idx > 0 ? v.charAt(idx - 1) : ' ';
+        var charAfter = (idx + s.length) < v.length ? v.charAt(idx + s.length) : ' ';
+        if (/[\s·\-_【】《》、，。！？,:：]/.test(charBefore) && /[\s·\-_【】《》、，。！？,:：]/.test(charAfter)) {
+            score += 80;
+        }
+    }
+
+    // 排除词：AI/短剧/解说/预告/花絮 → 重罚
+    var heavyPenalty = ['ai短剧', '动态漫画', '解说', '预告', '花絮', '混剪', 'reaction', 'cut'];
+    for (var i = 0; i < heavyPenalty.length; i++) {
+        if (v.indexOf(heavyPenalty[i]) !== -1) score -= 100;
+    }
+    // 短剧降分（如果不是 AI 短剧）
+    if (v.indexOf('短剧') !== -1) score -= 60;
+    // 游戏直播类降分
+    if (v.indexOf('游戏') !== -1 || v.indexOf('直播') !== -1) score -= 40;
+
+    // 名称长度合理性：搜索词仅2字且结果名>6字 → 可能是拼接
+    if (s.length <= 2 && v.length > 6) score -= 15;
+    // 搜索词匹配但名称过长（搜索词2倍+5字）→ 降分
+    if (v.length > s.length * 2 + 5) score -= 25;
+
+    return Math.max(score, 0);
+}
+
+// 旧函数保留兼容
+function isShowMatch(vodName, searchName) {
+    return scoreShowMatch(vodName, searchName) > 0;
+}
+
+/**
+ * 判断是否为高质量电视剧结果（非短剧、非动漫、非综艺）
+ */
+function isTVDrama(typeName) {
+    if (!typeName) return false;
+    var t = typeName.toLowerCase();
+    // 排除非电视剧类型
+    if (t.indexOf('动漫') !== -1) return false;
+    if (t.indexOf('综艺') !== -1) return false;
+    if (t.indexOf('短剧') !== -1) return false;
+    if (t.indexOf('电影') !== -1) return false;
+    if (t.indexOf('纪录片') !== -1) return false;
+    // 电视剧标识
+    if (t.indexOf('剧') !== -1) return true;
+    return false;
 }
 
 // ==================== 获取详情 ====================
@@ -180,7 +275,8 @@ async function getShowDetail(showName) {
         try {
             var videos = await api.searchVideos(api.SITES[i], showName);
             for (var j = 0; j < videos.length; j++) {
-                if (!isShowMatch(videos[j].vod_name, showName)) continue;
+                var matchScore = scoreShowMatch(videos[j].vod_name, showName);
+                if (matchScore <= 0) continue;
 
                 var detail = videos[j];
                 var sources = api.parseAllPlaySources(
@@ -189,6 +285,12 @@ async function getShowDetail(showName) {
                 );
 
                 var epCount = sources.length > 0 ? sources[0].count : 0;
+                var isDrama = isTVDrama(detail.type_name || '');
+
+                // _score: 匹配分 + 集数分 + 类型分 + 年份分
+                var year = parseInt(detail.vod_year, 10) || 0;
+                var yearBonus = year >= 2023 ? 15 : (year >= 2020 ? 8 : 0);
+                var typeBonus = isDrama ? 20 : 0;
 
                 allResults.push({
                     id: detail.vod_id,
@@ -203,7 +305,7 @@ async function getShowDetail(showName) {
                     totalEpisodes: epCount,
                     playSources: sources,
                     siteName: api.SITES[i].name,
-                    _score: (detail.vod_name.trim() === showName.trim() ? 100 : 50) + epCount
+                    _score: matchScore * 2 + epCount + yearBonus + typeBonus
                 });
             }
         } catch (e) { /* next site */ }

@@ -29,7 +29,7 @@ var SITES = [
         key: 'feisu',
         name: '非凡资源',
         apiUrl: 'https://www.feisuzyapi.com/api.php/provide/vod/',
-        priority: 3
+        priority: 9 // 当前不可用，降低优先级
     }
 ];
 
