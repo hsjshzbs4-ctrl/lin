@@ -1,186 +1,154 @@
-// index.js - 首页逻辑
-// 职责：加载并展示热门剧集列表、分类筛选
-
+// index.js - 首页（TOP10三板块 + 左右翻页）
 (function () {
     'use strict';
 
-    var currentGenre = ''; // 当前选中的分类，空字符串代表全部
-    var allShows = [];     // 全部剧集数据缓存
-
-    // 页面初始化
     function init() {
-        initNav();
-        setActiveNav('home');
+        initNav(); setActiveNav('index');
+        var main = document.getElementById('mainContent');
+        if (!main) return;
 
-        var mainContent = document.getElementById('mainContent');
-        if (!mainContent) {
-            return;
-        }
-
-        mainContent.innerHTML =
-            '<h1 class="page-title">热门剧集</h1>' +
-            '<div class="genre-tags" id="genreTags">' +
-            '<span class="genre-tag active" data-genre="">全部</span>' +
+        main.innerHTML =
+            '<div class="scroll-row" id="continueWatching" style="display:none;">' +
+            '<div class="scroll-row-header"><span class="scroll-row-title">🕐 继续观看</span></div>' +
+            '<div class="scroll-row-items" id="continueRow" style="min-height:260px;"></div>' +
             '</div>' +
-            '<div id="showGrid"></div>';
+            '<div class="scroll-row">' +
+            '<div class="scroll-row-header"><span class="scroll-row-title">📺 电视剧 · 年度TOP10</span></div>' +
+            '<div class="scroll-wrapper" id="tvWrapper">' +
+            '<button class="scroll-arrow scroll-left" data-row="tv">‹</button>' +
+            '<div class="scroll-row-items" id="tvRow"></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="tv">›</button>' +
+            '</div>' +
+            '<div class="scroll-hint" id="tvHint"></div>' +
+            '</div>' +
+            '<div class="scroll-row">' +
+            '<div class="scroll-row-header"><span class="scroll-row-title">🎬 电影 · 年度TOP10</span></div>' +
+            '<div class="scroll-wrapper" id="movieWrapper">' +
+            '<button class="scroll-arrow scroll-left" data-row="movie">‹</button>' +
+            '<div class="scroll-row-items" id="movieRow"></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="movie">›</button>' +
+            '</div>' +
+            '<div class="scroll-hint" id="movieHint"></div>' +
+            '</div>' +
+            '<div class="scroll-row">' +
+            '<div class="scroll-row-header"><span class="scroll-row-title">🎌 动漫 · 年度TOP10</span></div>' +
+            '<div class="scroll-wrapper" id="animeWrapper">' +
+            '<button class="scroll-arrow scroll-left" data-row="anime">‹</button>' +
+            '<div class="scroll-row-items" id="animeRow"></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="anime">›</button>' +
+            '</div>' +
+            '<div class="scroll-hint" id="animeHint"></div>' +
+            '</div>';
 
-        loadShows();
-    }
+        loadTopTV();
+        loadTopMovies();
+        loadTopAnime();
+		loadContinueWatching();
 
-    // 加载剧集数据
-    function loadShows() {
-        showLoading(true);
-        getShowList()
-            .then(function (shows) {
-                allShows = shows;
-                renderGenreTags(shows);
-                renderShows(shows);
-                showLoading(false);
-            })
-            .catch(function (error) {
-                showError('网络异常，请检查网络', loadShows);
-                showLoading(false);
-            });
-    }
+        // 翻页按钮事件委托
+        document.addEventListener('click', function (e) {
+            if (!e.target.classList.contains('scroll-arrow')) return;
+            var rowName = e.target.getAttribute('data-row');
+            var row = document.getElementById(rowName + 'Row');
+            if (!row) return;
 
-    // 渲染分类标签
-    function renderGenreTags(shows) {
-        var allGenres = [];
-        var seen = {};
-        for (var i = 0; i < shows.length; i++) {
-            var genres = shows[i].genres || [];
-            for (var j = 0; j < genres.length; j++) {
-                var g = genres[j];
-                if (!seen[g]) {
-                    seen[g] = true;
-                    allGenres.push(g);
+            var cardWidth = 172; // poster-card 160px + 12px gap
+            var cardsPerClick = 4;
+            var scrollAmount = cardWidth * cardsPerClick;
+            var isLeft = e.target.classList.contains('scroll-left');
+
+            if (isLeft) {
+                row.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else {
+                // 检查是否到底
+                var maxScroll = row.scrollWidth - row.clientWidth - 5;
+                if (row.scrollLeft >= maxScroll) {
+                    var hint = document.getElementById(rowName + 'Hint');
+                    if (hint) {
+                        hint.textContent = '小主，到底了!!!';
+                        hint.style.display = '';
+                        setTimeout(function () { hint.style.display = 'none'; }, 2500);
+                    }
+                    return;
                 }
+                row.scrollBy({ left: scrollAmount, behavior: 'smooth' });
             }
-        }
-        allGenres.sort();
+        });
+    }
 
-        var tagsContainer = document.getElementById('genreTags');
-        var html = '<span class="genre-tag active" data-genre="">全部</span>';
-        for (var k = 0; k < allGenres.length; k++) {
-            html += '<span class="genre-tag" data-genre="' + allGenres[k] + '">' + allGenres[k] + '</span>';
-        }
-        tagsContainer.innerHTML = html;
+    function buildCard(v) {
+        var name = v.name || v.title || '';
+        var img = v.image || '';
+        return '<div class="poster-card" data-name="' + name + '">' +
+            (img ? '<img class="poster-img" src="' + img + '" loading="lazy">' : '<div class="poster-placeholder">🎬</div>') +
+            '<div class="poster-title">' + name + '</div>' +
+            '<div class="poster-meta">' + (v.rating ? '⭐' + v.rating.toFixed(1) : '') +
+            (v.remarks ? ' · ' + v.remarks : '') + '</div></div>';
+    }
 
-        // 绑定分类点击事件
-        var tags = tagsContainer.querySelectorAll('.genre-tag');
-        for (var t = 0; t < tags.length; t++) {
-            tags[t].addEventListener('click', function () {
-                currentGenre = this.getAttribute('data-genre');
-                // 高亮当前标签
-                var allTags = document.querySelectorAll('.genre-tag');
-                for (var a = 0; a < allTags.length; a++) {
-                    allTags[a].classList.remove('active');
-                }
-                this.classList.add('active');
-                filterAndRender();
+    function bindClicks(row) {
+        row.querySelectorAll('.poster-card').forEach(function (c) {
+            c.addEventListener('click', function () {
+                window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(this.getAttribute('data-name'));
             });
-        }
+        });
     }
 
-    // 分类筛选并重新渲染
-    function filterAndRender() {
-        if (!currentGenre) {
-            renderShows(allShows);
-            return;
-        }
-        var filtered = [];
-        for (var i = 0; i < allShows.length; i++) {
-            var genres = allShows[i].genres || [];
-            for (var j = 0; j < genres.length; j++) {
-                if (genres[j] === currentGenre) {
-                    filtered.push(allShows[i]);
-                    break;
-                }
-            }
-        }
-        renderShows(filtered);
+    function loadTopTV() {
+        window.app.getCategoryVideos(13, 1).then(function (data) {
+            var row = document.getElementById('tvRow');
+            if (!row || !data.videos) return;
+            var sorted = data.videos.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); }).slice(0, 10);
+            row.innerHTML = sorted.map(buildCard).join('');
+            bindClicks(row);
+        });
     }
 
-    // 渲染剧集卡片
-    function renderShows(shows) {
-        var gridEl = document.getElementById('showGrid');
-        if (!gridEl) {
-            return;
-        }
-
-        if (shows.length === 0) {
-            gridEl.innerHTML =
-                '<div class="empty-state">' +
-                '<div class="empty-icon">📭</div>' +
-                '<div class="empty-text">暂无该分类的剧集</div>' +
-                '</div>';
-            return;
-        }
-
-        var html = '<div class="show-grid">';
-        for (var i = 0; i < shows.length; i++) {
-            var s = shows[i];
-            var ratingText = s.rating ? '⭐ ' + s.rating.toFixed(1) : '';
-            html +=
-                '<div class="show-card" data-id="' + s.id + '">' +
-                '<img class="card-image" src="' + s.image + '" alt="' + s.name + '" loading="lazy">' +
-                '<div class="card-info">' +
-                '<div class="card-title" title="' + s.name + '">' + s.name + '</div>' +
-                '<div class="card-meta">' +
-                '<span class="rating-star">' + ratingText + '</span>' +
-                '</div>' +
-                '</div>' +
-                '</div>';
-        }
-        html += '</div>';
-        gridEl.innerHTML = html;
-
-        // 绑定卡片点击事件 → 跳转到播放页
-        var cards = gridEl.querySelectorAll('.show-card');
-        for (var c = 0; c < cards.length; c++) {
-            cards[c].addEventListener('click', function () {
-                var showId = this.getAttribute('data-id');
-                window.location.href = getPagePrefix() + 'play.html?id=' + showId;
-            });
-        }
+    function loadTopMovies() {
+        window.app.getCategoryVideos(1, 1).then(function (data) {
+            var row = document.getElementById('movieRow');
+            if (!row || !data.videos) return;
+            var sorted = data.videos.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); }).slice(0, 10);
+            row.innerHTML = sorted.map(buildCard).join('');
+            bindClicks(row);
+        });
     }
 
-    // 显示/隐藏加载动画
-    function showLoading(show) {
-        var gridEl = document.getElementById('showGrid');
-        if (!gridEl) {
-            return;
-        }
-        if (show) {
-            gridEl.innerHTML =
-                '<div class="loading-spinner"><div class="spinner"></div></div>';
-        }
+    function loadTopAnime() {
+        window.app.getAnimeCatalog('all').then(function (data) {
+            var row = document.getElementById('animeRow');
+            if (!row || !data) return;
+            var items = data.slice(0, 10);
+            row.innerHTML = items.map(buildCard).join('');
+            bindClicks(row);
+        });
     }
 
-    // 显示错误提示
-    function showError(message, retryCallback) {
-        var mainContent = document.getElementById('mainContent');
-        if (!mainContent) {
-            return;
-        }
-        var banner = document.createElement('div');
-        banner.className = 'error-banner';
-        banner.innerHTML =
-            '<span>' + message + '</span>' +
-            '<button id="retryButton">重试</button>';
-        mainContent.insertBefore(banner, mainContent.firstChild);
-
-        var retryBtn = document.getElementById('retryButton');
-        if (retryBtn) {
-            retryBtn.addEventListener('click', function () {
-                banner.remove();
-                if (retryCallback) {
-                    retryCallback();
-                }
-            });
-        }
-    }
-
-    // 启动
     init();
 })();
+
+    function loadContinueWatching() {
+        try {
+            var history = JSON.parse(localStorage.getItem('tv_app_history') || '[]');
+            if (!history.length) return;
+            var section = document.getElementById('continueWatching');
+            if (!section) return;
+            var row = document.getElementById('continueRow');
+            if (!row) return;
+            var items = history.slice(0, 10).map(function (h) {
+                var progress = h.playbackPosition ? Math.round(h.playbackPosition / 60) + 'min' : '';
+                return '<div class="poster-card" data-name="' + (h.showName || '') + '">' +
+                    (h.showImage ? '<img class="poster-img" src="' + h.showImage + '">' : '<div class="poster-placeholder">📺</div>') +
+                    '<div class="poster-title">' + (h.showName || '') + '</div>' +
+                    '<div class="poster-meta">' + (h.episodeName || '') + (progress ? ' · ' + progress : '') + '</div></div>';
+            }).join('');
+            row.innerHTML = items;
+            section.style.display = '';
+            var cards = row.querySelectorAll('.poster-card');
+            for (var c = 0; c < cards.length; c++) {
+                cards[c].addEventListener('click', function () {
+                    window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(this.getAttribute('data-name'));
+                });
+            }
+        } catch (e) {}
+    }

@@ -16,9 +16,22 @@ async function getPuppeteer() {
  * 启动或获取浏览器实例（复用，避免反复启动）
  */
 async function getBrowser() {
-    if (browserInstance && browserInstance.isConnected()) {
-        return browserInstance;
+    if (browserInstance) {
+        try {
+            if (typeof browserInstance.isConnected === 'function' && browserInstance.isConnected()) {
+                return browserInstance;
+            }
+        } catch (e) {
+            browserInstance = null;
+        }
     }
+
+    // 关闭可能残存的旧实例
+    if (browserInstance) {
+        try { await browserInstance.close(); } catch (e) {}
+        browserInstance = null;
+    }
+
     var ppt = await getPuppeteer();
     browserInstance = await ppt.launch({
         headless: 'new',
@@ -120,11 +133,18 @@ async function scrapeVideoUrl(showName, episodeNum) {
         // 关闭搜索页面
         await page.close();
 
-        // 排序：国内可用的嵌入源优先（B站 > Dailymotion > YouTube）
+        // 排序：国内可用的嵌入源优先（B站 > 腾讯 > 优酷 > Dailymotion > YouTube）
         embeddable.sort(function (a, b) {
-            var order = { 'B站': 1, 'Dailymotion': 2, 'YouTube': 3 };
-            var oa = order[a.source] || 4;
-            var ob = order[b.source] || 4;
+            var order = {
+                'B站': 1,
+                '腾讯视频': 2,
+                '优酷': 3,
+                '芒果TV': 4,
+                'Dailymotion': 5,
+                'YouTube': 6
+            };
+            var oa = order[a.source] || 7;
+            var ob = order[b.source] || 7;
             return oa - ob;
         });
 
@@ -156,11 +176,6 @@ async function scrapeVideoUrl(showName, episodeNum) {
         console.log('[爬虫] 未找到可播放视频');
         return { type: 'none', url: '', title: '未找到' };
 
-        // 全部试完都没找到
-        await page.close();
-        console.log('[爬虫] 未找到可播放视频');
-        return { type: 'none', url: '', title: '未找到' };
-
     } catch (error) {
         console.log('[爬虫] 整体失败:', error.message);
         return { type: 'error', url: '', title: '搜索出错: ' + error.message };
@@ -178,6 +193,21 @@ function tryBuildEmbedUrl(url) {
     var biliMatch = url.match(/bilibili\.com\/video\/(BV[a-zA-Z0-9]+)/);
     if (biliMatch) {
         return 'https://player.bilibili.com/player.html?bvid=' + biliMatch[1] + '&page=1&autoplay=1&danmaku=0';
+    }
+
+    // 腾讯视频: v.qq.com/x/cover/xxx/VID.html 或 v.qq.com/x/page/VID.html
+    var tencentMatch = url.match(/v\.qq\.com\/x\/(?:cover|page)\/[^\/]+\/([a-zA-Z0-9]+)\.html/);
+    if (!tencentMatch) {
+        tencentMatch = url.match(/v\.qq\.com\/x\/page\/([a-zA-Z0-9]+)\.html/);
+    }
+    if (tencentMatch) {
+        return 'https://v.qq.com/txp/iframe/player.html?vid=' + tencentMatch[1] + '&autoplay=1';
+    }
+
+    // 优酷: v.youku.com/v_show/id_XXXX==.html
+    var youkuMatch = url.match(/v\.youku\.com\/v_show\/id_([a-zA-Z0-9=]+)\.html/);
+    if (youkuMatch) {
+        return 'https://player.youku.com/embed/' + youkuMatch[1] + '?autoplay=1';
     }
 
     // DailyMotion: dailymotion.com/video/xxx → dailymotion.com/embed/video/xxx
@@ -201,6 +231,12 @@ function tryBuildEmbedUrl(url) {
     var dmShort = url.match(/dai\.ly\/([a-zA-Z0-9]+)/);
     if (dmShort) {
         return 'https://www.dailymotion.com/embed/video/' + dmShort[1] + '?autoplay=1';
+    }
+
+    // 芒果TV: mgtv.com/b/123456/987654.html
+    var mgtvMatch = url.match(/mgtv\.com\/b\/\d+\/(\d+)\.html/);
+    if (mgtvMatch) {
+        return 'https://player.mgtv.com/video/' + mgtvMatch[1];
     }
 
     return null;

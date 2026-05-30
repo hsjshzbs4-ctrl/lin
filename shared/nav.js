@@ -1,99 +1,90 @@
-// nav.js - 导航模块
-// 职责：创建左侧图标导航栏，负责页面切换
+// nav.js - 顶部导航（电视剧·电影·动漫·搜索·用户）
+var NAV_ITEMS = [
+    { page: 'index',   label: '首页', icon: '🏠' },
+    { page: 'tv',      label: '电视剧', icon: '📺' },
+    { page: 'movies',  label: '电影', icon: '🎬' },
+    { page: 'anime',   label: '动漫', icon: '🎌' },
+    { page: 'settings',label: '设置', icon: '⚙️' },
+    { page: 'user',    label: '我的', icon: '👤' }
+];
 
-/**
- * 初始化左侧导航栏
- * 将导航 HTML 插入到页面中
- */
 function initNav() {
-    var navHtml = '<div class="side-nav" id="sideNav">' +
-        '<div class="logo">📺</div>' +
-        buildNavItem('home', '🏠', '首页', true) +
-        buildNavItem('search', '🔍', '搜索', false) +
-        buildNavItem('favorites', '⭐', '收藏', false) +
-        buildNavItem('history', '🕐', '历史', false) +
-        '</div>';
+    var html = '<div class="top-nav" id="topNav">';
+    html += '<span class="nav-logo" data-page="index" style="font-weight:700;letter-spacing:-1px;">LH</span>';
+    html += '<div class="nav-links">';
 
-    // 在每个页面的 body 开头插入导航
-    var container = document.getElementById('appContainer');
-    if (!container) {
-        return;
+    var current = getCurrentPage();
+    for (var i = 0; i < NAV_ITEMS.length; i++) {
+        var item = NAV_ITEMS[i];
+        var cls = (item.page === current) ? 'nav-link active' : 'nav-link';
+        html += '<button class="' + cls + '" data-page="' + item.page + '">' + item.icon + ' ' + item.label + '</button>';
     }
-    container.innerHTML = navHtml + '<div class="main-content" id="mainContent"></div>';
 
-    // 绑定点击事件
-    bindNavEvents();
-}
+    html += '</div>';
+    html += '<div class="nav-search"><input type="text" id="topSearchInput" placeholder="搜索APP内影视..."></div>';
+    html += '</div>';
 
-/**
- * 构建单个导航项 HTML
- */
-function buildNavItem(pageName, icon, label, isActive) {
-    var activeClass = isActive ? ' active' : '';
-    return '<button class="nav-item' + activeClass + '" data-page="' + pageName + '">' +
-        '<span class="nav-icon">' + icon + '</span>' +
-        '<span class="nav-label">' + label + '</span>' +
-        '</button>';
-}
+    var container = document.getElementById('appContainer');
+    if (!container) return;
+    container.innerHTML = html + '<div class="main-content" id="mainContent"></div>';
 
-/**
- * 绑定导航点击事件
- */
-function bindNavEvents() {
-    var navItems = document.querySelectorAll('.nav-item');
-    for (var i = 0; i < navItems.length; i++) {
-        navItems[i].addEventListener('click', function () {
+    // 导航点击
+    var links = document.querySelectorAll('.nav-link, .nav-logo');
+    for (var j = 0; j < links.length; j++) {
+        links[j].addEventListener('click', function () {
             var page = this.getAttribute('data-page');
             navigateTo(page);
         });
     }
-}
 
-/**
- * 切换到指定页面
- * @param {string} page - 页面名称：'home' | 'search' | 'favorites' | 'history'
- */
-function navigateTo(page) {
-    // 获取当前页面的基础路径前缀
-    var prefix = getPagePrefix();
+    // 搜索
+    var si = document.getElementById('topSearchInput');
+    if (si) {
+        si.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                var prefix = getPagePrefix();
+                window.location.href = prefix + 'play.html?name=' + encodeURIComponent(this.value.trim());
+            }
+        });
+    }
 
-    var pageMap = {
-        'home': prefix + 'index.html',
-        'search': prefix + 'search.html',
-        'favorites': prefix + 'favorites.html',
-        'history': prefix + 'history.html'
-    };
-
-    var targetUrl = pageMap[page];
-    if (targetUrl) {
-        window.location.href = targetUrl;
+    // 未登录重定向
+    if (current !== 'login' && current !== 'user' && !isLoggedIn()) {
+        window.location.href = getPagePrefix() + 'login.html';
     }
 }
 
-/**
- * 获取当前页面路径的前缀
- * 在 Electron file:// 协议下自动适配
- */
-function getPagePrefix() {
-    // 从当前 URL 提取目录路径
-    var currentPath = window.location.href;
-    var lastSlash = currentPath.lastIndexOf('/');
-    if (lastSlash === -1) {
-        return '';
-    }
-    return currentPath.substring(0, lastSlash + 1);
+function getCurrentPage() {
+    var path = window.location.pathname || '';
+    var file = path.split('/').pop().replace('.html', '');
+    if (!file || file === 'index') return 'index';
+    if (file === 'tv') return 'tv';
+    return file;
 }
 
-/**
- * 设置当前激活的导航项
- * @param {string} pageName - 当前页面名称
- */
 function setActiveNav(pageName) {
-    var items = document.querySelectorAll('.nav-item');
-    for (var i = 0; i < items.length; i++) {
-        items[i].classList.remove('active');
-        if (items[i].getAttribute('data-page') === pageName) {
-            items[i].classList.add('active');
-        }
+    var links = document.querySelectorAll('.nav-link');
+    for (var i = 0; i < links.length; i++) {
+        links[i].classList.remove('active');
+        if (links[i].getAttribute('data-page') === pageName) links[i].classList.add('active');
     }
+}
+
+function navigateTo(page) {
+    var prefix = getPagePrefix();
+    var m = {
+        'index': prefix + 'index.html',
+        'tv': prefix + 'tv.html',
+        'movies': prefix + 'movies.html',
+        'anime': prefix + 'anime.html',
+        'settings': prefix + 'settings.html',
+        'user': prefix + 'user.html'
+    };
+    if (m[page]) window.location.href = m[page];
+}
+
+function getPagePrefix() {
+    var p = window.location.href;
+    var s = p.lastIndexOf('/');
+    return s === -1 ? '' : p.substring(0, s + 1);
 }

@@ -1,15 +1,34 @@
 {
-  "name": "tv-watch-app",
+  "name": "flechazo-beta",
   "version": "1.0.0",
-  "description": "看电视剧桌面应用",
+  "description": "LH",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^26.8.1"
   },
   "dependencies": {
+    "hls.js": "^1.5.0",
     "puppeteer": "^25.1.0"
+  },
+  "build": {
+    "appId": "com.lh.flechazo",
+    "productName": "LH",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.svg"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

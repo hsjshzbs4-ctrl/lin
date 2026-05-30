@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <title>热门动作片推荐 | 高评分动作电影榜单 | 精选动作电影一网打尽 - 爆米花蜂巢</title>
+  <meta name="keywords" content="动作电影, 动作电影推荐, 最新动作片, 高评分动作电影, 动作题材影片, 热门动作电影排行榜" />
+  <meta name="description" content="本页面汇集最新动作电影资源，涵盖高评分热门动作片推荐及经典榜单，为动作题材爱好者打造专属观影指南。随时更新最热动作影片信息，欢迎评论、分享您的看法，与全球影迷共同发现更多精彩电影！ - 爆米花蜂巢" />
+    <base href="https://www.popcornhive.com" />
+<link rel="shortcut icon" href="/favicon.png"/>
+<link rel="stylesheet" type="text/css" href="/css/style.css?16" />
+<script src="/css/jquery-3.7.1.min.js" type="text/javascript" type="text/javascript"></script>
+<script type="text/javascript">var jq = jQuery.noConflict();</script>
+<!-- Google tag (gtag.js) -->
+<script src="https://www.googletagmanager.com/gtag/js?id=G-D61CMCC2PP" type="text/javascript"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-D61CMCC2PP');
+</script>
+</head>
+<body>
+<div class="header">
+  <div class="nav">
+    <div class="logo">
+          <a href="/"><img src="/css/logo.png" alt="爆米花蜂巢" /></a>
+    </div>
+    <div class="mobile-icons">
+      <button id="search-toggle" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="24" height="24" stroke="#fff" fill="none" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+   <form class="search-form" id="searchForm" onsubmit="return goSearch();" target="_blank">
+      <input type="text" name="q" placeholder="搜索..." id="scbar_txt" />
+      <button type="submit" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="#fff" fill="none" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </form>
+    <script>
+    function goSearch() {
+     const input = document.getElementById('scbar_txt');
+          let keyword = input.value.trim();  // 改成 let
+          keyword = keyword.replace(/\s+/g, '-');
+          
+          if (!keyword) {
+            alert("请输入关键词");
+            input.focus();
+            return false;
+          }
+        
+          const url = '/search/' + encodeURIComponent(keyword);
+          if (document.getElementById('searchForm').target === '_blank') {
+            window.open(url, '_blank');
+          } else {
+            window.location.href = url;
+          }
+        
+          return false; // 阻止表单默认提交
+        }
+</script>
+    <div class="menu" id="menu">
+      <a href="/genres/2">电影</a>
+      <a href="/genres/3">电视剧</a>
+               <a href="/member.php?mod=logging&amp;action=login" class="login-icon">登录</a>
+            </div>
+    <!-- 菜单按钮 -->
+<div class="menu-toggle" onclick="toggleSidebar()">
+  <svg width="22" height="22" viewBox="0 0 100 80" fill="#aaa">
+    <rect width="100" height="10"></rect>
+    <rect y="30" width="100" height="10"></rect>
+    <rect y="60" width="100" height="10"></rect>
+  </svg>
+</div>
+<!-- 侧边栏 -->
+<div class="sidebar" id="sidebar">
+  <!-- 菜单区域 -->
+  <div class="menu-section">
+    <!-- 一级菜单：电影 -->
+    <div class="menu-item" onclick="toggleSubMenu(this)">
+      <div class="left">
+        <svg viewBox="0 0 24 24"><path d="M2 4h2v2H2V4m0 4h2v2H2V8m4-4h2v2H6V4m0 4h2v2H6V8M2 12h20v8H2v-8m4 2v4h2v-4H6m4 0v4h2v-4h-2m4 0v4h2v-4h-2z"/></svg>
+        <a href="/genres/2"><span class="menu-label">电影</span></a>
+      </div>
+      <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5H7z"/></svg>
+    </div>
+    <div class="submenu">
+        <a href="movies/action" target="_blank">动作</a>
+        <a href="movies/adventure" target="_blank">冒险</a>
+        <a href="movies/animation" target="_blank">动画</a>
+        <a href="movies/comedy" target="_blank">喜剧</a>
+        <a href="movies/crime" target="_blank">犯罪</a>
+        <a href="movies/documentary" target="_blank">纪录</a>
+        <a href="movies/drama" target="_blank">剧情</a>
+        <a href="movies/family" target="_blank">家庭</a>
+        <a href="movies/fantasy" target="_blank">奇幻</a>
+        <a href="movies/history" target="_blank">历史</a>
+        <a href="movies/horror" target="_blank">恐怖</a>
+        <a href="movies/music" target="_blank">音乐</a>
+        <a href="movies/mystery" target="_blank">悬疑</a>
+        <a href="movies/romance" target="_blank">爱情</a>
+        <a href="movies/sciencefiction" target="_blank">科幻</a>
+        <a href="movies/tvmovie" target="_blank">电视</a>
+        <a href="movies/thriller" target="_blank">惊悚</a>
+        <a href="movies/war" target="_blank">战争</a>
+        <a href="movies/western" target="_blank">西部</a>
+    </div>
+
+    <!-- 一级菜单：电视剧 -->
+    <div class="menu-item" onclick="toggleSubMenu(this)">
+      <div class="left">
+        <svg viewBox="0 0 24 24"><path d="M20 17H4V5h16m0-2H4a2 2 0 0 0-2 2v14h20V5a2 2 0 0 0-2-2m-8 9h8v2h-8z"/></svg>
+        <a href="/genres/3"><span class="menu-label">电视剧</span></a>
+      </div>
+      <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5H7z"/></svg>
+    </div>
+    <div class="submenu">
+        <a href="tv/action_adventure" target="_blank">动作冒险</a>
+        <a href="tv/animation" target="_blank">动画</a>
+        <a href="tv/comedy" target="_blank">喜剧</a>
+        <a href="tv/crime" target="_blank">犯罪</a>
+        <a href="tv/documentary" target="_blank">纪录</a>
+        <a href="tv/drama" target="_blank">剧情</a>
+        <a href="tv/family" target="_blank">家庭</a>
+        <a href="tv/kids" target="_blank">儿童</a>
+        <a href="tv/mystery" target="_blank">悬疑</a>
+        <a href="tv/news" target="_blank">新闻</a>
+        <a href="tv/reality" target="_blank">真人秀</a>
+        <a href="tv/sci-fi_fantasy" target="_blank">科幻与奇幻</a>
+        <a href="tv/soap" target="_blank">肥皂剧</a>
+        <a href="tv/talk" target="_blank">脱口秀</a>
+        <a href="tv/war_politics" target="_blank">战争</a>
+        <a href="tv/western" target="_blank">西部</a>
+    </div>
+
+    <!-- 一级菜单：动漫（无子菜单） -->
+    <div class="menu-item">
+      <div class="left">
+        <svg viewBox="0 0 24 24" width="24" height="24">
+          <rect x="4" y="5" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="4" y1="9" x2="20" y2="9" stroke="currentColor" stroke-width="2"/>
+          <text x="12" y="18" font-size="8" text-anchor="middle" fill="currentColor" font-weight="bold">TODAY</text>
+          <path d="M17 4l1 3h3l-2 2 1 3-3-2-3 2 1-3-2-2h3z" fill="currentColor"/>
+        </svg>
+        <a href="/today-release/movie" class="menu-label" style="color: inherit; text-decoration: none;">今日上映</a>
+      </div>
+    </div>
+    <div class="menu-item" onclick="toggleSubMenu(this)">
+      <div class="left">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/>
+        </svg>
+        <span class="menu-label"> <a href="/topics" target="_blank">电影专题</a></span>
+      </div>
+      <svg class="arrow" viewBox="0 0 24 24">
+        <path d="M7 10l5 5 5-5H7z"/>
+      </svg>
+      </div>
+    <div class="submenu">
+    <!-- 热门专题 -->
+    <span class="menu-label"><h3>热门专题</h3></span>
+    <a href="/topics/french-art-films" target="_blank">法国啄木鸟</a>
+    <a href="/topics/2025-movie-releases" target="_blank">2025年电影</a>
+    <a href="/topics/2026-movie-releases" target="_blank">2026年电影</a>
+    <a href="/topics/top-rated-movies" target="_blank">高评分电影</a>
+    <a href="/topics/most-popular-movies" target="_blank">最受欢迎电影</a>
+    <a href="/topics/girls-diary-series" target="_blank">少女日记电影系列</a>
+    <a href="/topics/mothers-friend-theme" target="_blank">妈妈的朋友题材电影专题</a>
+    <a href="/topics/john-wick-quadrilogy" target="_blank">疾速追杀 · 四部曲</a>
+    <a href="/topics/flight-attendant-movies" target="_blank">空姐题材电影专题</a>
+    <a href="/topics/secretary-movies" target="_blank">秘书题材电影专题</a>
+
+    <!-- 亚洲电影 -->
+    <span class="menu-label submenu-toggle" data-target="submenu-asia"><h3>亚洲电影 ▸</h3></span>
+    <div class="submenu submenu-inner" id="submenu-asia">
+        <a href="/topics/korean-movies" target="_blank">韩国电影</a>
+        <a href="/topics/japanese-movies" target="_blank">日本电影大全</a>
+        <a href="/topics/philippine-films" target="_blank">菲律宾电影</a>
+        <a href="/topics/china-movies" target="_blank">中国电影专题</a>
+        <a href="/topics/hongkong-movies" target="_blank">香港电影经典</a>
+        <a href="/topics/taiwan-movies" target="_blank">台湾电影专题</a>
+        <a href="/topics/thailand-movies" target="_blank">泰国电影专题</a>
+        <a href="/topics/vietnam-movies" target="_blank">越南电影专题</a>
+        <a href="/topics/indonesia-movies" target="_blank">印尼电影专题</a>
+        <a href="/topics/india-movies" target="_blank">印度电影专题</a>
+        <a href="/topics/malaysia-movies" target="_blank">马来西亚电影专题</a>
+        <a href="/topics/singapore-movies" target="_blank">新加坡电影专题</a>
+        <a href="/topics/pakistan-movies" target="_blank">巴基斯坦电影专题</a>
+        <a href="/topics/kazakhstan-movies" target="_blank">哈萨克斯坦电影专题</a>
+        <a href="/topics/uzbekistan-movies" target="_blank">乌兹别克斯坦电影专题</a>
+        <a href="/topics/nepal-movies" target="_blank">尼泊尔电影专题</a>
+        <a href="/topics/bhutan-movies" target="_blank">不丹电影专题</a>
+        <a href="/topics/jordan-movies" target="_blank">约旦电影专题</a>
+        <a href="/topics/qatar-movies" target="_blank">卡塔尔电影专题</a>
+        <a href="/topics/saudi-movies" target="_blank">沙特阿拉伯电影专题</a>
+    </div>
+
+    <!-- 欧洲电影 -->
+    <span class="menu-label submenu-toggle" data-target="submenu-europe"><h3>欧洲电影 ▸</h3></span>
+    <div class="submenu submenu-inner" id="submenu-europe">
+        <a href="/topics/uk-movies" target="_blank">英国电影精选</a>
+        <a href="/topics/germany-movies" target="_blank">德国电影精选</a>
+        <a href="/topics/italy-movies" target="_blank">意大利电影大全</a>
+        <a href="/topics/spain-movies" target="_blank">西班牙电影精选</a>
+        <a href="/topics/france-movies" target="_blank">法国电影专题</a>
+        <a href="/topics/sweden-movies" target="_blank">瑞典电影专题</a>
+        <a href="/topics/denmark-movies" target="_blank">丹麦电影专题</a>
+        <a href="/topics/norway-movies" target="_blank">挪威电影专题</a>
+        <a href="/topics/finland-movies" target="_blank">芬兰电影专题</a>
+        <a href="/topics/austria-movies" target="_blank">奥地利电影专题</a>
+        <a href="/topics/switzerland-movies" target="_blank">瑞士电影专题</a>
+        <a href="/topics/belgium-movies" target="_blank">比利时电影专题</a>
+        <a href="/topics/greece-movies" target="_blank">希腊电影专题</a>
+        <a href="/topics/poland-movies" target="_blank">波兰电影</a>
+        <a href="/topics/czech-movies" target="_blank">捷克电影精选</a>
+        <a href="/topics/slovakia-movies" target="_blank">斯洛伐克电影专题</a>
+        <a href="/topics/hungary-movies" target="_blank">匈牙利电影专题</a>
+        <a href="/topics/serbia-movies" target="_blank">塞尔维亚电影专题</a>
+        <a href="/topics/croatia-movies" target="_blank">克罗地亚电影专题</a>
+        <a href="/topics/bulgaria-movies" target="_blank">保加利亚电影专题</a>
+    </div>
+
+    <!-- 美洲电影 -->
+    <span class="menu-label submenu-toggle" data-target="submenu-americas"><h3>美洲电影 ▸</h3></span>
+    <div class="submenu submenu-inner" id="submenu-americas">
+        <a href="/topics/us-movies" target="_blank">美国电影大全</a>
+        <a href="/topics/canada-movies" target="_blank">加拿大电影精选</a>
+        <a href="/topics/brazil-movies" target="_blank">巴西电影专题</a>
+        <a href="/topics/argentina-movies" target="_blank">阿根廷电影专题</a>
+        <a href="/topics/chile-movies" target="_blank">智利电影专题</a>
+        <a href="/topics/mexico-movies" target="_blank">墨西哥电影专题</a>
+        <a href="/topics/peru-movies" target="_blank">秘鲁电影专题</a>
+        <a href="/topics/bolivia-movies" target="_blank">玻利维亚电影专题</a>
+        <a href="/topics/uruguay-movies" target="_blank">乌拉圭电影专题</a>
+        <a href="/topics/cuba-movies" target="_blank">古巴电影专题</a>
+        <a href="/topics/dominican-movies" target="_blank">多米尼加电影专题</a>
+        <a href="/topics/panama-movies" target="_blank">巴拿马电影专题</a>
+        <a href="/topics/colombia-movies" target="_blank">哥伦比亚电影专题</a>
+        <a href="/topics/mali-movies" target="_blank">马里电影专题</a>
+        <a href="/topics/burkina-faso-movies" target="_blank">布基纳法索电影专题</a>
+        <a href="/topics/niger-movies" target="_blank">尼日尔电影专题</a>
+        <a href="/topics/rwanda-movies" target="_blank">卢旺达电影专题</a>
+    </div>
+
+    <!-- 非洲电影 -->
+    <span class="menu-label submenu-toggle" data-target="submenu-africa"><h3>非洲电影 ▸</h3></span>
+    <div class="submenu submenu-inner" id="submenu-africa">
+        <a href="/topics/kenya-movies" target="_blank">肯尼亚电影专题</a>
+        <a href="/topics/tanzania-movies" target="_blank">坦桑尼亚电影专题</a>
+        <a href="/topics/ghana-movies" target="_blank">加纳电影专题</a>
+        <a href="/topics/ethiopia-movies" target="_blank">埃塞俄比亚电影专题</a>
+        <a href="/topics/zambia-movies" target="_blank">赞比亚电影专题</a>
+        <a href="/topics/southafrica-movies" target="_blank">南非电影专题</a>
+    </div>
+
+    <!-- 大洋洲电影 -->
+    <span class="menu-label submenu-toggle" data-target="submenu-oceania"><h3>大洋洲电影 ▸</h3></span>
+    <div class="submenu submenu-inner" id="submenu-oceania">
+        <a href="/topics/australia-movies" target="_blank">澳大利亚电影专题</a>
+        <a href="/topics/newzealand-movies" target="_blank">新西兰电影专题</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 初始隐藏所有内层子菜单
+    const innerSubmenus = document.querySelectorAll(".submenu-inner");
+    innerSubmenus.forEach(sub => sub.style.display = "none");
+
+    // 点击展开/收起
+    const toggles = document.querySelectorAll(".submenu-toggle");
+    toggles.forEach(toggle => {
+        toggle.addEventListener("click", function() {
+            const targetId = this.getAttribute("data-target");
+            const submenu = document.getElementById(targetId);
+            if (!submenu) return;
+
+            const expanded = submenu.style.display === "block";
+            submenu.style.display = expanded ? "none" : "block";
+
+            // 更新箭头符号 ▸ → ▼
+            this.querySelector("h3").textContent = this.querySelector("h3").textContent.replace(expanded ? "▼" : "▸", expanded ? "▸" : "▼");
+        });
+    });
+});
+</script>
+  </div>
+
+  <!-- 底部用户信息 -->
+  <div class="user-info">
+      
+    <svg viewBox="0 0 24 24">
+      <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+    </svg>
+    <div class="default-user">未登录</div>
+      </div>
+</div>
+
+<!-- 脚本 -->
+<script>
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+  }
+
+  function toggleSubMenu(item) {
+    const submenu = item.nextElementSibling;
+    const arrow = item.querySelector("svg:last-child");
+    const expanded = submenu.classList.toggle("show");
+    arrow.style.transform = expanded ? "rotate(180deg)" : "rotate(0deg)";
+  }
+</script>
+  </div>
+</div>
+<script type="text/javascript" charset="utf-8">
+document.getElementById('search-toggle').addEventListener('click', () => {
+  document.getElementById('searchForm').classList.toggle('show');
+});
+</script>    <div class="container">
+        <div class="tip"><div class="genre-tip">
+    <a href="/movies/action"><h1>动作电影</h1></a>
+    <span>本列表共收录10520个电影</span>
+</div></div>
+        <div id="content" class="related-grid">
+            <a href="/movie/325" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/pmtev9YTlIRDo25G7lN8dzyoszn.jpg" class="movie-item-poster" alt="天空部队">
+                              <div class="movie-info">
+            <div class="title">天空部队</div>
+            <div class="date">2025-01-24</div>
+          </div>
+        </div>
+      </a><a href="/movie/645" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/pWvQsP9o1MQ4vQNjpL9QeYFXKOs.jpg" class="movie-item-poster" alt="猎人克莱文">
+                              <div class="movie-info">
+            <div class="title">猎人克莱文</div>
+            <div class="date">2024-12-11</div>
+          </div>
+        </div>
+      </a><a href="/movie/1142" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/yLxLz8RHiOLtNvKCtJYQgDFXqBU.jpg" class="movie-item-poster" alt="侏罗纪三角">
+                              <div class="movie-info">
+            <div class="title">侏罗纪三角</div>
+            <div class="date">2024-02-13</div>
+          </div>
+        </div>
+      </a><a href="/movie/1410" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/mZLtd1fR4hpcyGVwOLM1ka1t8HX.jpg" class="movie-item-poster" alt="恶霸警察">
+                              <div class="movie-info">
+            <div class="title">恶霸警察</div>
+            <div class="date">2019-03-20</div>
+          </div>
+        </div>
+      </a><a href="/movie/4074" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/cdVz9dUv2YvNQil4svLAiUTuY28.jpg" class="movie-item-poster" alt="反杀">
+                              <div class="movie-info">
+            <div class="title">反杀</div>
+            <div class="date">2022-10-21</div>
+          </div>
+        </div>
+      </a><a href="/movie/5587" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/dk8JbA7gvyg5N2q3fryAskCnWS3.jpg" class="movie-item-poster" alt="听见座头市的歌声">
+                              <div class="movie-info">
+            <div class="title">听见座头市的歌声</div>
+            <div class="date">1966-05-03</div>
+          </div>
+        </div>
+      </a><a href="/movie/6533" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/j8T4Bu7X88PIbFBBo5x1tqpgthz.jpg" class="movie-item-poster" alt="洗劫墨索里尼">
+                              <div class="movie-info">
+            <div class="title">洗劫墨索里尼</div>
+            <div class="date">2022-10-26</div>
+          </div>
+        </div>
+      </a><a href="/movie/6696" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/5l0ppLjPDcfSXyrj7s8OdbUuQB0.jpg" class="movie-item-poster" alt="杀手情">
+                              <div class="movie-info">
+            <div class="title">杀手情</div>
+            <div class="date">1988-04-01</div>
+          </div>
+        </div>
+      </a><a href="/movie/13412" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/tqOU82ESQNs1fZrCEytEQpJyEqE.jpg" class="movie-item-poster" alt="绣春伏魔传之血战富士山">
+                              <div class="movie-info">
+            <div class="title">绣春伏魔传之血战富士山</div>
+            <div class="date">2019-06-27</div>
+          </div>
+        </div>
+      </a><a href="/movie/13964" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/vgiGW7F1VVue9EAOR70gJwHecLj.jpg" class="movie-item-poster" alt="浴血蛟龙">
+                              <div class="movie-info">
+            <div class="title">浴血蛟龙</div>
+            <div class="date">1991-08-23</div>
+          </div>
+        </div>
+      </a><a href="/movie/14128" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/uTclNbL7cBKc5CnP44tZG1hX44n.jpg" class="movie-item-poster" alt="我们今晚不会死">
+                              <div class="movie-info">
+            <div class="title">我们今晚不会死</div>
+            <div class="date">2018-08-15</div>
+          </div>
+        </div>
+      </a><a href="/movie/18080" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/tTMRZ9Ten5jdUTmGtZKq0xT8aMw.jpg" class="movie-item-poster" alt="造访职业杀手">
+                              <div class="movie-info">
+            <div class="title">造访职业杀手</div>
+            <div class="date">2012-07-20</div>
+          </div>
+        </div>
+      </a><a href="/movie/18582" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/xiDGcXJTvu1lazFRYip6g1eLt9c.jpg" class="movie-item-poster" alt="新变种人">
+                              <div class="movie-info">
+            <div class="title">新变种人</div>
+            <div class="date">2020-04-02</div>
+          </div>
+        </div>
+      </a><a href="/movie/21038" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/9rL8GWuFdO3fLXcNV9rZRHskoOn.jpg" class="movie-item-poster" alt="疯狂大赛车">
+                              <div class="movie-info">
+            <div class="title">疯狂大赛车</div>
+            <div class="date">1965-07-01</div>
+          </div>
+        </div>
+      </a><a href="/movie/21288" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/qaKPnjTk5W0CSadwibXRfUm7jlo.jpg" class="movie-item-poster" alt="西游之双圣战神">
+                              <div class="movie-info">
+            <div class="title">西游之双圣战神</div>
+            <div class="date">2021-06-19</div>
+          </div>
+        </div>
+      </a><a href="/movie/21843" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/9OHczI0CkSWnm5bxKKEzkXMKL1m.jpg" class="movie-item-poster" alt="十八般武艺">
+                              <div class="movie-info">
+            <div class="title">十八般武艺</div>
+            <div class="date">1982-01-21</div>
+          </div>
+        </div>
+      </a><a href="/movie/22963" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/zHyexVBdFnf0v9xNoDqptzFTBps.jpg" class="movie-item-poster" alt="暗夜逐仇">
+                              <div class="movie-info">
+            <div class="title">暗夜逐仇</div>
+            <div class="date">2015-03-11</div>
+          </div>
+        </div>
+      </a><a href="/movie/24579" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/3zvoaBr0rRZ135cxYY9wum7LaRM.jpg" class="movie-item-poster" alt="惊天营救">
+                              <div class="movie-info">
+            <div class="title">惊天营救</div>
+            <div class="date">2020-04-23</div>
+          </div>
+        </div>
+      </a><a href="/movie/25488" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/fNZvYDQfUiN0g52gWaJkkXw5PNl.jpg" class="movie-item-poster" alt="马永贞决战上海滩">
+                              <div class="movie-info">
+            <div class="title">马永贞决战上海滩</div>
+            <div class="date">2019-06-28</div>
+          </div>
+        </div>
+      </a><a href="/movie/32536" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/2M1M8nhWZ9jNiYTodEwuqCWOnjc.jpg" class="movie-item-poster" alt="回溯者">
+                              <div class="movie-info">
+            <div class="title">回溯者</div>
+            <div class="date">2018-12-14</div>
+          </div>
+        </div>
+      </a><a href="/movie/32596" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/62nI7ftMyd5q9LhHPE0yltPcQKT.jpg" class="movie-item-poster" alt="大盗龙虎榜">
+                              <div class="movie-info">
+            <div class="title">大盗龙虎榜</div>
+            <div class="date">1973-07-20</div>
+          </div>
+        </div>
+      </a><a href="/movie/32767" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/pClA4NqWu3iCioXHbjH1GQnih6j.jpg" class="movie-item-poster" alt="捷克囚徒">
+                              <div class="movie-info">
+            <div class="title">捷克囚徒</div>
+            <div class="date">2010-08-05</div>
+          </div>
+        </div>
+      </a><a href="/movie/33893" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/cPkOpvCY6BYiig9SiHhgJiKnkFs.jpg" class="movie-item-poster" alt="风暴突击者">
+                              <div class="movie-info">
+            <div class="title">风暴突击者</div>
+            <div class="date">2006-07-21</div>
+          </div>
+        </div>
+      </a><a href="/movie/41718" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/iQ5ztdjvteGeboxtmRdXEChJOHh.jpg" class="movie-item-poster" alt="疤面煞星">
+                              <div class="movie-info">
+            <div class="title">疤面煞星</div>
+            <div class="date">1983-12-09</div>
+          </div>
+        </div>
+      </a><a href="/movie/42518" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/uhCgGgKuna727tmMWbHZMGuMb8t.jpg" class="movie-item-poster" alt="越战先锋3">
+                              <div class="movie-info">
+            <div class="title">越战先锋3</div>
+            <div class="date">1988-01-22</div>
+          </div>
+        </div>
+      </a><a href="/movie/42833" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/vfoMaUMlOIfBr2mGHBkDxF8Z1t1.jpg" class="movie-item-poster" alt="夜生活女王之霞姐传奇">
+                              <div class="movie-info">
+            <div class="title">夜生活女王之霞姐传奇</div>
+            <div class="date">1991-11-20</div>
+          </div>
+        </div>
+      </a><a href="/movie/43247" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/oyklF3LHto3jdwrVmQaze5Q3EDM.jpg" class="movie-item-poster" alt="Code Geass：亡国的阿基德 第2章：翼龙折翅">
+                              <div class="movie-info">
+            <div class="title">Code Geass：亡国的阿基德 第2章：翼龙折翅</div>
+            <div class="date">2013-09-14</div>
+          </div>
+        </div>
+      </a><a href="/movie/45130" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg" class="movie-item-poster" alt="角斗士2">
+                              <div class="movie-info">
+            <div class="title">角斗士2</div>
+            <div class="date">2024-11-13</div>
+          </div>
+        </div>
+      </a><a href="/movie/48533" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/bx8OVOBn5WP9TJJuOpRzyMCdzzb.jpg" class="movie-item-poster" alt="飞出个未来大电影3：班德的游戏">
+                              <div class="movie-info">
+            <div class="title">飞出个未来大电影3：班德的游戏</div>
+            <div class="date">2008-11-03</div>
+          </div>
+        </div>
+      </a><a href="/movie/49098" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/gTo2r8nNU3ZYAS6DqdeSp1VEqkq.jpg" class="movie-item-poster" alt="乐高蜘蛛侠：缠人的毒液">
+                              <div class="movie-info">
+            <div class="title">乐高蜘蛛侠：缠人的毒液</div>
+            <div class="date">2019-08-03</div>
+          </div>
+        </div>
+      </a><a href="/movie/50206" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/eOMQeiJR68RDKRKT0tNG6rlePBO.jpg" class="movie-item-poster" alt="鲁邦三世：风魔家族的阴谋">
+                              <div class="movie-info">
+            <div class="title">鲁邦三世：风魔家族的阴谋</div>
+            <div class="date">1987-12-26</div>
+          </div>
+        </div>
+      </a><a href="/movie/51770" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/Y5O3hU5DpH4Kz1wcPDumGjTkxb.jpg" class="movie-item-poster" alt="尼古丁">
+                              <div class="movie-info">
+            <div class="title">尼古丁</div>
+            <div class="date">2003-10-03</div>
+          </div>
+        </div>
+      </a><a href="/movie/53172" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/bjOl5R6KvMmOf5teG04Ak5en8GB.jpg" class="movie-item-poster" alt="杀手快报">
+                              <div class="movie-info">
+            <div class="title">杀手快报</div>
+            <div class="date">2008-03-01</div>
+          </div>
+        </div>
+      </a><a href="/movie/53540" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/xjraqvDs1WNscgQY0IbtzwGNV22.jpg" class="movie-item-poster" alt="绑架">
+                              <div class="movie-info">
+            <div class="title">绑架</div>
+            <div class="date">2008-10-02</div>
+          </div>
+        </div>
+      </a><a href="/movie/56487" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/wHBjCDQn2m1e0tAhbwIiz1PHE4W.jpg" class="movie-item-poster" alt="生命的绿色">
+                              <div class="movie-info">
+            <div class="title">生命的绿色</div>
+            <div class="date">2001-07-27</div>
+          </div>
+        </div>
+      </a><a href="/movie/56786" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/u5fD2mfsovtW1Pn2Umtl2G3280w.jpg" class="movie-item-poster" alt="海底军舰">
+                              <div class="movie-info">
+            <div class="title">海底军舰</div>
+            <div class="date">1963-12-22</div>
+          </div>
+        </div>
+      </a><a href="/movie/57973" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/ecIfRWMZLkB3GTLJpCqCum7iXb6.jpg" class="movie-item-poster" alt="恐怖笼罩城市">
+                              <div class="movie-info">
+            <div class="title">恐怖笼罩城市</div>
+            <div class="date">1975-04-09</div>
+          </div>
+        </div>
+      </a><a href="/movie/59689" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/sdEWpXglRDjlDIvSJF8qKiHKn4p.jpg" class="movie-item-poster" alt="合约阶梯大赛">
+                              <div class="movie-info">
+            <div class="title">合约阶梯大赛</div>
+            <div class="date">2011-07-17</div>
+          </div>
+        </div>
+      </a><a href="/movie/59769" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/uLD26c8LgyKYJVcHPNtuE0ekOln.jpg" class="movie-item-poster" alt="猿飞佐助异闻录">
+                              <div class="movie-info">
+            <div class="title">猿飞佐助异闻录</div>
+            <div class="date">1965-07-10</div>
+          </div>
+        </div>
+      </a><a href="/movie/60493" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/13hvuYmbwzEvWSNbA7uV4WWfywC.jpg" class="movie-item-poster" alt="忠狗山姆">
+                              <div class="movie-info">
+            <div class="title">忠狗山姆</div>
+            <div class="date">1963-06-01</div>
+          </div>
+        </div>
+      </a><a href="/movie/61811" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/d68T5EBEMn7Is8xG1GpezGcD8G9.jpg" class="movie-item-poster" alt="过客">
+                              <div class="movie-info">
+            <div class="title">过客</div>
+            <div class="date">2007-10-18</div>
+          </div>
+        </div>
+      </a><a href="/movie/64298" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/c3mGBbjdak8qbpaTX25TYFZvNOE.jpg" class="movie-item-poster" alt="租客">
+                              <div class="movie-info">
+            <div class="title">租客</div>
+            <div class="date">2011-08-19</div>
+          </div>
+        </div>
+      </a><a href="/movie/65034" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/7Fp4dRXLmqg0xFlaiwGfi1CYzEd.jpg" class="movie-item-poster" alt="野女郎">
+                              <div class="movie-info">
+            <div class="title">野女郎</div>
+            <div class="date">2000-04-25</div>
+          </div>
+        </div>
+      </a><a href="/movie/69997" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/3w0KnaTwmpyIHKROeDRNhWGuTVM.jpg" class="movie-item-poster" alt="方寸大乱">
+                              <div class="movie-info">
+            <div class="title">方寸大乱</div>
+            <div class="date">2000-10-14</div>
+          </div>
+        </div>
+      </a><a href="/movie/70625" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/6LmarQWl7aCtlpL5ctJOF3Vi5qI.jpg" class="movie-item-poster" alt="望风">
+                              <div class="movie-info">
+            <div class="title">望风</div>
+            <div class="date">2012-09-05</div>
+          </div>
+        </div>
+      </a><a href="/movie/70674" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/yHjOfJ0WMYWdH9iY7Us9GXD4p9n.jpg" class="movie-item-poster" alt="地心历险">
+                              <div class="movie-info">
+            <div class="title">地心历险</div>
+            <div class="date">1988-07-30</div>
+          </div>
+        </div>
+      </a><a href="/movie/74403" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/o4oAN2nsMnwVHbjPjKN8pcDsR2b.jpg" class="movie-item-poster" alt="火佛">
+                              <div class="movie-info">
+            <div class="title">火佛</div>
+            <div class="date">2013-08-21</div>
+          </div>
+        </div>
+      </a><a href="/movie/74638" class="movie-ico-link" targe="_blank">
+        <div class="movie-card">
+                              <img loading="lazy" src="https://image.stringastrand.com/ico/cUjsSvyyl2bfsWbwffQcn2yDHqJ.jpg" class="movie-item-poster" alt="笑傲江湖盲女剑">
+                              <div class="movie-info">
+            <div class="title">笑傲江湖盲女剑</div>
+            <div class="date">1969-06-21</div>
+          </div>
+        </div>
+      </a>        </div>
+        <div class="load">
+            <a id="load-more">加载更多</a>
+        </div>
+    </div>
+    <script>
+        var typeid = '28';
+        var orderby = 'default';
+        jq(document).ready(function() {
+            var page = 2;
+            jq('#load-more').click(function() {
+                jq.ajax({
+                    url: 'category/load-movie.php',
+                    type: 'POST',
+                    data: {page: page,typeid:typeid,orderby:orderby},
+                    success: function(response) {
+                        jq('#content').append(response);
+                        page++;
+                    }
+                });
+            });
+        });
+    </script>
+
+
+  
+  <footer>
+    <p>免责声明：本站所有内容均来自互联网公开数据，仅供用户学习交流使用。本站不存储、制作或传播任何内容，亦不对用户上传内容的合法性负责。转载内容版权归原作者所有，如涉及侵权，请联系我们删除。</p>
+    <p>Copyright © 2025 <a href="https://www.popcornhive.com">爆米花蜂巢</a>  All rights reserved</p>
+  </footer>
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "爆米花蜂巢",
+        "url": "https://www.popcornhive.com"
+      }
+    </script>
+  <script src="css/js/ad.js" type="text/javascript"></script>
+</body>
+</html>

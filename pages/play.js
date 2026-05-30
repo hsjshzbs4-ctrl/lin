@@ -1,561 +1,736 @@
 // play.js - 播放页逻辑
-// 职责：加载剧集详情、选集列表、播放视频、记录观看历史
+// 职责：m3u8/HLS 播放、本地 MP4 播放、下载管理、iframe/webview 降级
 
 (function () {
     'use strict';
 
-    var currentShow = null;     // 当前剧集详情
-    var currentPlayer = null;   // 当前播放器实例
-    var currentEpisode = null;  // 当前播放的分集
+    var currentShowDetail = null;
+    var currentEpisode = null;
+    var currentPlaySources = [];
+    var currentHls = null;
+    var currentShowName = '';
 
-    // 从 URL 参数获取 showId
-    function getShowIdFromUrl() {
-        var urlParams = new URLSearchParams(window.location.search);
-        var id = urlParams.get('id');
-        if (id) {
-            return parseInt(id, 10);
-        }
-        return null;
+    // 版权保护剧集的 B站/平台备用源
+    var FALLBACK_SOURCES = {
+        '狂飙': [
+            { label: 'B站 一口气看完', url: 'https://player.bilibili.com/player.html?bvid=BV1g72pBAEZi&page=1&autoplay=1&danmaku=0', type: 'iframe' },
+            { label: 'B站 搜索狂飙', url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('狂飙 全集') + '&order=click', type: 'webview' },
+            { label: '爱奇艺 搜索', url: 'https://so.iqiyi.com/so/q_' + encodeURIComponent('狂飙'), type: 'webview' },
+            { label: '腾讯 搜索', url: 'https://v.qq.com/x/search/?q=' + encodeURIComponent('狂飙'), type: 'webview' },
+        ]
+    };
+
+    function getParam(name) {
+        var params = new URLSearchParams(window.location.search);
+        return params.get(name) || '';
     }
 
     function init() {
         initNav();
+        var showName = getParam('name');
+        var localFile = getParam('local');
 
-        var showId = getShowIdFromUrl();
-        if (!showId) {
-            showEmptyMessage('未指定剧集');
-            return;
-        }
+        if (!showName && !localFile) { showEmpty('未指定剧集'); return; }
 
-        var mainContent = document.getElementById('mainContent');
-        if (!mainContent) {
-            return;
-        }
+        currentShowName = showName;
 
-        mainContent.innerHTML =
+        var main = document.getElementById('mainContent');
+        if (!main) return;
+
+        main.innerHTML =
             '<div class="player-page">' +
             '<div class="player-container" id="playerContainer">' +
-            '<div class="loading-spinner"><div class="spinner"></div></div>' +
+            '<div class="source-loading-overlay"><div class="spinner"></div>' +
+            '<div style="font-size:14px;color:#ccc;margin-top:16px;">加载中...</div></div>' +
             '</div>' +
             '<div class="player-info" id="playerInfo">' +
-            '<div class="show-name">加载中...</div>' +
+            '<div class="show-name">' + (showName || '本地播放') + '</div>' +
             '</div>' +
             '<div class="episode-list" id="episodeList">' +
             '<div class="loading-spinner"><div class="spinner"></div></div>' +
             '</div>' +
             '</div>';
 
-        loadShowDetail(showId);
-    }
-
-    function loadShowDetail(showId) {
-        getShowDetail(showId)
-            .then(function (detail) {
-                currentShow = detail;
-                renderPlayerInfo(detail);
-                renderEpisodeList(detail.episodes);
-                playFirstEpisode(detail.episodes);
-            })
-            .catch(function (error) {
-                showEmptyMessage('加载失败，请返回重试');
-            });
-    }
-
-    function renderPlayerInfo(show) {
-        var infoEl = document.getElementById('playerInfo');
-        if (!infoEl) {
+        // 本地文件直接播放
+        if (localFile) {
+            playLocalFile(localFile, showName);
             return;
         }
-        var genresText = (show.genres || []).join(' · ');
-        var isFav = isFavorited(show.id);
-        var favButtonHtml = isFav
+
+        // 在线搜索
+        loadShow(showName);
+    }
+
+    // ==================== 本地文件播放 ====================
+
+    function playLocalFile(filePath, showName) {
+        var epLabel = getParam('ep') || '';
+        var container = document.getElementById('playerContainer');
+        var infoEl = document.getElementById('playerInfo');
+        var listEl = document.getElementById('episodeList');
+
+        if (container) {
+            container.innerHTML = '';
+            container.style.background = '#000';
+            container.style.maxHeight = 'none';
+            container.style.aspectRatio = 'auto';
+            container.style.height = '65vh';
+
+            var video = document.createElement('video');
+            video.src = 'file:///' + filePath;
+            video.controls = true;
+            video.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+            video.setAttribute('playsinline', '');
+            container.appendChild(video);
+            video.play().catch(function () {});
+        }
+
+        if (infoEl) {
+            infoEl.innerHTML =
+                '<div class="show-name">💾 ' + (showName || '本地文件') + '</div>' +
+                '<div class="episode-name">' + (epLabel || '本地播放') + '</div>';
+        }
+
+        if (listEl) {
+            listEl.innerHTML =
+                '<div class="empty-state"><div class="empty-icon">💾</div>' +
+                '<div class="empty-text">本地文件播放中</div></div>';
+        }
+    }
+
+    // ==================== 加载在线剧集 ====================
+
+    function loadShow(showName) {
+        window.app.getShowDetail(showName).then(function (detail) {
+            if (!detail) {
+                // AppleCMS 没找到，尝试后台搜索
+                loadWithSearch(showName);
+                return;
+            }
+
+            currentShowDetail = detail;
+            currentPlaySources = detail.playSources || [];
+            renderShowInfo(detail);
+            renderEpisodeList(detail);
+
+            // 自动播第一集
+            if (detail.playSources && detail.playSources.length > 0) {
+                var firstEp = detail.playSources[0].episodes[0];
+                if (firstEp) playUrl(firstEp.url, firstEp.label);
+            }
+        }).catch(function () {
+            loadWithSearch(showName);
+        });
+    }
+
+    function loadWithSearch(showName) {
+        // 检查是否有预设备用源
+        var fallback = FALLBACK_SOURCES[showName];
+        if (fallback && fallback.length > 0) {
+            // 用备用源渲染播放页
+            renderFallbackPlayer(showName, fallback);
+            return;
+        }
+
+        // 没有备用源，用 webview 搜索
+        var epNum = 1;
+        startWebviewPlayer(showName, epNum);
+
+        // 后台搜索
+        window.app.searchVideo(showName, epNum).then(function (results) {
+            if (results && results.length > 0) {
+                addSearchResults(results);
+            }
+        });
+    }
+
+    function renderFallbackPlayer(showName, sources) {
+        var container = document.getElementById('playerContainer');
+        var listEl = document.getElementById('episodeList');
+
+        if (container) {
+            container.innerHTML = '';
+            container.style.background = '#0a0a14';
+            container.style.maxHeight = 'none';
+            container.style.aspectRatio = 'auto';
+            container.style.height = '65vh';
+
+            // 源切换工具栏
+            var toolbar = document.createElement('div');
+            toolbar.className = 'source-switcher';
+            toolbar.innerHTML = '<span class="source-switcher-label">📺 ' + showName + '</span>';
+            for (var i = 0; i < sources.length; i++) {
+                var active = i === 0 ? ' active' : '';
+                toolbar.innerHTML += '<button class="source-btn' + active + '" data-idx="' + i + '">' + sources[i].label + '</button>';
+            }
+            container.appendChild(toolbar);
+
+            // 播放区
+            var area = document.createElement('div');
+            area.className = 'player-area';
+            area.id = 'fallbackArea';
+            area.style.cssText = 'flex:1;width:100%;height:100%;';
+            container.appendChild(area);
+
+            // 加载第一个源
+            loadFallbackSource(area, sources[0]);
+
+            // 绑定切换
+            var btns = toolbar.querySelectorAll('.source-btn');
+            for (var b = 0; b < btns.length; b++) {
+                btns[b].addEventListener('click', function () {
+                    var idx = parseInt(this.getAttribute('data-idx'), 10);
+                    var allBtns = toolbar.querySelectorAll('.source-btn');
+                    for (var a = 0; a < allBtns.length; a++) allBtns[a].classList.remove('active');
+                    this.classList.add('active');
+                    var src = sources[idx];
+                    loadFallbackSource(area, src);
+                });
+            }
+        }
+
+        if (listEl) {
+            listEl.innerHTML =
+                '<div class="empty-state"><div class="empty-icon">🔒</div>' +
+                '<div class="empty-text">' + showName + ' 受版权保护</div>' +
+                '<div style="font-size:12px;color:#888;">已切换至平台搜索模式，请在 APP 内直接观看</div></div>';
+        }
+
+        // 更新信息区
+        var infoEl = document.getElementById('playerInfo');
+        if (infoEl) {
+            infoEl.innerHTML =
+                '<div class="show-name">🔒 ' + showName + '</div>' +
+                '<div class="episode-name">版权保护剧集 — 平台搜索模式</div>';
+        }
+    }
+
+    function loadFallbackSource(area, source) {
+        area.innerHTML = '';
+        if (source.type === 'iframe') {
+            var iframe = document.createElement('iframe');
+            iframe.src = source.url;
+            iframe.style.cssText = 'width:100%;height:100%;border:none;';
+            iframe.setAttribute('allowfullscreen', 'true');
+            iframe.setAttribute('allow', 'autoplay; encrypted-media');
+            area.appendChild(iframe);
+        } else {
+            // webview 模式
+            var webview = document.createElement('webview');
+            webview.style.cssText = 'width:100%;height:100%;';
+            webview.setAttribute('src', source.url);
+            webview.setAttribute('allowpopups', '');
+            area.appendChild(webview);
+        }
+    }
+
+    // ==================== 渲染剧集信息 ====================
+
+    function renderShowInfo(detail) {
+        var infoEl = document.getElementById('playerInfo');
+        if (!infoEl) return;
+
+        var genresText = (detail.genres || []).join(' · ');
+        var yearText = detail.year ? ' | ' + detail.year : '';
+        var remarksText = detail.remarks ? ' | ' + detail.remarks : '';
+        var sourceText = detail.siteName ? ' | 来源: ' + detail.siteName : '';
+
+        var isFav = isFavorited(detail.id);
+        var favHtml = isFav
             ? '<button id="favButton" style="background:#f5a623;color:white;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;">★ 已收藏</button>'
             : '<button id="favButton" style="background:#4a90d9;color:white;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;">☆ 收藏</button>';
 
         infoEl.innerHTML =
-            '<div class="show-name">' + show.name + '</div>' +
-            '<div class="episode-name">' + genresText + ' | 评分: ' + (show.rating || '暂无') + '</div>' +
-            '<div style="margin-top:8px;">' + favButtonHtml + '</div>';
+            '<div class="show-name">' + detail.name + '</div>' +
+            '<div class="episode-name">' + genresText + yearText + remarksText + sourceText + '</div>' +
+            '<div style="font-size:12px;color:#888;margin-top:4px;max-height:40px;overflow:hidden;">' +
+            (detail.summary || '') + '</div>' +
+            '<div style="margin-top:8px;">' + favHtml + '</div>';
 
         var favBtn = document.getElementById('favButton');
         if (favBtn) {
             favBtn.addEventListener('click', function () {
-                if (isFavorited(show.id)) {
-                    removeFavorite(show.id);
-                    favBtn.textContent = '☆ 收藏';
-                    favBtn.style.background = '#4a90d9';
-                } else {
-                    addFavorite({
-                        id: show.id,
-                        name: show.name,
-                        image: show.image || '',
-                        genres: show.genres || [],
-                        rating: show.rating
-                    });
-                    favBtn.textContent = '★ 已收藏';
-                    favBtn.style.background = '#f5a623';
-                }
+                toggleFavorite(detail, favBtn);
             });
         }
     }
 
-    function renderEpisodeList(episodes) {
+    function toggleFavorite(detail, btn) {
+        if (isFavorited(detail.id)) {
+            removeFavorite(detail.id);
+            btn.textContent = '☆ 收藏';
+            btn.style.background = '#4a90d9';
+        } else {
+            addFavorite({
+                id: detail.id,
+                name: detail.name,
+                image: detail.image || '',
+                genres: detail.genres || [],
+                rating: detail.rating
+            });
+            btn.textContent = '★ 已收藏';
+            btn.style.background = '#f5a623';
+        }
+    }
+
+    // ==================== 渲染选集列表 ====================
+
+    function renderEpisodeList(detail) {
         var listEl = document.getElementById('episodeList');
-        if (!listEl) {
+        if (!listEl) return;
+
+        var allEpisodes = [];
+        if (detail.playSources && detail.playSources.length > 0) {
+            allEpisodes = detail.playSources[0].episodes;
+        }
+
+        if (allEpisodes.length === 0) {
+            listEl.innerHTML = '<div class="empty-state"><div class="empty-text">暂无分集数据</div></div>';
             return;
         }
 
-        if (!episodes || episodes.length === 0) {
-            listEl.innerHTML =
-                '<div class="empty-state">' +
-                '<div class="empty-text">暂无分集信息</div>' +
-                '</div>';
-            return;
-        }
-
-        var seasons = {};
-        for (var i = 0; i < episodes.length; i++) {
-            var ep = episodes[i];
-            var season = ep.season;
-            if (!seasons[season]) {
-                seasons[season] = [];
-            }
-            seasons[season].push(ep);
-        }
-
+        // 按来源分组
         var html = '';
-        var seasonKeys = Object.keys(seasons).sort(function (a, b) { return a - b; });
-        for (var s = 0; s < seasonKeys.length; s++) {
-            var seasonNum = seasonKeys[s];
-            var seasonEps = seasons[seasonNum];
-            html += '<div class="season-title">第 ' + seasonNum + ' 季（' + seasonEps.length + ' 集）</div>';
-            for (var e = 0; e < seasonEps.length; e++) {
-                var ep = seasonEps[e];
+
+        for (var s = 0; s < detail.playSources.length; s++) {
+            var source = detail.playSources[s];
+            html += '<div class="season-title">' + source.name + '（' + source.count + '集）</div>';
+
+            for (var e = 0; e < source.episodes.length; e++) {
+                var ep = source.episodes[e];
                 html +=
-                    '<div class="episode-item" data-ep-id="' + ep.id + '" data-season="' + ep.season + '" data-number="' + ep.number + '">' +
-                    '<span class="ep-number">第 ' + ep.number + ' 集</span>' +
-                    '<span class="ep-name">' + (ep.name || '第 ' + ep.number + ' 集') + '</span>' +
+                    '<div class="episode-item" data-url="' + escapeHtml(ep.url) + '" data-label="' + escapeHtml(ep.label) + '" data-num="' + ep.number + '">' +
+                    '<span class="ep-number">' + ep.label + '</span>' +
+                    '<span class="ep-name">' + (detail.name || '') + '</span>' +
+                    '<button class="download-ep-btn" data-url="' + escapeHtml(ep.url) + '" data-label="' + escapeHtml(ep.label) + '" title="下载到本地">⬇</button>' +
                     '</div>';
             }
         }
 
         listEl.innerHTML = html;
 
+        // 绑定播放点击
         var items = listEl.querySelectorAll('.episode-item');
         for (var j = 0; j < items.length; j++) {
-            items[j].addEventListener('click', function () {
-                var epId = parseInt(this.getAttribute('data-ep-id'), 10);
-                var season = parseInt(this.getAttribute('data-season'), 10);
-                var number = parseInt(this.getAttribute('data-number'), 10);
-                playEpisode({ id: epId, season: season, number: number, name: this.querySelector('.ep-name').textContent });
+            items[j].addEventListener('click', function (e) {
+                if (e.target.classList.contains('download-ep-btn')) return;
+                var url = this.getAttribute('data-url');
+                var label = this.getAttribute('data-label');
+                playUrl(url, label);
+
+                var all = listEl.querySelectorAll('.episode-item');
+                for (var a = 0; a < all.length; a++) all[a].style.background = '';
+                this.style.background = '#e8f0fe';
+            });
+        }
+
+        // 绑定下载按钮
+        var dlBtns = listEl.querySelectorAll('.download-ep-btn');
+        for (var d = 0; d < dlBtns.length; d++) {
+            dlBtns[d].addEventListener('click', function (e) {
+                e.stopPropagation();
+                var url = this.getAttribute('data-url');
+                var label = this.getAttribute('data-label');
+                startDownload(url, label);
             });
         }
     }
 
-    function playFirstEpisode(episodes) {
-        if (!episodes || episodes.length === 0) {
-            return;
-        }
-        var firstEp = episodes[0];
-        playEpisode(firstEp);
+    function escapeHtml(str) {
+        return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function playEpisode(episode) {
-        currentEpisode = episode;
+    // ==================== 播放核心 ====================
 
-        var videoUrl = getVideoUrl(episode);
+    function playUrl(url, label) {
+        var container = document.getElementById('playerContainer');
+        if (!container) return;
 
-        var playerContainer = document.getElementById('playerContainer');
-        if (!playerContainer) {
-            return;
-        }
-
-        if (currentPlayer) {
-            currentPlayer.destroy();
-            currentPlayer = null;
-        }
-
-        // 国产剧：自动搜索并嵌入 B站播放器
-        if (currentShow && currentShow.source === 'chinese') {
-            playChineseEpisode(playerContainer, currentShow.name, episode);
-        } else {
-            // 海外剧：用 HTML5 播放器
-            currentPlayer = createPlayer(playerContainer, videoUrl);
-            currentPlayer.play();
-
-            currentPlayer.onError(function (errorMsg) {
-                showPlayerError(playerContainer, errorMsg, function () {
-                    var fallbackUrl = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4';
-                    currentPlayer.destroy();
-                    currentPlayer = createPlayer(playerContainer, fallbackUrl);
-                    currentPlayer.play();
-                });
-            });
-        }
-
-        if (currentShow) {
-            addHistory(currentShow, episode);
-        }
-
-        var infoEl = document.getElementById('playerInfo');
-        if (infoEl && currentShow) {
-            var epTitle = episode.name || '第 ' + episode.number + ' 集';
-            var isFav = isFavorited(currentShow.id);
-            var favButtonHtml = isFav
-                ? '<button id="favButton" style="background:#f5a623;color:white;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;">★ 已收藏</button>'
-                : '<button id="favButton" style="background:#4a90d9;color:white;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;">☆ 收藏</button>';
-
-            infoEl.innerHTML =
-                '<div class="show-name">' + currentShow.name + '</div>' +
-                '<div class="episode-name">正在播放：S' + episode.season + 'E' + episode.number + ' ' + epTitle + '</div>' +
-                '<div style="margin-top:8px;">' + favButtonHtml + '</div>';
-
-            var favBtn = document.getElementById('favButton');
-            if (favBtn) {
-                favBtn.addEventListener('click', function () {
-                    if (isFavorited(currentShow.id)) {
-                        removeFavorite(currentShow.id);
-                        favBtn.textContent = '☆ 收藏';
-                        favBtn.style.background = '#4a90d9';
-                    } else {
-                        addFavorite({
-                            id: currentShow.id,
-                            name: currentShow.name,
-                            image: currentShow.image || '',
-                            genres: currentShow.genres || [],
-                            rating: currentShow.rating
-                        });
-                        favBtn.textContent = '★ 已收藏';
-                        favBtn.style.background = '#f5a623';
-                    }
-                });
-            }
-        }
-    }
-
-    function getVideoUrl(episode) {
-        // 国产剧尝试使用公开可用的视频源
-        if (currentShow && currentShow.source === 'chinese') {
-            return getChineseVideoUrl(currentShow.name, episode);
-        }
-
-        // 海外剧使用示例视频
-        var sampleVideos = [
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
-        ];
-        var index = ((episode.number || 1) - 1) % sampleVideos.length;
-        return sampleVideos[index];
-    }
-
-    /**
-     * 获取国产剧视频 URL
-     * 尝试从公开资源获取，不可用时返回空字符串（触发 iframe 模式）
-     * @param {string} showName - 剧名
-     * @param {Object} episode - 分集信息
-     * @returns {string} 视频 URL 或空字符串
-     */
-    function getChineseVideoUrl(showName, episode) {
-        return '';
-    }
-
-    /**
-     * 播放国产剧：自动搜索视频并嵌入播放器
-     * 流程：显示加载 → 调B站API搜索 → 获取视频ID → 嵌入播放器自动播放
-     * @param {HTMLElement} container - 播放器容器
-     * @param {string} showName - 剧名
-     * @param {Object} episode - 分集信息
-     */
-    function playChineseEpisode(container, showName, episode) {
-        var epNum = episode.number || 1;
-
-        // 重置容器样式
+        container.innerHTML = '';
+        container.style.background = '#000';
         container.style.maxHeight = 'none';
         container.style.aspectRatio = 'auto';
         container.style.height = '65vh';
 
-        // 显示加载状态
-        container.innerHTML =
-            '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#0a0a14;color:#ccc;">' +
-            '<div class="spinner" style="margin-bottom:16px;"></div>' +
-            '<div style="font-size:14px;">正在搜索 ' + showName + ' 第' + epNum + '集...（Puppeteer 爬虫）</div>' +
-            '</div>';
+        // 顶部信息栏
+        var toolbar = document.createElement('div');
+        toolbar.className = 'source-switcher';
+        toolbar.innerHTML = '<span class="source-switcher-label">▶ ' + (label || '播放中') + '</span>' +
+            '<span style="margin-left:auto;display:flex;gap:4px;align-items:center;" id="speedBtns">' +
+            '<button class="speed-btn" data-speed="0.5">0.5x</button>' +
+            '<button class="speed-btn active" data-speed="1">1x</button>' +
+            '<button class="speed-btn" data-speed="1.25">1.25x</button>' +
+            '<button class="speed-btn" data-speed="1.5">1.5x</button>' +
+            '<button class="speed-btn" data-speed="2">2x</button>' +
+            '</span>';
+        container.appendChild(toolbar);
 
-        // 通过 preload 调用主进程 Puppeteer 爬虫
-        window.videoSearch.search(showName, epNum).then(function (results) {
-            if (!results || results.length === 0) {
-                fallbackToWebview(container, showName, episode);
+        // 播放区
+        var area = document.createElement('div');
+        area.className = 'player-area';
+        area.style.cssText = 'flex:1;width:100%;height:100%;';
+        container.appendChild(area);
+
+        // 底部控制栏
+        var ctrlBar = document.createElement('div');
+        ctrlBar.className = 'player-ctrl-bar';
+        ctrlBar.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1a2e;color:#ccc;font-size:12px;flex-shrink:0;';
+        ctrlBar.innerHTML =
+            '<button id="prevEpBtn" style="padding:3px 10px;background:transparent;color:#aaa;border:1px solid #444;border-radius:3px;cursor:pointer;font-size:11px;" ' +
+            (hasPrevEpisode() ? '' : 'disabled') + '>⏮ 上一集</button>' +
+            '<button id="nextEpBtn" style="padding:3px 10px;background:var(--accent);color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:11px;" ' +
+            (hasNextEpisode() ? '' : 'disabled') + '>下一集 ⏭</button>' +
+            '<span style="margin-left:auto;color:#888;font-size:10px;" id="qualityInfo"></span>';
+        container.appendChild(ctrlBar);
+
+        // 绑定速度按钮
+        setTimeout(function () {
+            var speedBtns = document.querySelectorAll('.speed-btn');
+            speedBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var speed = parseFloat(this.getAttribute('data-speed'));
+                    var video = area.querySelector('video');
+                    if (video) {
+                        video.playbackRate = speed;
+                        speedBtns.forEach(function (b) { b.classList.remove('active'); });
+                        this.classList.add('active');
+                    }
+                });
+            });
+
+            // 下一集按钮
+            document.getElementById('nextEpBtn').addEventListener('click', function () { playNextEpisode(); });
+            document.getElementById('prevEpBtn').addEventListener('click', function () { playPrevEpisode(); });
+        }, 300);
+
+        if (url.indexOf('.m3u8') !== -1) {
+            playM3u8(area, url);
+        } else if (url.indexOf('player.bilibili.com') !== -1) {
+            playIframe(area, url);
+        } else if (url.indexOf('.mp4') !== -1) {
+            playMp4(area, url);
+        } else {
+            playIframe(area, url);
+        }
+
+        // 保存播放位置（每5秒）
+        savePlayPosition(label);
+    }
+
+    // 保存播放进度
+    function savePlayPosition(label) {
+        if (!currentShowDetail) return;
+        var epNum = label.match(/(\d+)/);
+        var num = epNum ? parseInt(epNum[1], 10) : 1;
+        var history = getHistory();
+        for (var i = 0; i < history.length; i++) {
+            if (history[i].showName === currentShowDetail.name && history[i].episodeNumber === num) {
+                history[i].playbackPosition = getCurrentPlayTime();
+                history[i].watchedAt = new Date().toISOString();
+                localStorage.setItem('tv_app_history', JSON.stringify(history));
                 return;
             }
+        }
+    }
 
-            var first = results[0];
+    function getCurrentPlayTime() {
+        var video = document.querySelector('.player-area video');
+        return video ? Math.floor(video.currentTime) : 0;
+    }
 
-            // 爬虫提取到的 iframe/视频直链 → 直接嵌入播放
-            if (first.type === 'iframe') {
-                embedIframePlayer(container, first.url, first.allUrls || [], showName, episode);
-            } else if (first.type === 'direct') {
-                embedDirectVideo(container, first.url, showName, episode);
-            } else if (first.type === 'webpage') {
-                // 视频页面：用 webview 直接加载（是具体集数页，不是搜索页）
-                loadWebviewWithResults(container, showName, episode, [first]);
-            } else if (first.type === 'bilibili') {
-                embedBilibiliPlayer(container, first.url, first.bvid, showName, episode);
-            } else {
-                fallbackToWebview(container, showName, episode);
-            }
-        }).catch(function () {
-            fallbackToWebview(container, showName, episode);
+    function hasNextEpisode() {
+        if (!currentShowDetail || !currentEpisode) return false;
+        var sources = currentShowDetail.playSources || [];
+        if (sources.length === 0) return false;
+        var eps = sources[0].episodes || [];
+        if (eps.length === 0) return false;
+        var currentNum = currentEpisode.number || 1;
+        return currentNum < eps.length;
+    }
+
+    function hasPrevEpisode() {
+        if (!currentShowDetail || !currentEpisode) return false;
+        return (currentEpisode.number || 1) > 1;
+    }
+
+    function playNextEpisode() {
+        if (!hasNextEpisode()) return;
+        var sources = currentShowDetail.playSources || [];
+        var eps = sources[0].episodes;
+        var currentNum = currentEpisode.number || 1;
+        var next = eps[currentNum]; // 数组0-indexed, 集数1-indexed
+        if (next) playUrl(next.url, next.label);
+    }
+
+    function playPrevEpisode() {
+        if (!hasPrevEpisode()) return;
+        var sources = currentShowDetail.playSources || [];
+        var eps = sources[0].episodes;
+        var currentNum = currentEpisode.number || 1;
+        var prev = eps[currentNum - 2];
+        if (prev) playUrl(prev.url, prev.label);
+    }
+
+    function playM3u8(container, url) {
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+            var video = document.createElement('video');
+            video.controls = true;
+            video.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+            video.setAttribute('playsinline', '');
+            container.appendChild(video);
+
+            var hls = new Hls({ enableWorker: false, lowLatencyMode: false });
+            hls.loadSource(url);
+            hls.attachMedia(video);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                video.play().catch(function () {});
+            });
+
+            hls.on(Hls.Events.ERROR, function (event, data) {
+                if (data.fatal) {
+                    console.log('[HLS] 致命错误:', data.type);
+                    hls.destroy();
+                    showPlayerError(container, '播放失败: ' + data.type, function () {
+                        startWebviewPlayer(currentShowDetail ? currentShowDetail.name : '', 1);
+                    });
+                }
+            });
+
+            currentHls = hls;
+        } else {
+            // 原生支持 m3u8 (Safari/Edge)
+            playMp4(container, url);
+        }
+    }
+
+    function playMp4(container, url) {
+        var video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+        video.setAttribute('playsinline', '');
+        container.appendChild(video);
+        video.play().catch(function () {});
+
+        video.addEventListener('error', function () {
+            showPlayerError(container, '视频加载失败', function () {
+                if (currentShowDetail) {
+                    startWebviewPlayer(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
+                }
+            });
         });
     }
 
-    /**
-     * 嵌入 iframe 播放器（爬虫提取到的视频 iframe 地址）
-     * 只嵌入播放器 iframe，不是整个网页
-     */
-    function embedIframePlayer(container, iframeUrl, allUrls, showName, episode) {
-        container.innerHTML = '';
-        container.style.background = '#000';
-
-        // 顶部切换条
-        var toolbar = document.createElement('div');
-        toolbar.style.cssText =
-            'background:#1a1a2e;color:#fff;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;flex-wrap:wrap;gap:4px;';
-        var btnHtml = '<span style="white-space:nowrap;">▶ ' + showName + ' 第' + (episode.number || 1) + '集</span>';
-
-        // 多个备选源切换按钮
-        if (allUrls && allUrls.length > 1) {
-            for (var i = 0; i < allUrls.length; i++) {
-                var style = (i === 0) ? ' style="background:#4a90d9;color:#fff;"' : '';
-                btnHtml += '<button class="webview-source-btn"' + style +
-                    ' data-url="' + allUrls[i] + '">源' + (i + 1) + '</button>';
-            }
-        }
-        toolbar.innerHTML = btnHtml;
-        container.appendChild(toolbar);
-
-        // iframe 嵌入视频播放器
+    function playIframe(container, url) {
         var iframe = document.createElement('iframe');
-        iframe.id = 'videoIframe';
-        iframe.src = iframeUrl;
-        iframe.style.cssText = 'flex:1;width:100%;border:none;';
-        iframe.setAttribute('allowfullscreen', 'true');
-        iframe.setAttribute('allow', 'autoplay; encrypted-media');
-        container.appendChild(iframe);
-
-        // 绑定切换按钮
-        var buttons = toolbar.querySelectorAll('.webview-source-btn');
-        for (var b = 0; b < buttons.length; b++) {
-            buttons[b].addEventListener('click', function () {
-                var url = this.getAttribute('data-url');
-                var f = document.getElementById('videoIframe');
-                if (f) f.src = url;
-                var allBtns = toolbar.querySelectorAll('.webview-source-btn');
-                for (var a = 0; a < allBtns.length; a++) {
-                    allBtns[a].style.background = 'transparent';
-                    allBtns[a].style.color = '#4a90d9';
-                }
-                this.style.background = '#4a90d9';
-                this.style.color = '#fff';
-            });
-        }
-    }
-
-    /**
-     * 嵌入 mp4/m3u8 直链播放
-     */
-    function embedDirectVideo(container, videoUrl, showName, episode) {
-        // 如果是 m3u8，需要特殊播放器，这里简化处理：用 iframe 包装
-        if (videoUrl.indexOf('.m3u8') !== -1) {
-            // 用 video.js 或其他 HLS 播放器的 iframe 包装
-            var iframeHtml = '<html><body style=\"margin:0;background:#000;\">' +
-                '<video src=\"' + videoUrl + '\" controls autoplay ' +
-                'style=\"width:100%;height:100%;\" playsinline></video></body></html>';
-            container.innerHTML = '';
-            container.style.background = '#000';
-            var iframe = document.createElement('iframe');
-            iframe.src = 'data:text/html;charset=utf-8,' + encodeURIComponent(iframeHtml);
-            iframe.style.cssText = 'flex:1;width:100%;border:none;';
-            iframe.setAttribute('allowfullscreen', 'true');
-            container.appendChild(iframe);
-        } else {
-            // mp4 直链用 HTML5 播放器
-            currentPlayer = createPlayer(container, videoUrl);
-            currentPlayer.play();
-        }
-    }
-
-    /**
-     * 用 webview 加载搜索结果页
-     * 自动加载第一个结果，顶部提供源切换按钮
-     */
-    function loadWebviewWithResults(container, showName, episode, results) {
-        container.innerHTML = '';
-        var epNum = episode.number || 1;
-
-        if (results.length === 0) {
-            fallbackToWebview(container, showName, episode);
-            return;
-        }
-
-        // 顶部源切换工具条
-        var toolbar = document.createElement('div');
-        toolbar.style.cssText =
-            'background:#1a1a2e;color:#fff;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;overflow-x:auto;';
-        var btnHtml = '<span style="margin-right:8px;white-space:nowrap;">▶ ' + showName + ' 第' + epNum + '集</span>';
-        for (var i = 0; i < results.length; i++) {
-            var activeClass = (i === 0) ? ' style="background:#4a90d9;color:#fff;"' : '';
-            btnHtml += '<button class="webview-source-btn"' + activeClass +
-                ' data-url="' + results[i].url + '" data-index="' + i + '">' +
-                (results[i].source || '源' + (i + 1)) + '</button>';
-        }
-        // 加一个通用搜索按钮
-        var searchQuery = encodeURIComponent(showName + ' 第' + epNum + '集');
-        btnHtml += '<button class="webview-source-btn" data-url="https://www.bing.com/search?q=' + searchQuery + '+在线观看" data-index="search">搜索</button>';
-        toolbar.innerHTML = btnHtml;
-        container.appendChild(toolbar);
-
-        // webview 加载第一个结果
-        var webview = document.createElement('webview');
-        webview.id = 'videoWebview';
-        webview.style.cssText = 'flex:1;width:100%;height:100%;';
-        webview.setAttribute('src', results[0].url);
-        webview.setAttribute('allowpopups', '');
-        container.appendChild(webview);
-
-        // 绑定切换按钮
-        var buttons = toolbar.querySelectorAll('.webview-source-btn');
-        for (var b = 0; b < buttons.length; b++) {
-            buttons[b].addEventListener('click', function () {
-                var targetUrl = this.getAttribute('data-url');
-                webview.setAttribute('src', targetUrl);
-                // 高亮
-                var allBtns = toolbar.querySelectorAll('.webview-source-btn');
-                for (var a = 0; a < allBtns.length; a++) {
-                    allBtns[a].style.background = 'transparent';
-                    allBtns[a].style.color = '#4a90d9';
-                }
-                this.style.background = '#4a90d9';
-                this.style.color = '#fff';
-            });
-        }
-    }
-
-    /**
-     * 嵌入 B站播放器 iframe
-     * @param {HTMLElement} container - 播放器容器
-     * @param {string} bvid - B站视频 BV 号
-     * @param {string} showName - 剧名
-     * @param {Object} episode - 分集信息
-     */
-    function embedBilibiliPlayer(container, playerUrl, bvid, showName, episode) {
-        container.innerHTML = '';
-        container.style.background = '#000';
-
-        // 顶部信息条 + 按钮
-        var infoBar = document.createElement('div');
-        infoBar.style.cssText =
-            'background:#1a1a2e;color:#fff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;';
-        infoBar.innerHTML =
-            '<span>▶ ' + showName + ' 第' + (episode.number || 1) + '集</span>' +
-            '<span style="display:flex;gap:6px;">' +
-            '<button class="webview-source-btn" id="refreshBiliBtn">刷新</button>' +
-            '<button class="webview-source-btn" id="fallbackBtn" style="border-color:#f5a623;color:#f5a623;">搜索其他源</button>' +
-            '</span>';
-        container.appendChild(infoBar);
-
-        // 刷新按钮
-        var refreshBtn = infoBar.querySelector('#refreshBiliBtn');
-        if (refreshBtn) {
-            refreshBtn.addEventListener('click', function () {
-                var player = document.getElementById('biliPlayer');
-                if (player) {
-                    player.src = player.src;
-                }
-            });
-        }
-
-        // 降级按钮
-        var fallbackBtn = infoBar.querySelector('#fallbackBtn');
-        if (fallbackBtn) {
-            fallbackBtn.addEventListener('click', function () {
-                fallbackToWebview(container, showName, episode);
-            });
-        }
-
-        // B站播放器 iframe（使用主进程构造好的完整 URL）
-        var iframe = document.createElement('iframe');
-        iframe.id = 'biliPlayer';
-        iframe.src = playerUrl;
-        iframe.style.cssText = 'flex:1;width:100%;border:none;';
+        iframe.src = url;
+        iframe.style.cssText = 'width:100%;height:100%;border:none;';
         iframe.setAttribute('allowfullscreen', 'true');
         iframe.setAttribute('allow', 'autoplay; encrypted-media');
         container.appendChild(iframe);
     }
 
-    /**
-     * 降级方案：webview 搜索模式（API 调用失败时使用）
-     * @param {HTMLElement} container - 播放器容器
-     * @param {string} showName - 剧名
-     * @param {Object} episode - 分集信息
-     */
-    function fallbackToWebview(container, showName, episode) {
+    // 玩家区错误（播放失败时显示，带切换源和返回按钮）
+    function showPlayAreaError(container, msg) {
+        container.innerHTML =
+            '<div class="player-error">' +
+            '<div style="font-size:14px;margin-bottom:12px;color:#ccc;">' + msg + '</div>' +
+            '<button id="retryBtn" style="margin-right:8px;">切换其他源</button>' +
+            '<button id="backBtn" style="background:#666;">← 返回首页</button></div>';
+        document.getElementById('retryBtn').addEventListener('click', function () {
+            if (currentShowDetail) startWebviewPlayer(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
+            else startWebviewPlayer(currentShowName || '', 1);
+        });
+        document.getElementById('backBtn').addEventListener('click', goBack);
+    }
+
+    function showPlayerError(container, msg, onRetry) {
+        container.innerHTML =
+            '<div class="player-error">' +
+            '<div style="font-size:14px;margin-bottom:12px;color:#ccc;">' + msg + '</div>' +
+            '<button id="retryBtn" style="margin-right:8px;">切换其他源</button>' +
+            '<button id="backBtn" style="background:#666;">← 返回首页</button></div>';
+        document.getElementById('retryBtn').addEventListener('click', function () { if (onRetry) onRetry(); });
+        document.getElementById('backBtn').addEventListener('click', goBack);
+    }
+
+    // ==================== Webview 降级 ====================
+
+    function startWebviewPlayer(showName, epNum) {
+        var container = document.getElementById('playerContainer');
+        if (!container) return;
+
         container.innerHTML = '';
+        container.style.background = '#0a0a14';
         container.style.maxHeight = 'none';
         container.style.aspectRatio = 'auto';
         container.style.height = '65vh';
-        var epNum = episode.number || 1;
-        var searchQuery = encodeURIComponent(showName + ' 第' + epNum + '集');
+
+        var query = encodeURIComponent(showName + ' 第' + epNum + '集');
 
         var toolbar = document.createElement('div');
-        toolbar.style.cssText =
-            'background:#1a1a2e;color:#fff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;flex-shrink:0;';
+        toolbar.className = 'source-switcher';
         toolbar.innerHTML =
-            '<span>📺 ' + showName + ' 第' + epNum + '集</span>' +
-            '<span style="display:flex;gap:6px;">' +
-            '<button class="webview-source-btn" data-src="https://search.bilibili.com/all?keyword=' + searchQuery + '&order=click">B站</button>' +
-            '<button class="webview-source-btn" data-src="https://v.qq.com/x/search/?q=' + searchQuery + '">腾讯</button>' +
-            '<button class="webview-source-btn" data-src="https://www.iqiyi.com/search/?q=' + searchQuery + '">爱奇艺</button>' +
-            '<button class="webview-source-btn" data-src="https://www.bing.com/search?q=' + searchQuery + '+在线观看">搜索</button>' +
-            '</span>';
+            '<span class="source-switcher-label">📺 ' + showName + ' 第' + epNum + '集</span>' +
+            '<button class="source-btn active" data-url="https://search.bilibili.com/all?keyword=' + query + '">B站</button>' +
+            '<button class="source-btn" data-url="https://v.qq.com/x/search/?q=' + query + '">腾讯</button>' +
+            '<button class="source-btn" data-url="https://www.bing.com/search?q=' + query + '+在线观看">搜索</button>';
         container.appendChild(toolbar);
 
+        var area = document.createElement('div');
+        area.className = 'player-area';
         var webview = document.createElement('webview');
-        webview.id = 'videoWebview';
-        webview.style.cssText = 'flex:1;width:100%;height:100%;';
-        webview.setAttribute('src', 'https://search.bilibili.com/all?keyword=' + searchQuery + '&order=click');
+        webview.style.cssText = 'width:100%;height:100%;';
+        webview.setAttribute('src', 'https://search.bilibili.com/all?keyword=' + query);
         webview.setAttribute('allowpopups', '');
-        webview.setAttribute('disablewebsecurity', '');
-        container.appendChild(webview);
+        area.appendChild(webview);
+        container.appendChild(area);
 
-        var buttons = toolbar.querySelectorAll('.webview-source-btn');
-        for (var b = 0; b < buttons.length; b++) {
-            buttons[b].addEventListener('click', function () {
-                var newSrc = this.getAttribute('data-src');
-                webview.setAttribute('src', newSrc);
-                var allBtns = toolbar.querySelectorAll('.webview-source-btn');
-                for (var a = 0; a < allBtns.length; a++) {
-                    allBtns[a].style.background = 'transparent';
-                    allBtns[a].style.color = '#4a90d9';
-                }
-                this.style.background = '#4a90d9';
-                this.style.color = '#fff';
+        container._webview = webview;
+
+        var btns = toolbar.querySelectorAll('.source-btn');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener('click', function () {
+                var url = this.getAttribute('data-url');
+                webview.setAttribute('src', url);
+                var all = toolbar.querySelectorAll('.source-btn');
+                for (var a = 0; a < all.length; a++) all[a].classList.remove('active');
+                this.classList.add('active');
             });
         }
-        buttons[0].style.background = '#4a90d9';
-        buttons[0].style.color = '#fff';
     }
 
-    function showEmptyMessage(message) {
-        var mainContent = document.getElementById('mainContent');
-        if (mainContent) {
-            mainContent.innerHTML =
-                '<div class="empty-state">' +
-                '<div class="empty-icon">📺</div>' +
-                '<div class="empty-text">' + message + '</div>' +
-                '<button onclick="window.history.back()">返回</button>' +
-                '</div>';
+    function addSearchResults(results) {
+        var container = document.getElementById('playerContainer');
+        if (!container) return;
+
+        var toolbar = container.querySelector('.source-switcher');
+        if (!toolbar) return;
+
+        for (var i = 0; i < Math.min(results.length, 3); i++) {
+            var r = results[i];
+            var btn = document.createElement('button');
+            btn.className = 'source-btn source-btn-better';
+            btn.textContent = '▶ ' + (r.sourceLabel || '源' + (i + 1));
+            btn.addEventListener('click', (function (url) {
+                return function () { playUrl(url, r.title); };
+            })(r.url));
+            toolbar.appendChild(btn);
+        }
+    }
+
+    // ==================== 下载 ====================
+
+    function startDownload(url, label) {
+        if (!currentShowDetail) return;
+
+        var task = {
+            showName: currentShowDetail.name,
+            episodeLabel: label,
+            episodeNum: parseInt(label.match(/(\d+)/)) || 1,
+            url: url,
+            type: url.indexOf('.m3u8') !== -1 ? 'm3u8' : 'mp4'
+        };
+
+        window.app.downloadEpisode(task).then(function (result) {
+            console.log('[下载] 已启动:', result.id);
+            showDownloadToast('⬇ 开始下载: ' + label);
+
+            // 轮询进度
+            pollDownloadProgress();
+        }).catch(function (err) {
+            console.log('[下载] 失败:', err.message);
+            showDownloadToast('❌ 下载失败');
+        });
+    }
+
+    var progressTimer = null;
+    function pollDownloadProgress() {
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = setInterval(function () {
+            window.app.getDownloadStatus().then(function (status) {
+                if (status.active.length === 0) {
+                    clearInterval(progressTimer);
+                    progressTimer = null;
+                    return;
+                }
+                for (var i = 0; i < status.active.length; i++) {
+                    updateDownloadBtn(status.active[i]);
+                }
+            });
+        }, 1000);
+    }
+
+    function updateDownloadBtn(dl) {
+        var btns = document.querySelectorAll('.download-ep-btn');
+        for (var i = 0; i < btns.length; i++) {
+            if (btns[i].getAttribute('data-label') === dl.episodeLabel) {
+                btns[i].textContent = dl.progress + '%';
+                btns[i].style.color = '#4caf50';
+                if (dl.progress >= 100) {
+                    btns[i].textContent = '✅';
+                }
+            }
+        }
+    }
+
+    function showDownloadToast(msg) {
+        var existing = document.getElementById('dlToast');
+        if (existing) existing.remove();
+
+        var toast = document.createElement('div');
+        toast.id = 'dlToast';
+        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 3000);
+    }
+
+    // 监听下载完成
+    window.app.onDownloadComplete(function (data) {
+        showDownloadToast('✅ 下载完成: ' + data.episodeLabel);
+        // 更新按钮状态
+        var btns = document.querySelectorAll('.download-ep-btn');
+        for (var i = 0; i < btns.length; i++) {
+            if (btns[i].getAttribute('data-label') === data.episodeLabel) {
+                btns[i].textContent = '✅';
+                btns[i].style.color = '#4caf50';
+            }
+        }
+    });
+
+    window.app.onDownloadError(function (data) {
+        showDownloadToast('❌ 下载失败: ' + data.error);
+    });
+
+    // 统一返回函数
+    function goBack() {
+        try {
+            if (typeof navigateTo === 'function') { navigateTo('home'); return; }
+        } catch (e) {}
+        if (typeof getPagePrefix === 'function') {
+            window.location.href = getPagePrefix() + 'index.html';
+            return;
+        }
+        window.location.href = 'index.html';
+    }
+
+    function showEmpty(msg) {
+        var main = document.getElementById('mainContent');
+        if (main) {
+            main.innerHTML =
+                '<div class="empty-state"><div class="empty-icon">📺</div>' +
+                '<div class="empty-text">' + msg + '</div>' +
+                '<div style="font-size:12px;color:#888;margin-bottom:16px;">APP内未找到此资源</div>' +
+                '<button id="goBackBtn" style="margin-right:8px;">← 返回首页</button>' +
+                '<button id="feedbackBtn" style="background:var(--gold);color:#000;">📩 反馈给作者添加</button></div>';
+            document.getElementById('goBackBtn').addEventListener('click', goBack);
+            document.getElementById('feedbackBtn').addEventListener('click', function () {
+                var feedback = '反馈：请添加资源 - ' + (currentShowName || getParam('name') || '');
+                alert(feedback + '\n\n已记录，作者会尽快添加！');
+            });
         }
     }
 

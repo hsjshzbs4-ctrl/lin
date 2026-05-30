@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 深色渐变背景 -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#0d0d1a"/>
+    </linearGradient>
+    <!-- 绿色点缀渐变 -->
+    <linearGradient id="green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00c853"/>
+      <stop offset="100%" style="stop-color:#00e676"/>
+    </linearGradient>
+    <!-- 黄色点缀渐变 -->
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffc107"/>
+      <stop offset="100%" style="stop-color:#ffab00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角方形背景 -->
+  <rect width="512" height="512" rx="110" ry="110" fill="url(#bg)"/>
+
+  <!-- 影视元素：底部的播放条 -->
+  <rect x="48" y="380" width="416" height="8" rx="4" fill="#333" opacity="0.6"/>
+  <rect x="48" y="380" width="312" height="8" rx="4" fill="url(#green)" opacity="0.8"/>
+
+  <!-- 影视元素：时间码 -->
+  <text x="380" y="376" fill="#666" font-family="Arial,sans-serif" font-size="20" text-anchor="end">42:18</text>
+
+  <!-- 主体字母 L + H -->
+  <g transform="translate(156, 88)">
+    <!-- L 字母 -->
+    <rect x="0" y="0" width="36" height="210" rx="18" fill="url(#green)"/>
+    <rect x="0" y="174" width="90" height="36" rx="18" fill="url(#green)"/>
+
+    <!-- 绿色右横点缀 -->
+    <circle cx="108" cy="192" r="8" fill="url(#gold)"/>
+
+    <!-- H 字母 -->
+    <g transform="translate(120, 0)">
+      <rect x="0" y="0" width="36" height="210" rx="18" fill="url(#green)"/>
+      <rect x="54" y="0" width="36" height="210" rx="18" fill="url(#green)"/>
+      <rect x="0" y="87" width="90" height="36" rx="18" fill="url(#green)"/>
+    </g>
+  </g>
+
+  <!-- 播放三角 -->
+  <polygon points="390,150 390,280 450,215" fill="url(#gold)" opacity="0.9"/>
+
+  <!-- 绿色圆点装饰 -->
+  <circle cx="80" cy="80" r="10" fill="url(#green)" opacity="0.4"/>
+  <circle cx="440" cy="440" r="8" fill="url(#gold)" opacity="0.3"/>
+</svg>

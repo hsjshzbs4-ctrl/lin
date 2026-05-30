@@ -1,9 +1,72 @@
-// storage.js - 本地存储模块
-// 职责：管理收藏夹和观看历史，使用 localStorage 持久化
+// storage.js - 本地存储模块 + 账号系统
+// 职责：账号登录/注册、收藏夹、观看历史，localStorage持久化
 
+var ACCOUNTS_KEY = 'tv_app_accounts';
+var CURRENT_USER_KEY = 'tv_app_current_user';
 var FAVORITES_KEY = 'tv_app_favorites';
 var HISTORY_KEY = 'tv_app_history';
 var MAX_HISTORY = 200;
+var MAX_INACTIVE_DAYS = 30;
+
+// ==================== 账号系统 ====================
+
+function simpleHash(str) {
+    var hash = 0;
+    for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + c;
+        hash = hash & hash;
+    }
+    return 'h' + Math.abs(hash).toString(16);
+}
+
+function getAccounts() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || {}; } catch (e) { return {}; }
+}
+
+function saveAccounts(accounts) {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+function registerAccount(username, password) {
+    var accounts = getAccounts();
+    if (accounts[username]) return { success: false, error: '用户名已存在' };
+    accounts[username] = { password: simpleHash(password), createdAt: Date.now(), lastLogin: Date.now() };
+    saveAccounts(accounts);
+    localStorage.setItem(CURRENT_USER_KEY, username);
+    return { success: true };
+}
+
+function loginAccount(username, password) {
+    var accounts = getAccounts();
+    var acc = accounts[username];
+    if (!acc) return { success: false, error: '用户名不存在' };
+    if (acc.password !== simpleHash(password)) return { success: false, error: '密码错误' };
+    acc.lastLogin = Date.now();
+    saveAccounts(accounts);
+    localStorage.setItem(CURRENT_USER_KEY, username);
+    return { success: true };
+}
+
+function isLoggedIn() { return !!localStorage.getItem(CURRENT_USER_KEY); }
+
+function getCurrentUser() {
+    var uname = localStorage.getItem(CURRENT_USER_KEY);
+    if (!uname) return null;
+    var accounts = getAccounts();
+    return accounts[uname] ? { username: uname, lastLogin: accounts[uname].lastLogin } : null;
+}
+
+function clearAccountData() {
+    localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem(FAVORITES_KEY);
+    localStorage.removeItem(HISTORY_KEY);
+}
+
+function logout() {
+    localStorage.removeItem(CURRENT_USER_KEY);
+    window.location.href = getPagePrefix ? getPagePrefix() + 'login.html' : 'login.html';
+}
 
 // ==================== 收藏功能 ====================
 
