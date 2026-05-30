@@ -154,6 +154,28 @@ contextBridge.exposeInMainWorld('app', {
         ipcRenderer.on('app-error', function (event, data) { callback(data); });
     },
 
+    // ==================== 年份目录 ====================
+    /** @param {string} year @param {string} type @returns {Promise<Array>} */
+    getYearCatalog: function (year, type) {
+        return ipcRenderer.invoke('get-year-catalog', year, type);
+    },
+    /** @param {string} type @param {string} sub @returns {Promise<Array>} */
+    getTypeCatalog: function (type, sub) {
+        return ipcRenderer.invoke('get-type-catalog', type, sub);
+    },
+    /** @param {string} keyword @returns {Promise<Array>} */
+    searchYearCatalog: function (keyword) {
+        return ipcRenderer.invoke('search-year-catalog', keyword);
+    },
+    /** @returns {Promise<Array>} */
+    getYearRange: function () {
+        return ipcRenderer.invoke('get-year-range');
+    },
+    /** @returns {Promise<Object>} */
+    getFullCatalog: function () {
+        return ipcRenderer.invoke('get-full-catalog');
+    },
+
     // ==================== 设置 ====================
     /** @returns {Promise<void>} */
     openDownloadDir: function () { return ipcRenderer.invoke('open-download-dir'); },
