@@ -503,6 +503,14 @@
             hls.attachMedia(video);
 
             hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                // 恢复上次播放位置
+                if (currentShowDetail) {
+                    var savedPos = getPlaybackPosition(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
+                    if (savedPos > 5) {
+                        video.currentTime = savedPos;
+                        console.log('[播放] 恢复进度:', savedPos, '秒');
+                    }
+                }
                 video.play().catch(function () {});
             });
 

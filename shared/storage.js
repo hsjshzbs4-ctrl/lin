@@ -238,3 +238,19 @@ function addHistory(show, episode) {
     }
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 }
+
+/**
+ * 获取剧集的上次播放位置（断点续播）
+ * @param {string} showName
+ * @param {number} episodeNum
+ * @returns {number} 上次播放秒数，0表示从头开始
+ */
+function getPlaybackPosition(showName, episodeNum) {
+    var history = getHistory();
+    for (var i = 0; i < history.length; i++) {
+        if (history[i].showName === showName && history[i].episodeNumber === episodeNum) {
+            return history[i].playbackPosition || 0;
+        }
+    }
+    return 0;
+}
