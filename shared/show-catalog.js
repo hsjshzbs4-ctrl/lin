@@ -140,7 +140,12 @@ async function performUpdate() {
             merged[latestUpdates[l].name] = latestUpdates[l];
         }
 
-        catalog.hotShows = Object.values(merged).slice(0, 200);
+        // LRU: 按 updateTime 倒序，保留最新 200 条
+        catalog.hotShows = Object.values(merged);
+        catalog.hotShows.sort(function (a, b) {
+            return (b.updateTime || '').localeCompare(a.updateTime || '');
+        });
+        catalog.hotShows = catalog.hotShows.slice(0, 200);
 
         // 更新分类
         try {

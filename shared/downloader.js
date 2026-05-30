@@ -159,42 +159,41 @@ function parseM3u8(content, baseUrl) {
 }
 
 /**
- * 逐个下载片段并合并
+ * 逐个下载片段：每个片段写入临时文件，最后流式合并（避免OOM）
  */
 function downloadSegments(task, segments, filePath, resolve, reject) {
     var total = segments.length;
     var completed = 0;
-    var buffers = new Array(total);
     var failed = false;
-
-    // 并发下载（最多5个并发）
     var concurrency = 5;
     var index = 0;
+    // 临时文件路径数组（替代内存 Buffer 数组）
+    var tempFiles = new Array(total);
 
     function downloadNext() {
         if (failed) return;
         if (index >= total) {
-            // 检查是否全部完成
             if (completed >= total) {
-                finishDownload();
+                mergeTempFiles();
             }
             return;
         }
 
         var segIdx = index++;
-        downloadSingleSegment(segments[segIdx], segIdx, function (err, buf) {
+        downloadSingleSegmentToFile(segments[segIdx], segIdx, function (err, tmpPath) {
             if (failed) return;
 
             if (err) {
                 // 重试一次
                 console.log('[下载] 片段', segIdx, '失败，重试...');
-                downloadSingleSegment(segments[segIdx], segIdx, function (err2, buf2) {
+                downloadSingleSegmentToFile(segments[segIdx], segIdx, function (err2, tmpPath2) {
                     if (err2) {
                         failed = true;
+                        cleanupTempFiles();
                         reject(new Error('片段 ' + segIdx + ' 下载失败'));
                         return;
                     }
-                    buffers[segIdx] = buf2;
+                    tempFiles[segIdx] = tmpPath2;
                     completed++;
                     updateProgress(task, completed, total);
                     downloadNext();
@@ -202,7 +201,7 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
                 return;
             }
 
-            buffers[segIdx] = buf;
+            tempFiles[segIdx] = tmpPath;
             completed++;
             updateProgress(task, completed, total);
             downloadNext();
@@ -214,21 +213,43 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
         downloadNext();
     }
 
-    function finishDownload() {
-        // 合并所有缓冲区写入文件
+    function mergeTempFiles() {
         try {
             var writeStream = fs.createWriteStream(filePath);
-            for (var i = 0; i < buffers.length; i++) {
-                writeStream.write(buffers[i]);
+            var mergeIndex = 0;
+
+            function pipeNext() {
+                if (mergeIndex >= tempFiles.length) {
+                    writeStream.end();
+                    return;
+                }
+                var tmpPath = tempFiles[mergeIndex];
+                if (!tmpPath || !fs.existsSync(tmpPath)) {
+                    mergeIndex++;
+                    pipeNext();
+                    return;
+                }
+                var readStream = fs.createReadStream(tmpPath);
+                readStream.pipe(writeStream, { end: false });
+                readStream.on('end', function () {
+                    // 删除临时文件
+                    try { fs.unlinkSync(tmpPath); } catch (e) {}
+                    mergeIndex++;
+                    pipeNext();
+                });
+                readStream.on('error', function (err) {
+                    cleanupTempFiles();
+                    reject(new Error('合并文件失败: ' + err.message));
+                });
             }
-            writeStream.end();
+
+            pipeNext();
 
             writeStream.on('finish', function () {
                 task._status = 'completed';
                 task._progress = 100;
                 delete activeDownloads[task.id];
 
-                // 加入完成列表
                 completedDownloads.push({
                     id: task.id,
                     showName: task.showName,
@@ -250,16 +271,25 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
                 reject(new Error('写入文件失败: ' + err.message));
             });
         } catch (e) {
+            cleanupTempFiles();
             reject(new Error('合并文件失败: ' + e.message));
+        }
+    }
+
+    function cleanupTempFiles() {
+        for (var i = 0; i < tempFiles.length; i++) {
+            if (tempFiles[i]) {
+                try { fs.unlinkSync(tempFiles[i]); } catch (e) {}
+            }
         }
     }
 }
 
-function downloadSingleSegment(url, index, callback) {
+function downloadSingleSegmentToFile(url, index, callback) {
     var urlObj;
     try { urlObj = new URL(url); } catch (e) { callback(e); return; }
 
-    var transport = urlObj.protocol === 'https:' ? https : http;
+    var transport = urlObj.protocol === 'https:' ? require('https') : require('http');
 
     var req = transport.request({
         hostname: urlObj.hostname,
@@ -276,11 +306,11 @@ function downloadSingleSegment(url, index, callback) {
             return;
         }
 
-        var chunks = [];
-        res.on('data', function (c) { chunks.push(c); });
-        res.on('end', function () {
-            callback(null, Buffer.concat(chunks));
-        });
+        var tmpPath = path.join(DOWNLOAD_DIR, '_tmp_' + Date.now() + '_' + index + '.part');
+        var ws = fs.createWriteStream(tmpPath);
+        res.pipe(ws);
+        ws.on('finish', function () { callback(null, tmpPath); });
+        ws.on('error', function (e) { callback(e); });
     });
 
     req.on('error', function (e) { callback(e); });

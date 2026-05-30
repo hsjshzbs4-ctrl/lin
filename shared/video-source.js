@@ -83,8 +83,8 @@ async function searchEpisode(showName, episodeNum) {
 async function searchAppleCMSMulti(showName, episodeNum) {
     var results = [];
 
-    // 并行搜索所有站点（每个8s超时）
-    var sites = api.SITES.slice(0, 2); // 只搜前2个站点保证速度
+    // 并行搜索全部站点
+    var sites = api.SITES;
 
     var promises = sites.map(function (site) {
         return api.searchVideos(site, showName)
@@ -136,15 +136,22 @@ async function searchAppleCMSMulti(showName, episodeNum) {
         results = results.concat(allSiteResults[j]);
     }
 
-    // 验证前几个m3u8 URL
+    // 并行验证前3个m3u8 URL（不阻塞）
+    var urlsToValidate = [];
     for (var k = 0; k < Math.min(results.length, 3); k++) {
-        if (results[k].type === 'direct' && results[k].extra.isM3u8) {
-            var valid = await validateUrl(results[k].url);
-            if (!valid) {
-                results[k]._invalid = true;
-                console.log('[VideoSource] 无效URL:', results[k].sourceLabel, results[k].url.substring(0, 60));
-            }
+        if (results[k].type === 'direct' && results[k].extra && results[k].extra.isM3u8) {
+            urlsToValidate.push(k);
         }
+    }
+    if (urlsToValidate.length > 0) {
+        await Promise.all(urlsToValidate.map(function (idx) {
+            return validateUrl(results[idx].url).then(function (valid) {
+                if (!valid) {
+                    results[idx]._invalid = true;
+                    console.log('[VideoSource] 无效URL:', results[idx].sourceLabel, results[idx].url.substring(0, 60));
+                }
+            });
+        }));
     }
 
     // 过滤无效URL

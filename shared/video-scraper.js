@@ -5,6 +5,46 @@
 let puppeteerModule = null;
 let browserInstance = null;
 
+// Page 池 — 复用 Page 实例，避免每次搜索创建/销毁
+var pagePool = [];
+var MAX_POOL_SIZE = 2;
+
+async function getPageFromPool() {
+    if (pagePool.length > 0) {
+        var page = pagePool.pop();
+        try {
+            await page.evaluate(function () { return document.title; });
+            return page;
+        } catch (e) {
+            // Page 已失效
+        }
+    }
+    var browser = await getBrowser();
+    var page = await browser.newPage();
+    await page.setUserAgent(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    );
+    await page.setRequestInterception(true);
+    page.on('request', function (req) {
+        var type = req.resourceType();
+        if (type === 'image' || type === 'font' || type === 'media') {
+            req.abort();
+        } else {
+            req.continue();
+        }
+    });
+    return page;
+}
+
+function returnPageToPool(page) {
+    if (pagePool.length < MAX_POOL_SIZE) {
+        page.goto('about:blank').catch(function () {});
+        pagePool.push(page);
+    } else {
+        page.close().catch(function () {});
+    }
+}
+
 async function getPuppeteer() {
     if (!puppeteerModule) {
         puppeteerModule = await import('puppeteer');
@@ -59,24 +99,7 @@ async function scrapeVideoUrl(showName, episodeNum) {
     console.log('[爬虫] 开始搜索:', searchKeyword);
 
     try {
-        var browser = await getBrowser();
-        var page = await browser.newPage();
-
-        // 设置 User-Agent 模拟正常浏览器
-        await page.setUserAgent(
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        );
-
-        // 禁用不必要的资源加载，加快速度
-        await page.setRequestInterception(true);
-        page.on('request', function (req) {
-            var type = req.resourceType();
-            if (type === 'image' || type === 'font' || type === 'media') {
-                req.abort();
-            } else {
-                req.continue();
-            }
-        });
+        var page = await getPageFromPool();
 
         // 第1步：DuckDuckGo 搜索（已验证能返回中文结果）
         console.log('[爬虫] DuckDuckGo 搜索...');
@@ -130,8 +153,8 @@ async function scrapeVideoUrl(showName, episodeNum) {
 
         console.log('[爬虫] 可嵌入:', embeddable.length, '个, webview:', webviewUrls.length, '个');
 
-        // 关闭搜索页面
-        await page.close();
+        // 归还到 Page 池（复用）
+        returnPageToPool(page);
 
         // 排序：国内可用的嵌入源优先（B站 > 腾讯 > 优酷 > Dailymotion > YouTube）
         embeddable.sort(function (a, b) {
