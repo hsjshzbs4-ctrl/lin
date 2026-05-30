@@ -1,4 +1,4 @@
-// anime.js - 动漫板块（国产·日本·韩国）
+// anime.js - 动漫板块（本地目录秒开 + AppleCMS后台丰富）
 (function () {
     'use strict';
 
@@ -9,73 +9,71 @@
 
         main.innerHTML =
             '<h1 class="page-title">🎌 动漫</h1>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇨🇳 国产动漫</span><button class="scroll-row-more" data-cat="cn">更多 →</button></div><div class="scroll-row-items" id="cnRow" style="min-height:260px;"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇯🇵 日本动漫</span><button class="scroll-row-more" data-cat="jp">更多 →</button></div><div class="scroll-row-items" id="jpRow" style="min-height:260px;"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇰🇷 韩国动漫</span><button class="scroll-row-more" data-cat="kr">更多 →</button></div><div class="scroll-row-items" id="krRow" style="min-height:260px;"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
-            '<div id="fullGrid" style="display:none;"></div>';
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇨🇳 国产动漫</span></div><div class="scroll-row-items" id="cnRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇯🇵 日本动漫</span></div><div class="scroll-row-items" id="jpRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🎬 动漫剧场</span></div><div class="scroll-row-items" id="thRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>';
 
-        loadRow('2', 'cnRow');
-        loadRow('1', 'jpRow');
-        loadRow('kr', 'krRow');
+        // 本地目录秒开（anime-catalog + year-catalog 合并）
+        loadLocalAnime('cn', 'cnRow');
+        loadLocalAnime('jp', 'jpRow');
+        loadLocalAnime('movie', 'thRow');
 
-        document.addEventListener('click', function (e) {
-            if (!e.target.hasAttribute('data-cat')) return;
-            var cat = e.target.getAttribute('data-cat');
-            var grid = document.getElementById('fullGrid');
-            grid.style.display = ''; grid.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
-            grid.scrollIntoView({ behavior: 'smooth' });
+        // 后台在线API
+        loadOnline(38, 'cnRow');
+        loadOnline(40, 'jpRow');
+        loadOnline(40, 'thRow');
+    }
 
-            var title = e.target.parentElement.querySelector('.scroll-row-title').textContent;
+    function loadLocalAnime(cat, rowId) {
+        // 合并 anime-catalog 本地目录 + year-catalog 数据
+        var catMap = { cn: '2', jp: '1', movie: '20' };
+        var typeMap = { cn: 'cn', jp: 'jp', movie: 'movie' };
 
-            window.app.getAnimeCatalog(cat === 'cn' ? '2' : cat === 'jp' ? '1' : 'kr').then(function (items) {
-                if (items && items.length > 0) {
-                    grid.innerHTML = '<h2 style="color:#fff;margin:16px 0;">' + title + ' · ' + items.length + '部</h2>' +
-                        '<div class="show-grid">' + items.map(buildCard).join('') + '</div>';
-                    bindClicks(grid);
-                } else {
-                    var appleCat = cat === 'kr' ? '40' : (cat === 'jp' ? '40' : '38');
-                    window.app.getCategoryVideos(parseInt(appleCat), 1).then(function (d) {
-                        var list = (d.videos || []).map(function (v) {
-                            return { name: v.name || '', image: v.image || '', rating: v.rating, year: v.remarks || '' };
-                        });
-                        grid.innerHTML = '<h2 style="color:#fff;margin:16px 0;">' + title + ' · ' + list.length + '部</h2>' +
-                            '<div class="show-grid">' + list.map(buildCard).join('') + '</div>';
-                        bindClicks(grid);
-                    });
-                }
-            });
+        Promise.all([
+            window.app.getAnimeCatalog(catMap[cat] || '1').catch(function () { return []; }),
+            window.app.getTypeCatalog('anime', typeMap[cat] || 'jp').catch(function () { return []; })
+        ]).then(function (results) {
+            var seen = {};
+            var merged = [];
+            var all = (results[0] || []).concat((results[1] || []).map(function (v) {
+                return { name: v.name, image: '', rating: v.rating, year: v.year || '', status: '' };
+            }));
+            for (var i = 0; i < all.length; i++) {
+                if (!seen[all[i].name]) { seen[all[i].name] = true; merged.push(all[i]); }
+            }
+            renderRow(rowId, merged.slice(0, 12));
         });
     }
 
-    function loadRow(cat, rowId) {
-        window.app.getAnimeCatalog(cat).then(function (items) {
-            var row = document.getElementById(rowId);
-            if (!row) return;
-
-            if (items && items.length > 0) {
-                row.innerHTML = items.slice(0, 10).map(buildCard).join('');
-                bindClicks(row);
-            } else {
-                var appleCat = cat === 'kr' ? '40' : (cat === '1' ? '40' : '38');
-                window.app.getCategoryVideos(parseInt(appleCat), 1).then(function (d) {
-                    items = (d.videos || []).slice(0, 10).map(function (v) {
-                        return { name: v.name || '', image: v.image || '', rating: v.rating, year: v.remarks || '' };
-                    });
-                    row.innerHTML = items.map(buildCard).join('');
+    function loadOnline(catId, rowId) {
+        window.app.getCategoryVideos(catId, 1).then(function (d) {
+            if (d && d.videos && d.videos.length > 0) {
+                var row = document.getElementById(rowId);
+                if (row) {
+                    row.innerHTML = d.videos.slice(0, 12).map(buildCard).join('');
                     bindClicks(row);
-                }).catch(function () {
-                    row.innerHTML = '<div class="empty-state"><div class="empty-text">暂无动漫</div></div>';
-                });
+                }
             }
-        });
+        }).catch(function () {});
+    }
+
+    function renderRow(rowId, items) {
+        var row = document.getElementById(rowId);
+        if (!row || !items || items.length === 0) {
+            if (row) row.innerHTML = '<div class="empty-state"><div class="empty-text">暂无动漫</div></div>';
+            return;
+        }
+        row.innerHTML = items.map(buildCard).join('');
+        bindClicks(row);
     }
 
     function buildCard(v) {
         return '<div class="poster-card" data-name="' + (v.name || '') + '">' +
             (v.image ? '<img class="poster-img" src="' + v.image + '" loading="lazy">' : '<div class="poster-placeholder">🎌</div>') +
             '<div class="poster-title">' + (v.name || '') + '</div>' +
-            '<div class="poster-meta">' + (v.rating ? '⭐' + v.rating.toFixed(1) : '') +
-            (v.year ? ' · ' + v.year : '') + '</div></div>';
+            '<div class="poster-meta">' +
+            (v.rating ? '⭐' + (typeof v.rating === 'number' ? v.rating.toFixed(1) : v.rating) + ' ' : '') +
+            (v.status || v.year || '') + '</div></div>';
     }
 
     function bindClicks(el) {
