@@ -2,7 +2,7 @@
 // 职责：WBI签名认证、剧集搜索、嵌入URL构建
 // 运行在 Electron 主进程（Node.js 环境）
 
-const https = require('https');
+const { httpGet } = require('./http-client.js');
 const crypto = require('crypto');
 
 // WBI 密钥缓存
@@ -12,47 +12,9 @@ var wbiCache = {
     ttlMs: 60 * 60 * 1000  // 1小时有效期
 };
 
-/**
- * HTTP GET 请求封装
- */
-function httpsGet(url, options) {
-    return new Promise(function (resolve, reject) {
-        var opts = options || {};
-        var urlObj = new URL(url);
-        var reqOptions = {
-            hostname: urlObj.hostname,
-            path: urlObj.pathname + urlObj.search,
-            method: 'GET',
-            headers: Object.assign({
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Referer': 'https://www.bilibili.com/',
-                'Accept': 'application/json, text/plain, */*'
-            }, opts.headers || {}),
-            timeout: opts.timeout || 10000
-        };
-
-        var req = https.request(reqOptions, function (res) {
-            // 处理重定向
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                httpsGet(res.headers.location, options).then(resolve).catch(reject);
-                return;
-            }
-            var chunks = [];
-            res.on('data', function (chunk) { chunks.push(chunk); });
-            res.on('end', function () {
-                resolve({
-                    status: res.statusCode,
-                    body: Buffer.concat(chunks).toString('utf-8'),
-                    headers: res.headers
-                });
-            });
-        });
-
-        req.on('error', function (err) { reject(err); });
-        req.on('timeout', function () { req.destroy(); reject(new Error('请求超时')); });
-        req.end();
-    });
-}
+// HTTP 请求已迁移至 shared/http-client.js
+// 调用方式：httpGet(url, { headers, timeout })
+// 返回值：{ status, data, headers }，其中 data 为解析后的 JSON 对象或字符串
 
 /**
  * 从 B站 nav 接口获取 WBI 密钥
@@ -65,8 +27,10 @@ async function getWbiKeys() {
     }
 
     try {
-        var resp = await httpsGet('https://api.bilibili.com/x/web-interface/nav');
-        var data = JSON.parse(resp.body);
+        var resp = await httpGet('https://api.bilibili.com/x/web-interface/nav', {
+            headers: { 'Referer': 'https://www.bilibili.com/' }
+        });
+        var data = resp.data;
 
         if (!data.data || !data.data.wbi_img) {
             throw new Error('WBI密钥获取失败: 响应缺少 wbi_img');
@@ -170,7 +134,7 @@ async function searchBilibili(keyword) {
     var url = buildSearchUrl(params, keys.mixinKey);
     console.log('[B站] 搜索:', keyword);
 
-    var resp = await httpsGet(url, {
+    var resp = await httpGet(url, {
         headers: {
             'Referer': 'https://www.bilibili.com/',
             'Cookie': 'buvid3=auto-generated-buvid3-placeholder;'
@@ -178,7 +142,7 @@ async function searchBilibili(keyword) {
         timeout: 10000
     });
 
-    var data = JSON.parse(resp.body);
+    var data = resp.data;
 
     if (data.code !== 0) {
         console.log('[B站] API返回错误码:', data.code, data.message);

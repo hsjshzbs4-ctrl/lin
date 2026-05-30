@@ -68,7 +68,7 @@ async function fetchLatestUpdates() {
     for (var s = 0; s < sites.length; s++) {
         try {
             var url = sites[s].apiUrl + '?ac=detail&h=24';
-            var resp = await api.httpGet(url, 15000);
+            var resp = await api.httpGet(url, { timeout: 15000 });
             if (resp.data && resp.data.code === 1 && resp.data.list) {
                 var items = resp.data.list;
                 console.log('[目录]', sites[s].name, '近24h更新:', items.length, '条');

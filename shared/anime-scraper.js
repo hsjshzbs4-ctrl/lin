@@ -2,42 +2,25 @@
 // 职责：解析 HTML 页面，提取动漫列表/详情/剧集/m3u8
 // 来源：https://www.yinghuadongman.com.cn
 
-const https = require('https');
+const { httpGet } = require('./http-client.js');
 
 var BASE_URL = 'https://www.yinghuadongman.com.cn';
 
 // ==================== HTTP ====================
 
-function httpGet(urlPath) {
-    return new Promise(function (resolve, reject) {
-        var fullUrl = urlPath.indexOf('http') === 0 ? urlPath : BASE_URL + urlPath;
-        var urlObj = new URL(fullUrl);
-
-        var req = https.request({
-            hostname: urlObj.hostname,
-            path: urlObj.pathname + urlObj.search,
-            method: 'GET',
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                'Referer': BASE_URL + '/',
-                'Accept': 'text/html,application/xhtml+xml'
-            },
-            timeout: 8000
-        }, function (res) {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                httpGet(res.headers.location).then(resolve).catch(reject);
-                return;
-            }
-            var chunks = [];
-            res.on('data', function (c) { chunks.push(c); });
-            res.on('end', function () {
-                resolve(Buffer.concat(chunks).toString('utf-8'));
-            });
-        });
-        req.on('error', function (e) { reject(e); });
-        req.on('timeout', function () { req.destroy(); reject(new Error('超时')); });
-        req.end();
-    });
+/**
+ * HTTP GET 请求，自动拼接 BASE_URL，返回 HTML 字符串
+ * 底层使用统一的 http-client.js
+ */
+function httpGetHtml(urlPath) {
+    var fullUrl = urlPath.indexOf('http') === 0 ? urlPath : BASE_URL + urlPath;
+    return httpGet(fullUrl, {
+        timeout: 8000,
+        headers: {
+            'Referer': BASE_URL + '/',
+            'Accept': 'text/html,application/xhtml+xml'
+        }
+    }).then(function (resp) { return resp.data; });
 }
 
 // ==================== 分类配置 ====================
@@ -58,7 +41,7 @@ var ANIME_CATEGORIES = [
  */
 async function getAnimeList(catId, page) {
     var url = '/h/' + catId + '/page/' + (page || 1) + '/';
-    var html = await httpGet(url);
+    var html = await httpGetHtml(url);
 
     var items = [];
     // 匹配 <article class="u-movie">
@@ -107,7 +90,7 @@ function parseArticleItem(articleHtml) {
  */
 async function getAnimeDetail(animeId) {
     var url = '/p/' + animeId + '/';
-    var html = await httpGet(url);
+    var html = await httpGetHtml(url);
 
     // 提取基本信息
     var titleMatch = html.match(/<h1[^>]*>([^<]+)<\/h1>/);
@@ -177,7 +160,7 @@ async function getAnimeDetail(animeId) {
  * @param {string} playUrl - /v/{id}-{sid}-{nid}/
  */
 async function getPlayUrl(playUrl) {
-    var html = await httpGet(playUrl);
+    var html = await httpGetHtml(playUrl);
 
     // 提取 player_aaaa 中的 url
     var playerMatch = html.match(/var player_aaaa\s*=\s*(\{[\s\S]*?\});/);

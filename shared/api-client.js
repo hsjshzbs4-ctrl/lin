@@ -2,8 +2,7 @@
 // 职责：分类、列表、搜索、详情、m3u8 播放地址解析
 // 运行在 Electron 主进程（Node.js 环境）
 
-const https = require('https');
-const http = require('http');
+const { httpGet } = require('./http-client.js');
 
 // ==================== 资源站点配置 ====================
 
@@ -34,40 +33,8 @@ var SITES = [
     }
 ];
 
-// ==================== HTTP 请求 ====================
-
-function httpGet(url, timeoutMs) {
-    return new Promise(function (resolve, reject) {
-        var urlObj = new URL(url);
-        var transport = urlObj.protocol === 'https:' ? https : http;
-        var timeout = timeoutMs || 8000;
-
-        var req = transport.request({
-            hostname: urlObj.hostname,
-            path: urlObj.pathname + urlObj.search,
-            method: 'GET',
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                'Accept': 'application/json'
-            },
-            timeout: timeout
-        }, function (res) {
-            var chunks = [];
-            res.on('data', function (c) { chunks.push(c); });
-            res.on('end', function () {
-                var body = Buffer.concat(chunks).toString('utf-8');
-                try {
-                    resolve({ status: res.statusCode, data: JSON.parse(body) });
-                } catch (e) {
-                    resolve({ status: res.statusCode, data: null, error: 'JSON解析失败' });
-                }
-            });
-        });
-        req.on('error', function (e) { reject(e); });
-        req.on('timeout', function () { req.destroy(); reject(new Error('超时')); });
-        req.end();
-    });
-}
+// HTTP 请求已迁移至 shared/http-client.js（通过顶部的 require('./http-client.js') 引入）
+// 调用方式：httpGet(url) 或 httpGet(url, { timeout: 15000 })
 
 // ==================== 分类接口 ====================
 

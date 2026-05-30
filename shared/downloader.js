@@ -2,8 +2,7 @@
 // 职责：下载 m3u8/mp4 → 本地 MP4 文件，管理下载队列和本地剧集库
 // 运行在 Electron 主进程
 
-const https = require('https');
-const http = require('http');
+const { httpGet } = require('./http-client.js');
 const fs = require('fs');
 const path = require('path');
 const { EventEmitter } = require('events');
@@ -108,7 +107,8 @@ function downloadEpisode(task) {
  */
 function downloadM3u8(task, filePath, resolve, reject) {
     // 第一步：获取 m3u8 播放列表
-    httpGet(task.url).then(function (m3u8Content) {
+    httpGet(task.url).then(function (resp) {
+        var m3u8Content = resp.data;
         // 解析 m3u8，提取 .ts 片段 URL
         var segments = parseM3u8(m3u8Content, task.url);
 
@@ -298,7 +298,8 @@ function updateProgress(task, completed, total) {
  * 直接下载 mp4 或其他格式
  */
 function downloadDirect(task, filePath, resolve, reject) {
-    httpGet(task.url, { binary: true }).then(function (buffer) {
+    httpGet(task.url, { binary: true }).then(function (resp) {
+        var buffer = resp.data;
         if (!Buffer.isBuffer(buffer)) {
             buffer = Buffer.from(buffer, 'binary');
         }
@@ -307,40 +308,8 @@ function downloadDirect(task, filePath, resolve, reject) {
     }).catch(reject);
 }
 
-// ==================== HTTP 工具 ====================
-
-function httpGet(url, options) {
-    return new Promise(function (resolve, reject) {
-        var urlObj = new URL(url);
-        var transport = urlObj.protocol === 'https:' ? https : http;
-        var opts = options || {};
-
-        var req = transport.request({
-            hostname: urlObj.hostname,
-            path: urlObj.pathname + urlObj.search,
-            method: 'GET',
-            headers: Object.assign({
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-            }, opts.headers || {}),
-            timeout: opts.timeout || 15000
-        }, function (res) {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                httpGet(res.headers.location, options).then(resolve).catch(reject);
-                return;
-            }
-            var chunks = [];
-            res.on('data', function (c) { chunks.push(c); });
-            res.on('end', function () {
-                var buf = Buffer.concat(chunks);
-                resolve(opts.binary ? buf : buf.toString('utf-8'));
-            });
-        });
-
-        req.on('error', function (e) { reject(e); });
-        req.on('timeout', function () { req.destroy(); reject(new Error('超时')); });
-        req.end();
-    });
-}
+// HTTP 请求已迁移至 shared/http-client.js
+// 调用方式：httpGet(url) 返回 { status, data, headers }，data 为响应内容
 
 // ==================== 本地库管理 ====================
 
