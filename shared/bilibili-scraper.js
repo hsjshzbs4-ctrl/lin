@@ -181,7 +181,7 @@ async function searchBilibili(keyword) {
  * @param {number} episodeNum - 目标集数
  * @returns {number} 匹配分数（越高越好）
  */
-function scoreEpisodeMatch(videoTitle, showName, episodeNum) {
+function scoreEpisodeMatch(videoTitle, showName, episodeNum, duration) {
     var score = 0;
     var cleanTitle = videoTitle.toLowerCase();
     var cleanShow = showName.toLowerCase();
@@ -238,7 +238,7 @@ function scoreEpisodeMatch(videoTitle, showName, episodeNum) {
 
     // 时长加分：电视剧集通常10-120分钟，合集/电影降分
     try {
-        var parts = (itemDuration || '').split(':');
+        var parts = (duration || '').split(':');
         var totalMinutes = 0;
         if (parts.length === 3) {
             totalMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
@@ -256,9 +256,6 @@ function scoreEpisodeMatch(videoTitle, showName, episodeNum) {
 
     return score;
 }
-
-// 用于 scoreEpisodeMatch 的全局变量（从外部传入）
-var itemDuration = '';
 
 /**
  * 搜索 B站 上的指定剧集
@@ -302,8 +299,7 @@ async function searchBilibiliEpisode(showName, episodeNum) {
     // 评分排序
     var scored = [];
     for (var j = 0; j < allResults.length; j++) {
-        itemDuration = allResults[j].duration;
-        var s = scoreEpisodeMatch(allResults[j].title, showName, episodeNum);
+        var s = scoreEpisodeMatch(allResults[j].title, showName, episodeNum, allResults[j].duration);
         scored.push({ result: allResults[j], score: s });
     }
 

@@ -19,9 +19,9 @@ var catalog = {
     updateLog: []            // 更新日志
 };
 
-// 搜索缓存 { "关键词": { results, timestamp } }
-var searchCache = {};
-var CACHE_TTL = 60 * 60 * 1000; // 1小时
+// 搜索缓存（LRU + TTL）
+var CacheManager = require('./cache-manager.js');
+var searchCache = new CacheManager({ maxSize: 100, ttlMs: 60 * 60 * 1000 });
 
 // 更新定时器
 var updateTimer = null;
@@ -230,13 +230,11 @@ function cachedSearch(keyword, searchFn, timeoutMs) {
     var cacheKey = keyword.toLowerCase().trim();
     var timeout = timeoutMs || 15000;
 
-    // 检查缓存
-    if (searchCache[cacheKey]) {
-        var cached = searchCache[cacheKey];
-        if (Date.now() - cached.timestamp < CACHE_TTL) {
-            console.log('[搜索缓存] 命中:', keyword);
-            return Promise.resolve(cached.results);
-        }
+    // 检查缓存（TTL 由 CacheManager 自动处理）
+    var cached = searchCache.get(cacheKey);
+    if (cached) {
+        console.log('[搜索缓存] 命中:', keyword);
+        return Promise.resolve(cached);
     }
 
     // 带超时的新搜索
@@ -248,7 +246,8 @@ function cachedSearch(keyword, searchFn, timeoutMs) {
                 settled = true;
                 console.log('[搜索] 超时:', keyword);
                 // 超时返回缓存或空
-                resolve(searchCache[cacheKey] ? searchCache[cacheKey].results : []);
+                var fallback = searchCache.get(cacheKey);
+                resolve(fallback || []);
             }
         }, timeout);
 
@@ -256,11 +255,7 @@ function cachedSearch(keyword, searchFn, timeoutMs) {
             if (!settled) {
                 settled = true;
                 clearTimeout(timer);
-                // 缓存结果
-                searchCache[cacheKey] = {
-                    results: results,
-                    timestamp: Date.now()
-                };
+                searchCache.set(cacheKey, results);
                 console.log('[搜索缓存] 已缓存:', keyword, results.length, '条');
                 resolve(results);
             }
@@ -279,7 +274,7 @@ function cachedSearch(keyword, searchFn, timeoutMs) {
  * 清除搜索缓存
  */
 function clearSearchCache() {
-    searchCache = {};
+    searchCache.clear();
     console.log('[搜索缓存] 已清除');
 }
 

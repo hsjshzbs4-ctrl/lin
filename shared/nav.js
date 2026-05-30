@@ -55,10 +55,14 @@ function initNav() {
 }
 
 function getCurrentPage() {
+    // 优先从 body data-page 属性读取
+    if (document.body && document.body.getAttribute('data-page')) {
+        return document.body.getAttribute('data-page');
+    }
+    // Fallback: URL 解析
     var path = window.location.pathname || '';
     var file = path.split('/').pop().replace('.html', '');
     if (!file || file === 'index') return 'index';
-    if (file === 'tv') return 'tv';
     return file;
 }
 

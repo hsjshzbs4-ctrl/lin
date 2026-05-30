@@ -597,3 +597,166 @@ body {
 
 .speed-btn:hover { color: #fff; border-color: var(--accent); }
 .speed-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ========== 播放器错误/加载状态 ========== */
+.player-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #ccc;
+    font-size: 14px;
+    background: #0a0a14;
+    gap: 12px;
+}
+
+.player-error button {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    background: var(--accent-blue);
+    color: #fff;
+}
+
+.player-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #0a0a14;
+}
+
+.player-loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #333;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 16px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== 播放器控制栏 ========== */
+.player-ctrl-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #1a1a2e;
+    color: #ccc;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.player-ctrl-bar button {
+    padding: 3px 10px;
+    border: 1px solid #444;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+/* ========== 下载 Toast ========== */
+.dl-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1a1a2e;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* ========== 骨架屏 ========== */
+.skeleton {
+    background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+.skeleton-card {
+    width: 160px;
+    height: 240px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.skeleton-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px;
+}
+
+.skeleton-title {
+    width: 60%;
+    height: 16px;
+    border-radius: 4px;
+    margin: 12px 0;
+}
+
+.skeleton-text {
+    width: 40%;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* ========== 离线模式 ========== */
+.offline-banner {
+    background: #f5a623;
+    color: #000;
+    text-align: center;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 1001;
+}
+
+/* ========== 重试/反馈按钮 ========== */
+.retry-btn {
+    padding: 6px 16px;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-right: 8px;
+}
+
+.feedback-btn {
+    padding: 6px 16px;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* ========== 下载按钮 ========== */
+.download-ep-btn {
+    padding: 2px 6px;
+    background: transparent;
+    color: #888;
+    border: 1px solid #333;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: auto;
+}
+
+.download-ep-btn:hover { color: var(--accent); border-color: var(--accent); }
