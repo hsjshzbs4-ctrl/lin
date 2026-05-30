@@ -56,7 +56,8 @@
 
         main.innerHTML =
             '<div class="player-page">' +
-            '<div class="player-container" id="playerContainer">' +
+            '<div class="player-container" id="playerContainer" style="position:relative;">' +
+            '<button class="player-back-btn" id="playerBackBtn" title="返回上一页">← 返回</button>' +
             '<div class="source-loading-overlay"><div class="spinner"></div>' +
             '<div style="font-size:14px;color:#ccc;margin-top:16px;">加载中...</div></div>' +
             '</div>' +
@@ -67,6 +68,18 @@
             '<div class="loading-spinner"><div class="spinner"></div></div>' +
             '</div>' +
             '</div>';
+
+        // 绑定返回按钮
+        var backBtn = document.getElementById('playerBackBtn');
+        if (backBtn) {
+            backBtn.addEventListener('click', function () {
+                if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+                    window.history.back();
+                } else {
+                    window.location.href = getPagePrefix() + 'index.html';
+                }
+            });
+        }
 
         // 本地文件直接播放
         if (localFile) {
@@ -307,49 +320,55 @@
             return;
         }
 
-        // 按来源分组
+        // 按来源分组，网格布局
         var html = '';
 
         for (var s = 0; s < detail.playSources.length; s++) {
             var source = detail.playSources[s];
-            html += '<div class="season-title">' + source.name + '（' + source.count + '集）</div>';
+            html += '<div class="season-title">' + source.name +
+                '<span class="ep-count">共 ' + source.count + ' 集</span></div>';
+            html += '<div class="episode-grid">';
 
             for (var e = 0; e < source.episodes.length; e++) {
                 var ep = source.episodes[e];
                 html +=
-                    '<div class="episode-item" data-url="' + escapeHtml(ep.url) + '" data-label="' + escapeHtml(ep.label) + '" data-num="' + ep.number + '">' +
-                    '<span class="ep-number">' + ep.label + '</span>' +
-                    '<span class="ep-name">' + (detail.name || '') + '</span>' +
-                    '<button class="download-ep-btn" data-url="' + escapeHtml(ep.url) + '" data-label="' + escapeHtml(ep.label) + '" title="下载到本地">⬇</button>' +
-                    '</div>';
+                    '<div class="episode-item" data-url="' + escapeHtml(ep.url) +
+                    '" data-label="' + escapeHtml(ep.label) +
+                    '" data-num="' + ep.number + '">' +
+                    '<span class="ep-number">' + ep.label.replace('第', '').replace('集', '') + '</span>' +
+                    '<span class="ep-name">第' + ep.number + '集</span>';
+                // 下载小按钮
+                if (ep.url.indexOf('.m3u8') !== -1 || ep.url.indexOf('.mp4') !== -1) {
+                    html += '<button class="ep-dl-btn" title="下载">⬇</button>';
+                }
+                html += '</div>';
             }
+
+            html += '</div>'; // .episode-grid
         }
 
         listEl.innerHTML = html;
 
-        // 绑定播放点击
+        // 绑定点击（整个卡片可点）
         var items = listEl.querySelectorAll('.episode-item');
         for (var j = 0; j < items.length; j++) {
             items[j].addEventListener('click', function (e) {
-                if (e.target.classList.contains('download-ep-btn')) return;
+                // 点击下载按钮不触发播放
+                if (e.target.classList.contains('ep-dl-btn')) {
+                    e.stopPropagation();
+                    var dlUrl = this.getAttribute('data-url');
+                    var dlLabel = this.getAttribute('data-label');
+                    startDownload(dlUrl, dlLabel);
+                    return;
+                }
                 var url = this.getAttribute('data-url');
                 var label = this.getAttribute('data-label');
                 playUrl(url, label);
 
+                // 高亮当前播放
                 var all = listEl.querySelectorAll('.episode-item');
-                for (var a = 0; a < all.length; a++) all[a].style.background = '';
-                this.style.background = '#e8f0fe';
-            });
-        }
-
-        // 绑定下载按钮
-        var dlBtns = listEl.querySelectorAll('.download-ep-btn');
-        for (var d = 0; d < dlBtns.length; d++) {
-            dlBtns[d].addEventListener('click', function (e) {
-                e.stopPropagation();
-                var url = this.getAttribute('data-url');
-                var label = this.getAttribute('data-label');
-                startDownload(url, label);
+                for (var a = 0; a < all.length; a++) all[a].classList.remove('playing');
+                this.classList.add('playing');
             });
         }
     }
@@ -369,7 +388,20 @@
         container.style.background = '#000';
         container.style.maxHeight = 'none';
         container.style.aspectRatio = 'auto';
-        container.style.height = '65vh';
+        container.style.height = '48vh';
+
+        // 返回按钮
+        var backBtn = document.createElement('button');
+        backBtn.className = 'player-back-btn';
+        backBtn.textContent = '← 返回';
+        backBtn.addEventListener('click', function () {
+            if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+                window.history.back();
+            } else {
+                window.location.href = getPagePrefix() + 'index.html';
+            }
+        });
+        container.appendChild(backBtn);
 
         // 顶部信息栏
         var toolbar = document.createElement('div');
@@ -704,12 +736,15 @@
     }
 
     function showDownloadToast(msg) {
+        if (typeof showToast === 'function') {
+            showToast(msg, 3000);
+            return;
+        }
         var existing = document.getElementById('dlToast');
         if (existing) existing.remove();
-
         var toast = document.createElement('div');
         toast.id = 'dlToast';
-        toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a1a2e;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+        toast.className = 'dl-toast';
         toast.textContent = msg;
         document.body.appendChild(toast);
         setTimeout(function () { toast.remove(); }, 3000);
