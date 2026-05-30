@@ -58,8 +58,40 @@ registerAnimeIpc(ipcMain);
 registerDownloadIpc(ipcMain);
 registerCatalogIpc(ipcMain);
 
+// ==================== 自动更新 ====================
+const { autoUpdater } = require('electron-updater');
+
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
+
+function checkForUpdates() {
+    autoUpdater.checkForUpdatesAndNotify().catch(function (err) {
+        console.log('[更新] 检查更新失败:', err.message);
+    });
+}
+
+autoUpdater.on('update-available', function (info) {
+    console.log('[更新] 新版本可用:', info.version);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-available', info);
+    }
+});
+
+autoUpdater.on('download-progress', function (progress) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-progress', progress);
+    }
+});
+
+autoUpdater.on('update-downloaded', function (info) {
+    console.log('[更新] 已下载:', info.version);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-downloaded', info);
+    }
+});
+
 // ==================== 生命周期 ====================
 Menu.setApplicationMenu(null);
-app.whenReady().then(function () { createWindow(); catalog.startAutoUpdate(); });
+app.whenReady().then(function () { createWindow(); catalog.startAutoUpdate(); setTimeout(checkForUpdates, 5000); });
 app.on('window-all-closed', async function () { catalog.stopAutoUpdate(); await scraper.closeBrowser(); app.quit(); });
 app.on('activate', function () { if (mainWindow === null) createWindow(); });

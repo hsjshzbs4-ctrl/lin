@@ -47,7 +47,7 @@ function returnPageToPool(page) {
 
 async function getPuppeteer() {
     if (!puppeteerModule) {
-        puppeteerModule = await import('puppeteer');
+        puppeteerModule = await import('puppeteer-core');
     }
     return puppeteerModule;
 }
