@@ -4,6 +4,29 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+// IPC 调用频率限制：每个 channel 每秒最多 N 次
+var rateLimiters = {};
+
+function rateLimitedInvoke(channel, maxCallsPerSec) {
+    if (!rateLimiters[channel]) {
+        rateLimiters[channel] = { count: 0, resetAt: Date.now() + 1000 };
+    }
+    var limiter = rateLimiters[channel];
+    var now = Date.now();
+    if (now > limiter.resetAt) {
+        limiter.count = 0;
+        limiter.resetAt = now + 1000;
+    }
+    if (limiter.count >= maxCallsPerSec) {
+        return Promise.reject(new Error('调用过于频繁，请稍后再试'));
+    }
+    limiter.count++;
+    // 收集可变参数
+    var args = new Array(arguments.length - 2);
+    for (var i = 2; i < arguments.length; i++) args[i - 2] = arguments[i];
+    return ipcRenderer.invoke(channel, ...args);
+}
+
 /**
  * 渲染进程可用的安全 API
  * @namespace window.app
@@ -24,13 +47,13 @@ contextBridge.exposeInMainWorld('app', {
     // ==================== 搜索 ====================
     /** @param {string} showName @param {number} episodeNum @returns {Promise<Array>} */
     searchVideo: function (showName, episodeNum) {
-        return ipcRenderer.invoke('search-video', showName, episodeNum);
+        return rateLimitedInvoke('search-video', 3, showName, episodeNum);
     },
 
     // ==================== 详情 ====================
     /** @param {string} showName @returns {Promise<Object|null>} */
     getShowDetail: function (showName) {
-        return ipcRenderer.invoke('get-show-detail', showName);
+        return rateLimitedInvoke('get-show-detail', 3, showName);
     },
 
     // ==================== 下载 ====================
@@ -70,7 +93,7 @@ contextBridge.exposeInMainWorld('app', {
     },
     /** @param {string} keyword @returns {Promise<Array>} */
     searchAnime: function (keyword) {
-        return ipcRenderer.invoke('search-anime', keyword);
+        return rateLimitedInvoke('search-anime', 3, keyword);
     },
     /** @param {string} catId @returns {Promise<Array>} */
     getAnimeCatalog: function (catId) {

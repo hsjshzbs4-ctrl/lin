@@ -36,6 +36,15 @@ function createWindow() {
             preload: path.join(__dirname, 'preload.js')
         }
     });
+    // CSP 安全头
+    mainWindow.webContents.session.webRequest.onHeadersReceived(function (details, callback) {
+        callback({
+            responseHeaders: Object.assign(details.responseHeaders || {}, {
+                'Content-Security-Policy': ["default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; media-src 'self' https: blob:;"]
+            })
+        });
+    });
+
     mainWindow.loadFile(path.join(__dirname, 'pages', 'login.html'));
     mainWindow.on('closed', function () { mainWindow = null; });
 

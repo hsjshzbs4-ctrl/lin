@@ -10,6 +10,23 @@
     var currentHls = null;
     var currentShowName = '';
 
+    // webview 安全白名单
+    function setupWebviewSecurity(webview) {
+        var ALLOWED_HOSTS = ['bilibili.com', 'v.qq.com', 'iqiyi.com', 'youku.com', 'mgtv.com', 'bing.com', 'baidu.com', 'duckduckgo.com'];
+        webview.addEventListener('will-navigate', function (e) {
+            var host = '';
+            try { host = new URL(e.url).hostname; } catch (ex) { return; }
+            var allowed = false;
+            for (var i = 0; i < ALLOWED_HOSTS.length; i++) {
+                if (host.endsWith(ALLOWED_HOSTS[i])) { allowed = true; break; }
+            }
+            if (!allowed) {
+                e.preventDefault();
+                console.log('[Webview] 阻止导航到:', e.url);
+            }
+        });
+    }
+
     // 版权保护剧集的 B站/平台备用源
     var FALLBACK_SOURCES = {
         '狂飙': [
@@ -220,6 +237,7 @@
             webview.style.cssText = 'width:100%;height:100%;';
             webview.setAttribute('src', source.url);
             webview.setAttribute('allowpopups', '');
+            setupWebviewSecurity(webview);
             area.appendChild(webview);
         }
     }
@@ -585,6 +603,7 @@
         webview.style.cssText = 'width:100%;height:100%;';
         webview.setAttribute('src', 'https://search.bilibili.com/all?keyword=' + query);
         webview.setAttribute('allowpopups', '');
+        setupWebviewSecurity(webview);
         area.appendChild(webview);
         container.appendChild(area);
 
