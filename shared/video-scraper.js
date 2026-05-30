@@ -73,9 +73,8 @@ async function getBrowser() {
     }
 
     var ppt = await getPuppeteer();
-    browserInstance = await ppt.launch({
+    var launchOpts = {
         headless: 'new',
-        executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
@@ -84,7 +83,30 @@ async function getBrowser() {
             '--disable-web-security',
             '--disable-features=IsolateOrigins,site-per-process'
         ]
-    });
+    };
+
+    // 自动查找浏览器：环境变量 → Edge → Chrome → 内置Chromium
+    var fs = require('fs');
+    var browserPaths = [
+        process.env.EDGE_PATH,
+        process.env.CHROME_PATH,
+        'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+        'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    ];
+    for (var i = 0; i < browserPaths.length; i++) {
+        if (browserPaths[i] && fs.existsSync(browserPaths[i])) {
+            launchOpts.executablePath = browserPaths[i];
+            console.log('[爬虫] 使用浏览器:', browserPaths[i]);
+            break;
+        }
+    }
+    if (!launchOpts.executablePath) {
+        console.log('[爬虫] 未找到本地浏览器，使用内置 Chromium');
+    }
+
+    browserInstance = await ppt.launch(launchOpts);
     return browserInstance;
 }
 

@@ -63,6 +63,40 @@ function saveRecords() {
     }
 }
 
+// ==================== 断点续传 ====================
+var RESUME_FILE = path.join(DOWNLOAD_DIR, '_resume.json');
+
+function saveResumeState(taskId, filePath, tempFiles) {
+    try {
+        var data = {};
+        if (fs.existsSync(RESUME_FILE)) {
+            data = JSON.parse(fs.readFileSync(RESUME_FILE, 'utf-8'));
+        }
+        data[taskId] = { filePath: filePath, tempFiles: tempFiles, updatedAt: Date.now() };
+        fs.writeFileSync(RESUME_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    } catch (e) {}
+}
+
+function getResumeState(taskId) {
+    try {
+        if (fs.existsSync(RESUME_FILE)) {
+            var data = JSON.parse(fs.readFileSync(RESUME_FILE, 'utf-8'));
+            return data[taskId] || null;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function clearResumeState(taskId) {
+    try {
+        if (fs.existsSync(RESUME_FILE)) {
+            var data = JSON.parse(fs.readFileSync(RESUME_FILE, 'utf-8'));
+            delete data[taskId];
+            fs.writeFileSync(RESUME_FILE, JSON.stringify(data, null, 2), 'utf-8');
+        }
+    } catch (e) {}
+}
+
 // ==================== 下载单集 ====================
 
 /**

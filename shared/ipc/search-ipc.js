@@ -5,7 +5,19 @@ const videoSource = require('../video-source.js');
 const catalog = require('../show-catalog.js');
 
 function T(promise, ms, fallback) {
-    return Promise.race([promise, new Promise(function (r) { setTimeout(function () { r(fallback); }, ms); })]);
+    return Promise.race([promise, new Promise(function (r) {
+        setTimeout(function () {
+            var fb = fallback;
+            // 超时时附加 _timeout 标记，让渲染层能区分"超时"和"真的没结果"
+            if (Array.isArray(fb)) {
+                fb = fb.slice(); // 不修改原始 fallback
+                fb._timeout = true;
+            } else if (fb && typeof fb === 'object' && !Array.isArray(fb)) {
+                fb._timeout = true;
+            }
+            r(fb);
+        }, ms);
+    })]);
 }
 
 function registerSearchIpc(ipcMain) {

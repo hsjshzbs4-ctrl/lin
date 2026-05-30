@@ -5,7 +5,18 @@ const animeScraper = require('../anime-scraper.js');
 const animeCatalog = require('../anime-catalog.js');
 
 function T(promise, ms, fallback) {
-    return Promise.race([promise, new Promise(function (r) { setTimeout(function () { r(fallback); }, ms); })]);
+    return Promise.race([promise, new Promise(function (r) {
+        setTimeout(function () {
+            var fb = fallback;
+            if (Array.isArray(fb)) {
+                fb = fb.slice();
+                fb._timeout = true;
+            } else if (fb && typeof fb === 'object' && !Array.isArray(fb)) {
+                fb._timeout = true;
+            }
+            r(fb);
+        }, ms);
+    })]);
 }
 
 function registerAnimeIpc(ipcMain) {
