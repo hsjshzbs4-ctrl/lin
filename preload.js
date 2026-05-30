@@ -56,6 +56,24 @@ contextBridge.exposeInMainWorld('app', {
         return rateLimitedInvoke('get-show-detail', 3, showName);
     },
 
+    // ==================== 天天动漫数据源 ====================
+    /** @param {string} catId @param {number} page @returns {Promise<{list, totalPages}>} */
+    getTiantianList: function (catId, page) {
+        return ipcRenderer.invoke('get-tiantian-list', catId, page);
+    },
+    /** @param {number} animeId @returns {Promise<Object|null>} */
+    getTiantianDetail: function (animeId) {
+        return ipcRenderer.invoke('get-tiantian-detail', animeId);
+    },
+    /** @param {string} playUrl @returns {Promise<Object|null>} */
+    getTiantianPlayUrl: function (playUrl) {
+        return ipcRenderer.invoke('get-tiantian-play-url', playUrl);
+    },
+    /** @param {string} keyword @returns {Promise<Array>} */
+    searchTiantian: function (keyword) {
+        return ipcRenderer.invoke('search-tiantian', keyword);
+    },
+
     // ==================== 下载 ====================
     /** @param {Object} task @returns {Promise<{id, status}>} */
     downloadEpisode: function (task) {

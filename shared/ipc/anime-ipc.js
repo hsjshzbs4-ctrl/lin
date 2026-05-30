@@ -2,6 +2,7 @@
 // 从 main.js 拆分，在线搜索 12-15s 超时
 
 const animeScraper = require('../anime-scraper.js');
+const tiantianScraper = require('../tiantian-scraper.js');
 const animeCatalog = require('../anime-catalog.js');
 
 function T(promise, ms, fallback) {
@@ -56,6 +57,23 @@ function registerAnimeIpc(ipcMain) {
                 return null;
             }
         })(), 15000, null);
+    });
+
+    // ==================== 天天动漫数据源 ====================
+    ipcMain.handle('get-tiantian-list', async function (e, catId, page) {
+        return T(tiantianScraper.getAnimeList(catId, page), 12000, { list: [], totalPages: 0 });
+    });
+
+    ipcMain.handle('get-tiantian-detail', async function (e, animeId) {
+        return T(tiantianScraper.getAnimeDetail(animeId), 12000, null);
+    });
+
+    ipcMain.handle('get-tiantian-play-url', async function (e, playUrl) {
+        return T(tiantianScraper.getPlayUrl(playUrl), 10000, null);
+    });
+
+    ipcMain.handle('search-tiantian', async function (e, keyword) {
+        return T(tiantianScraper.searchAnime(keyword), 12000, []);
     });
 }
 
