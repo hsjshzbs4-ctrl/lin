@@ -67,7 +67,7 @@
         });
     }
 
-    // ===== 合并本地+在线（在线优先有图，本地补充无图条目） =====
+    // ===== 合并本地+在线（本地海报优先，避免远程URL加载失败导致海报消失） =====
     function mergeLocalAndOnline(rowId) {
         var row = document.getElementById(rowId);
         if (!row || !row._localItems) return;
@@ -77,20 +77,35 @@
         var seenNames = {};
         var merged = [];
 
-        // 在线先（有图片，质量好）
+        // 建立本地海报索引 { name → image }
+        var localPosterMap = {};
+        for (var li = 0; li < localItems.length; li++) {
+            var ln = (localItems[li].name || '').replace(/\s+/g, '');
+            if (localItems[li].image && !localPosterMap[ln]) {
+                localPosterMap[ln] = localItems[li].image;
+            }
+        }
+
+        // 在线条目（用本地海报替换远程URL）
         for (var i = 0; i < onlineVideos.length; i++) {
             var v = onlineVideos[i];
             var name = (v.name || '').replace(/\s+/g, '');
             if (!seenNames[name]) {
                 seenNames[name] = true;
+                // 如果本地有这张海报，优先用本地的
+                if (localPosterMap[name]) {
+                    v = Object.assign({}, v, { image: localPosterMap[name] });
+                } else if (!v.image) {
+                    v = Object.assign({}, v, { image: '' });
+                }
                 merged.push(v);
             }
         }
         // 本地追加（去重，补充在线缺失的条目）
         for (var j = 0; j < localItems.length; j++) {
-            var ln = (localItems[j].name || '').replace(/\s+/g, '');
-            if (!seenNames[ln]) {
-                seenNames[ln] = true;
+            var ln2 = (localItems[j].name || '').replace(/\s+/g, '');
+            if (!seenNames[ln2]) {
+                seenNames[ln2] = true;
                 merged.push(localItems[j]);
             }
         }

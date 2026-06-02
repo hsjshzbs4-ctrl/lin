@@ -95,12 +95,26 @@
         var seenNames = {};
         var merged = [];
 
-        // 先加载在线数据（有图片质量更好）
+        // 建立本地海报索引 { name → image }
+        var localPosterMap = {};
+        for (var li = 0; li < localItems.length; li++) {
+            var ln0 = (localItems[li].name || '').replace(/\s+/g, '');
+            if (localItems[li].image && !localPosterMap[ln0]) {
+                localPosterMap[ln0] = localItems[li].image;
+            }
+        }
+
+        // 在线数据（用本地海报替换远程URL）
         for (var i = 0; i < onlineVideos.length; i++) {
             var v = onlineVideos[i];
             var name = (v.name || '').replace(/\s+/g, '');
             if (!seenNames[name]) {
                 seenNames[name] = true;
+                if (localPosterMap[name]) {
+                    v = Object.assign({}, v, { image: localPosterMap[name] });
+                } else if (!v.image) {
+                    v = Object.assign({}, v, { image: '' });
+                }
                 merged.push(v);
             }
         }
