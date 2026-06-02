@@ -80,7 +80,9 @@ function ensurePosterDir() {
         fs.mkdirSync(POSTER_DIR, { recursive: true });
     }
 }
-ensurePosterDir();
+try { ensurePosterDir(); } catch (e) {
+    console.error('[海报] 目录创建失败:', e.message);
+}
 
 // 异步下载海报到本地文件夹
 function downloadToLocal(showName, year, url, _redirectCount) {
@@ -126,8 +128,12 @@ function downloadToLocal(showName, year, url, _redirectCount) {
         var request = transport.get(reqOptions, function (res) {
             if (res.statusCode === 301 || res.statusCode === 302 || res.statusCode === 307 || res.statusCode === 308) {
                 file.close();
-                var redirectUrl = urlModule.resolve(url, res.headers.location);
-                downloadToLocal(showName, year, redirectUrl, redirectCount + 1);
+                var location = res.headers.location;
+                if (location) {
+                    if (Array.isArray(location)) location = location[0];
+                    var redirectUrl = urlModule.resolve(url, location);
+                    downloadToLocal(showName, year, redirectUrl, redirectCount + 1);
+                }
                 return;
             }
             if (res.statusCode === 200) {

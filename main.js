@@ -125,29 +125,33 @@ app.whenReady().then(function () {
     setTimeout(checkForUpdates, 5000);
     // 后台异步：对缺失海报的条目用 Edge+Bing 重新搜索下载（60s后开始）
     setTimeout(async function () {
-        var yearCatalog = require('./shared/year-catalog.js');
-        var allShows = [];
-        var types = ['tv', 'movie', 'anime'];
-        for (var t = 0; t < types.length; t++) {
-            var cat = yearCatalog.CATALOG[types[t]];
-            if (!cat) continue;
-            var subs = Object.keys(cat);
-            for (var s = 0; s < subs.length; s++) {
-                var items = cat[subs[s]];
-                if (Array.isArray(items)) allShows = allShows.concat(items);
+        try {
+            var yearCatalog = require('./shared/year-catalog.js');
+            var allShows = [];
+            var types = ['tv', 'movie', 'anime'];
+            for (var t = 0; t < types.length; t++) {
+                var cat = yearCatalog.CATALOG[types[t]];
+                if (!cat) continue;
+                var subs = Object.keys(cat);
+                for (var s = 0; s < subs.length; s++) {
+                    var items = cat[subs[s]];
+                    if (Array.isArray(items)) allShows = allShows.concat(items);
+                }
             }
-        }
-        var needPoster = [];
-        for (var j = 0; j < allShows.length; j++) {
-            var show = allShows[j];
-            if (!posterFetcher.getCachedPoster(show.name, show.year)) {
-                needPoster.push({ name: show.name, year: show.year });
+            var needPoster = [];
+            for (var j = 0; j < allShows.length; j++) {
+                var show = allShows[j];
+                if (!posterFetcher.getCachedPoster(show.name, show.year)) {
+                    needPoster.push({ name: show.name, year: show.year });
+                }
             }
-        }
-        console.log('[海报] 启动重搜: ' + needPoster.length + ' 部缺失海报（共 ' + allShows.length + ' 部）');
-        if (needPoster.length > 0) {
-            var result = await posterFetcher.batchFetchPosters(needPoster, null, 2500);
-            console.log('[海报] 启动重搜完成: ' + Object.keys(result).length + '/' + needPoster.length);
+            console.log('[海报] 启动重搜: ' + needPoster.length + ' 部缺失海报（共 ' + allShows.length + ' 部）');
+            if (needPoster.length > 0) {
+                var result = await posterFetcher.batchFetchPosters(needPoster, null, 2500);
+                console.log('[海报] 启动重搜完成: ' + Object.keys(result).length + '/' + needPoster.length);
+            }
+        } catch (e) {
+            console.error('[海报] 后台重搜任务失败:', e.message);
         }
     }, 60000);
 });

@@ -505,8 +505,8 @@
             playIframe(area, url);
         }
 
-        // 保存播放位置（每5秒）
-        savePlayPosition(label);
+        // 启动断点续播定时器
+        startResumeTimer(label);
     }
 
     // 保存播放进度
@@ -523,6 +523,20 @@
                 return;
             }
         }
+    }
+
+    var _resumeTimer = null;
+    function startResumeTimer(label) {
+        if (_resumeTimer) clearInterval(_resumeTimer);
+        _resumeTimer = setInterval(function () {
+            var video = document.querySelector('.player-area video');
+            if (video && video.currentTime > 0) {
+                savePlayPosition(label);
+            }
+        }, 5000);
+    }
+    function stopResumeTimer() {
+        if (_resumeTimer) { clearInterval(_resumeTimer); _resumeTimer = null; }
     }
 
     function getCurrentPlayTime() {
@@ -691,9 +705,9 @@
             var btn = document.createElement('button');
             btn.className = 'source-btn source-btn-better';
             btn.textContent = '▶ ' + (r.sourceLabel || '源' + (i + 1));
-            btn.addEventListener('click', (function (url) {
-                return function () { playUrl(url, r.title); };
-            })(r.url));
+            btn.addEventListener('click', (function (url, title) {
+                return function () { playUrl(url, title); };
+            })(r.url, r.title));
             toolbar.appendChild(btn);
         }
     }
