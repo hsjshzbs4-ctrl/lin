@@ -174,6 +174,20 @@ app.whenReady().then(function () {
                 var result = await posterFetcher.batchFetchPosters(needRefetch, null, 2500);
                 console.log('[海报] 全量重搜完成: ' + Object.keys(result).length + '/' + needRefetch.length);
             }
+            // 用腾讯视频官方封面替换所有条目海报
+            console.log('[海报] 开始腾讯视频官方封面同步...');
+            var synced = 0;
+            for (var si = 0; si < allShows.length; si++) {
+                var show = allShows[si];
+                var officialUrl = await posterFetcher.fetchFromTencentVideo(show.name);
+                if (officialUrl) {
+                    posterFetcher.setPosterUrl(show.name, show.year, officialUrl);
+                    synced++;
+                }
+                if (si % 10 === 0) console.log('[海报] 腾讯视频进度: ' + si + '/' + allShows.length);
+                if (si < allShows.length - 1) await new Promise(function (r) { setTimeout(r, 2000); });
+            }
+            console.log('[海报] 腾讯视频同步完成: ' + synced + '/' + allShows.length);
             // 将远程URL全部下载到本地
             var locResult = await posterFetcher.localizeAllPosters(2000);
             console.log('[海报] 本地化完成: ' + locResult.downloaded + '/' + locResult.total);

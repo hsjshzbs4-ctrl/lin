@@ -192,6 +192,49 @@ async function getBrowser() {
     return browser;
 }
 
+/**
+ * 从腾讯视频搜索页直接获取官方封面海报
+ * @param {string} showName - 剧名
+ * @returns {Promise<string|null>} 全尺寸封面URL
+ */
+async function fetchFromTencentVideo(showName) {
+    var searchUrl = 'https://v.qq.com/x/search/?q=' + encodeURIComponent(showName);
+    var page = null;
+    try {
+        var browserInstance = await getBrowser();
+        page = await browserInstance.newPage();
+        await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
+        await page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 12000 });
+        await page.waitForTimeout(3000); // 等搜索结果渲染
+
+        var bestUrl = await page.evaluate(function () {
+            var imgs = document.querySelectorAll('img');
+            for (var i = 0; i < imgs.length; i++) {
+                var src = imgs[i].src || '';
+                // 匹配 vcover_vt_pic（竖版封面）或 vcover_hz_pic（横版封面）
+                var match = src.match(/(vcover-(?:vt|hz)-pic\.puui\.qpic\.cn\/vcover_\w+_pic\/0\/[a-z0-9]+)\//);
+                if (match && !src.includes('blank')) {
+                    return 'https://' + match[1] + '/0';
+                }
+            }
+            return '';
+        });
+
+        if (page) await page.close();
+        page = null;
+
+        if (bestUrl) {
+            console.log('[海报] 腾讯视频 ✓', showName, bestUrl.substring(0, 70) + '...');
+            return bestUrl;
+        }
+        return null;
+    } catch (e) {
+        console.log('[海报] 腾讯视频 ✗', showName, e.message);
+        if (page) { try { await page.close(); } catch (e2) {} }
+        return null;
+    }
+}
+
 async function closeBrowser() {
     if (browser) {
         try { await browser.close(); } catch (e) {}
@@ -716,6 +759,7 @@ loadCache();
 
 module.exports = {
     fetchPosterUrl: fetchPosterUrl,
+    fetchFromTencentVideo: fetchFromTencentVideo,
     batchFetchPosters: batchFetchPosters,
     enrichCatalogWithPosters: enrichCatalogWithPosters,
     getCachedPoster: getCachedPoster,
@@ -723,6 +767,7 @@ module.exports = {
     localizeAllPosters: localizeAllPosters,
     cleanCorruptedPosters: cleanCorruptedPosters,
     importFromJsonCatalog: importFromJsonCatalog,
+    setPosterUrl: setCachedPoster,
     closeBrowser: closeBrowser,
     stop: stop
 };
