@@ -11,30 +11,31 @@ function registerPosterIpc(ipcMain) {
         return posterFetcher.getCacheStats();
     });
 
-    // 获取单个海报
+    // 获取单个海报（传递 type 和 tags）
     ipcMain.handle('fetch-poster', withValidation([
         { name: 'showName', required: true, type: 'string', maxLength: 200 },
-        { name: 'year', required: false, type: 'string', maxLength: 10 }
-    ], async function (e, showName, year) {
-        return posterFetcher.fetchPosterUrl(showName, year);
+        { name: 'year', required: false, type: 'string', maxLength: 10 },
+        { name: 'type', required: false, type: 'string', maxLength: 10 },
+        { name: 'tags', required: false, type: 'array' }
+    ], async function (e, showName, year, type, tags) {
+        return posterFetcher.fetchPosterUrl(showName, year, type, tags);
     }));
 
-    // 批量获取海报（无参数）
+    // 批量获取海报（传递 type 和 tags）
     ipcMain.handle('batch-fetch-posters', async function (e) {
-        var allShows = yearCatalog.searchCatalog('');
-        if (!allShows || allShows.length === 0) {
-            allShows = [];
-            var types = ['tv', 'movie', 'anime'];
-            for (var t = 0; t < types.length; t++) {
-                var cat = yearCatalog.CATALOG[types[t]];
-                if (!cat) continue;
-                var subs = Object.keys(cat);
-                for (var s = 0; s < subs.length; s++) {
-                    var items = cat[subs[s]];
-                    if (Array.isArray(items)) {
-                        for (var i = 0; i < items.length; i++) {
-                            allShows.push(items[i]);
-                        }
+        var allShows = [];
+        var types = ['tv', 'movie', 'anime'];
+        for (var t = 0; t < types.length; t++) {
+            var cat = yearCatalog.CATALOG[types[t]];
+            if (!cat) continue;
+            var subs = Object.keys(cat);
+            for (var s = 0; s < subs.length; s++) {
+                var items = cat[subs[s]];
+                if (Array.isArray(items)) {
+                    for (var i = 0; i < items.length; i++) {
+                        items[i]._type = types[t];
+                        items[i]._sub = subs[s];
+                        allShows.push(items[i]);
                     }
                 }
             }
@@ -44,7 +45,12 @@ function registerPosterIpc(ipcMain) {
         for (var j = 0; j < allShows.length; j++) {
             var show = allShows[j];
             if (!posterFetcher.getCachedPoster(show.name, show.year)) {
-                needPoster.push({ name: show.name, year: show.year });
+                needPoster.push({
+                    name: show.name,
+                    year: show.year,
+                    type: show._type,
+                    tags: show.tags || []
+                });
             }
         }
 
@@ -73,6 +79,39 @@ function registerPosterIpc(ipcMain) {
     ], async function (e, type, sub) {
         var items = yearCatalog.getByType(type, sub);
         return posterFetcher.enrichCatalogWithPosters(items);
+    }));
+
+    // 清理损坏海报
+    ipcMain.handle('clean-corrupted-posters', withValidation([
+        { name: 'dryRun', required: false, type: 'boolean', default: false }
+    ], async function (e, dryRun) {
+        return posterFetcher.cleanCorruptedPosters(dryRun || false);
+    }));
+
+    // 重刷指定类型的海报（消除缓存重新搜索）
+    ipcMain.handle('refetch-type-posters', withValidation([
+        { name: 'type', required: true, type: 'string', maxLength: 10 }
+    ], async function (e, type) {
+        var items = yearCatalog.getByType(type, 'all');
+        if (!items || items.length === 0) return { fetched: 0, total: 0, message: '无条目' };
+
+        var needRefetch = [];
+        for (var i = 0; i < items.length; i++) {
+            needRefetch.push({
+                name: items[i].name,
+                year: items[i].year,
+                type: type,
+                tags: items[i].tags || []
+            });
+        }
+
+        console.log('[PosterIPC] 重刷 ' + type + ' 海报:', needRefetch.length, '部');
+        var results = await posterFetcher.batchFetchPosters(needRefetch, null, 2500);
+        return {
+            fetched: Object.keys(results).length,
+            total: needRefetch.length,
+            results: results
+        };
     }));
 
     // 停止海报获取（无参数）

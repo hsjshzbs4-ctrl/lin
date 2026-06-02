@@ -1,0 +1,624 @@
+- generic [ref=e5]:
+  - generic:
+    - generic:
+      - generic [ref=e7]:
+        - generic [ref=e10]:
+          - textbox [ref=e12]
+          - generic [ref=e14]: 
+        - link "续费会员" [ref=e17] [cursor=pointer]:
+          - /url: javascript:void(0)
+          - img [ref=e18]
+          - generic [ref=e19]: 续费会员
+        - generic [ref=e20]:
+          - link [ref=e21] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e22]
+          - generic [ref=e23]: 筛选
+        - generic [ref=e24]:
+          - link "" [ref=e25] [cursor=pointer]:
+            - /url: "#"
+          - generic [ref=e26]: 历史
+        - generic [ref=e27]:
+          - link "" [ref=e28] [cursor=pointer]:
+            - /url: "#"
+          - generic [ref=e29]: 客户端
+        - generic [ref=e31]:
+          - img [ref=e32]
+          - generic [ref=e33]: 登录
+      - generic [ref=e34]:
+        - img [ref=e37] [cursor=pointer]
+        - generic [ref=e40]:
+          - link "首页" [ref=e41] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e42]
+            - generic [ref=e43]: 首页
+          - link "电视剧" [ref=e44] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e45]
+            - generic [ref=e46]: 电视剧
+          - link "动漫" [ref=e47] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e48]
+            - generic [ref=e49]: 动漫
+          - link "电影" [ref=e50] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e51]
+            - generic [ref=e52]: 电影
+          - link "综艺" [ref=e53] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e54]
+            - generic [ref=e55]: 综艺
+          - link "短剧" [ref=e56] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e57]
+            - generic [ref=e58]: 短剧
+          - link "少儿" [ref=e59] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e60]
+            - generic [ref=e61]: 少儿
+          - link "会员中心" [ref=e62] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e63]
+            - generic [ref=e64]: 会员中心
+          - link "纪录片" [ref=e65] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e66]
+            - generic [ref=e67]: 纪录片
+          - link "体育" [ref=e68] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e69]
+            - generic [ref=e70]: 体育
+          - link "人文" [ref=e71] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e72]
+            - generic [ref=e73]: 人文
+          - link "直播" [ref=e74] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e75]
+            - generic [ref=e76]: 直播
+          - link "游戏" [ref=e77] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e78]
+            - generic [ref=e79]: 游戏
+          - link "乐学" [ref=e80] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e81]
+            - generic [ref=e82]: 乐学
+          - link "新知" [ref=e83] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e84]
+            - generic [ref=e85]: 新知
+          - link "新片" [ref=e86] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e87]
+            - generic [ref=e88]: 新片
+          - link "页游中心" [ref=e89] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e90]
+            - generic [ref=e91]: 页游中心
+          - link "健康" [ref=e92] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e93]
+            - generic [ref=e94]: 健康
+          - link "公益" [ref=e95] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e96]
+            - generic [ref=e97]: 公益
+          - link "无障碍" [ref=e98] [cursor=pointer]:
+            - /url: "#"
+            - img [ref=e99]
+            - generic [ref=e100]: 无障碍
+  - generic [ref=e103]:
+    - generic [ref=e105]:
+      - generic [ref=e108]:
+        - link "独播 剧・更新至4集 翘楚":
+          - /url: //v.youku.com/video?s=ffefdd76a5b344e0a48b&scm=20140719.manual.52803.show_ffefdd76a5b344e0a48b
+          - img [ref=e109] [cursor=pointer]
+      - generic:
+        - generic:
+          - generic:
+            - link "广告 龙珠打金服":
+              - /url: https://rxcq.4366ga.com/140768/?trackid=212b0af300204a1150275e5500005f0e&creativeid=24230885&ip=240e:43d:3c0:6c70:5939:d58a:e308:c8a9&ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F148.0.0.0+Safari%2F537.36
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 综・更新至05-31期 国乐无双":
+              - /url: //v.youku.com/video?vid=XNjUyODY4NzEwNA==&scm=20140719.rcmd.52803.video_XNjUyODY4NzEwNA%3D%3D&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "广告 喜临门白骑士Plus":
+              - /url: https://xilinmen.m.tmall.com
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 少儿・26期全 量子战队之恐龙守护 第三季":
+              - /url: //v.youku.com/video?s=fdfc19ab00fc438f809f&scm=20140719.rcmd.52803.show_fdfc19ab00fc438f809f&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 综・更新至05-29期 短剧X家族":
+              - /url: //v.youku.com/video?vid=XNjUzODY4OTU0MA==&scm=20140719.rcmd.52803.video_XNjUzODY4OTU0MA%3D%3D&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "预告 漫・敬请期待 一斩苍穹":
+              - /url: //v.youku.com/video?s=fdca5177ae604c66bdb8&scm=20140719.rcmd.52803.show_fdca5177ae604c66bdb8&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "独播 综・11期全 怦然心动20岁：冬季":
+              - /url: //v.youku.com/video?s=bbdb208ed875449fb311&scm=20140719.rcmd.52803.show_bbdb208ed875449fb311&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: https://t.youku.com/yep/page/pc/ir4bmbjtj4?from=pc_general
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 少儿・更新至40期 天线宝宝出来玩":
+              - /url: //v.youku.com/video?s=cbcf11dd7aa442c4aa88&scm=20140719.rcmd.52803.show_cbcf11dd7aa442c4aa88&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 少儿・更新至11期 海底小纵队 第十一季":
+              - /url: //v.youku.com/video?s=eeed7c00c387458f88b6&scm=20140719.rcmd.52803.show_eeed7c00c387458f88b6&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+      - generic:
+        - generic:
+          - generic:
+            - link "VIP 综・更新至06-02期 KuKu聊":
+              - /url: //v.youku.com/video?s=dcfecf7f23ce433e8a97&scm=20140719.rcmd.52803.show_dcfecf7f23ce433e8a97&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+              - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - img
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 独播
+                - generic:
+                  - generic: 生花剧场
+                - generic:
+                  - generic: 电视剧
+                - generic:
+                  - generic: 更新至4集
+              - generic: 陈都灵 周翊然｜楚朝为改变灭族的可悲命运主动出击，与谢燕来携手，助皇孙登基，让大楚百姓远离战火。
+              - generic:
+                - img "电视剧热度榜·TOP1"
+                - generic: 电视剧热度榜·TOP1
+            - link "独播 剧・更新至4集 翘楚" [ref=e113] [cursor=pointer]:
+              - /url: //v.youku.com/video?s=ffefdd76a5b344e0a48b&scm=20140719.manual.52803.show_ffefdd76a5b344e0a48b
+              - generic [ref=e114]:
+                - generic [ref=e115]: 
+                - generic [ref=e116]: 播放
+        - text:        
+      - generic [ref=e121]:
+        - link "独播 剧・更新至4集 翘楚" [ref=e124] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=ffefdd76a5b344e0a48b&scm=20140719.manual.52803.show_ffefdd76a5b344e0a48b
+          - generic [ref=e125]:
+            - img [ref=e127]
+            - generic [ref=e129]: 独播
+            - generic [ref=e130]:
+              - generic [ref=e131]: 热度榜
+              - generic [ref=e132]: TOP
+            - generic [ref=e134]: 剧・更新至4集
+        - link "广告 龙珠打金服" [ref=e137] [cursor=pointer]:
+          - /url: https://rxcq.4366ga.com/140768/?trackid=212b0af300204a1150275e5500005f0e&creativeid=24230885&ip=240e:43d:3c0:6c70:5939:d58a:e308:c8a9&ua=Mozilla%2F5.0+%28Windows+NT+10.0%3B+Win64%3B+x64%29+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%29+Chrome%2F148.0.0.0+Safari%2F537.36
+          - generic [ref=e138]:
+            - img [ref=e140]
+            - generic [ref=e142]: 广告
+        - link "VIP 综・更新至05-31期 国乐无双" [ref=e145] [cursor=pointer]:
+          - /url: //v.youku.com/video?vid=XNjUyODY4NzEwNA==&scm=20140719.rcmd.52803.video_XNjUyODY4NzEwNA%3D%3D&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e146]:
+            - img [ref=e148]
+            - generic [ref=e150]: VIP
+            - generic [ref=e152]: 综・更新至05-31期
+        - link "广告 喜临门白骑士Plus" [ref=e155] [cursor=pointer]:
+          - /url: https://xilinmen.m.tmall.com
+          - generic [ref=e156]:
+            - img [ref=e158]
+            - generic [ref=e160]: 广告
+        - link "VIP 少儿・26期全 量子战队之恐龙守护 第三季" [ref=e163] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=fdfc19ab00fc438f809f&scm=20140719.rcmd.52803.show_fdfc19ab00fc438f809f&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e164]:
+            - img [ref=e166]
+            - generic [ref=e168]: VIP
+            - generic [ref=e169]:
+              - generic [ref=e170]: 热度榜
+              - generic [ref=e171]: TOP
+            - generic [ref=e173]: 少儿・26期全
+        - link "VIP 综・更新至05-29期 短剧X家族" [ref=e176] [cursor=pointer]:
+          - /url: //v.youku.com/video?vid=XNjUzODY4OTU0MA==&scm=20140719.rcmd.52803.video_XNjUzODY4OTU0MA%3D%3D&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e177]:
+            - img [ref=e179]
+            - generic [ref=e181]: VIP
+            - generic [ref=e183]: 综・更新至05-29期
+        - link "预告 漫・敬请期待 一斩苍穹" [ref=e186] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=fdca5177ae604c66bdb8&scm=20140719.rcmd.52803.show_fdca5177ae604c66bdb8&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e187]:
+            - img [ref=e189]
+            - generic [ref=e191]: 预告
+            - generic [ref=e192]:
+              - generic [ref=e193]: 预约榜
+              - generic [ref=e194]: TOP
+            - generic [ref=e196]: 漫・敬请期待
+        - link "独播 综・11期全 怦然心动20岁：冬季" [ref=e199] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bbdb208ed875449fb311&scm=20140719.rcmd.52803.show_bbdb208ed875449fb311&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e200]:
+            - img [ref=e202]
+            - generic [ref=e204]: 独播
+            - generic [ref=e206]: 综・11期全
+        - link [ref=e209] [cursor=pointer]:
+          - /url: https://t.youku.com/yep/page/pc/ir4bmbjtj4?from=pc_general
+          - img [ref=e212]
+        - link "VIP 少儿・更新至40期 天线宝宝出来玩" [ref=e215] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cbcf11dd7aa442c4aa88&scm=20140719.rcmd.52803.show_cbcf11dd7aa442c4aa88&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e216]:
+            - img [ref=e218]
+            - generic [ref=e220]: VIP
+            - generic [ref=e222]: 少儿・更新至40期
+        - link "VIP 少儿・更新至11期 海底小纵队 第十一季" [ref=e225] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=eeed7c00c387458f88b6&scm=20140719.rcmd.52803.show_eeed7c00c387458f88b6&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e226]:
+            - generic [ref=e229]: VIP
+            - generic [ref=e230]:
+              - generic [ref=e231]: 热度榜
+              - generic [ref=e232]: TOP
+            - generic [ref=e234]: 少儿・更新至11期
+        - link "VIP 综・更新至06-02期 KuKu聊" [ref=e237] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dcfecf7f23ce433e8a97&scm=20140719.rcmd.52803.show_dcfecf7f23ce433e8a97&alginfo=-1reqId-2013be705.e164.4c2d.bc1b.8d1d194a6d89_1780399214839-1sceneId-247047-1seqId-210Hf5H10CzMSHMbq-1abId-2501344
+          - generic [ref=e238]:
+            - generic [ref=e241]: VIP
+            - generic [ref=e243]: 综・更新至06-02期
+  - generic [ref=e247]:
+    - generic [ref=e249]:
+      - heading "奇幻世界神魔降世 超高清内容专区" [level=3] [ref=e250]:
+        - paragraph [ref=e252]:
+          - generic [ref=e253] [cursor=pointer]: 奇幻世界神魔降世
+        - link "超高清内容专区" [ref=e255] [cursor=pointer]:
+          - /url: https://t.youku.com/yep/page/pc/7n65mvl0s5?from=pc_general
+      - generic [ref=e258]:
+        - link "VIP 漫・28话全 我在神界养魅魔" [ref=e261] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=fcfa23eb87a5496dbd52&scm=20140719.rcmd.feed.show_fcfa23eb87a5496dbd52&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e262]:
+            - img [ref=e264]
+            - generic [ref=e266]: VIP
+            - generic [ref=e268]: 漫・28话全
+          - generic [ref=e269]: 我在神界养魅魔
+        - link "独播 漫・26话全 百炼成神 第三季" [ref=e272] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=ecbe8f3c3fb94b8496ad&scm=20140719.rcmd.feed.show_ecbe8f3c3fb94b8496ad&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e273]:
+            - img [ref=e275]
+            - generic [ref=e277]: 独播
+            - generic [ref=e279]: 漫・26话全
+          - generic [ref=e280]: 百炼成神 第三季
+        - link "VIP 漫・52话全 百炼成神 动态漫 第二季" [ref=e283] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=efcb82f36afa48ac89b0&scm=20140719.rcmd.feed.show_efcb82f36afa48ac89b0&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e284]:
+            - img [ref=e286]
+            - generic [ref=e288]: VIP
+            - generic [ref=e290]: 漫・52话全
+          - generic [ref=e291]: 百炼成神 动态漫 第二季
+        - link "VIP 漫・5话全 两界倒爷：我的财富无上限" [ref=e294] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dcacb9ee1522424fb0f9&scm=20140719.rcmd.feed.show_dcacb9ee1522424fb0f9&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e295]:
+            - img [ref=e297]
+            - generic [ref=e299]: VIP
+            - generic [ref=e301]: 漫・5话全
+          - generic [ref=e302]: 两界倒爷：我的财富无上限
+        - link "VIP 漫・更新至26话 顶配取经团队，向东一路碾压" [ref=e305] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bbff9e29287c4b939e26&scm=20140719.rcmd.feed.show_bbff9e29287c4b939e26&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e306]:
+            - img [ref=e308]
+            - generic [ref=e310]: VIP
+            - generic [ref=e312]: 漫・更新至26话
+          - generic [ref=e313]: 顶配取经团队，向东一路碾压
+        - link "VIP 漫・更新至102话 阴阳先生" [ref=e316] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dedd6997f84341d1b66e&scm=20140719.rcmd.feed.show_dedd6997f84341d1b66e&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e317]:
+            - img [ref=e319]
+            - generic [ref=e321]: VIP
+            - generic [ref=e323]: 漫・更新至102话
+          - generic [ref=e324]: 阴阳先生
+        - link "VIP 漫・8话全 中元节闯妖门：看谁还敢叫我废柴" [ref=e327] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dfcada90c51c4177bbf9&scm=20140719.rcmd.feed.show_dfcada90c51c4177bbf9&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e328]:
+            - img [ref=e330]
+            - generic [ref=e332]: VIP
+            - generic [ref=e334]: 漫・8话全
+          - generic [ref=e335]: 中元节闯妖门：看谁还敢叫我废柴
+        - link "漫・33话全 我从洪荒归来当大佬" [ref=e338] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=eead36c44cf04ff4a619&scm=20140719.rcmd.feed.show_eead36c44cf04ff4a619&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e339]:
+            - img [ref=e341]
+            - generic [ref=e343]: 漫・33话全
+          - generic [ref=e344]: 我从洪荒归来当大佬
+        - link "漫・43话全 龙族昔日风云" [ref=e347] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cddea80f5fb540a68457&scm=20140719.rcmd.feed.show_cddea80f5fb540a68457&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e348]:
+            - img [ref=e350]
+            - generic [ref=e352]: 漫・43话全
+          - generic [ref=e353]: 龙族昔日风云
+        - link "漫・41话全 通天之路" [ref=e356] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=ebedcc4e16744ba585d2&scm=20140719.rcmd.feed.show_ebedcc4e16744ba585d2&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e357]:
+            - img [ref=e359]
+            - generic [ref=e361]: 漫・41话全
+          - generic [ref=e362]: 通天之路
+        - link "VIP 漫・56话全 日月同错" [ref=e365] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=baceb3810f1f4e47af48&scm=20140719.rcmd.feed.show_baceb3810f1f4e47af48&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e366]:
+            - generic [ref=e369]: VIP
+            - generic [ref=e371]: 漫・56话全
+          - generic [ref=e372]: 日月同错
+        - link "漫・更新至44话 幻灵奇物志" [ref=e375] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=baac4a3478c54233a8fc&scm=20140719.rcmd.feed.show_baac4a3478c54233a8fc&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896045
+          - generic [ref=e379]: 漫・更新至44话
+          - generic [ref=e380]: 幻灵奇物志
+        - generic [ref=e383] [cursor=pointer]: 查看更多
+    - generic [ref=e386]:
+      - heading "文化纪实·感受民族魅力" [level=3] [ref=e387]:
+        - paragraph [ref=e389]:
+          - generic [ref=e390] [cursor=pointer]: 文化纪实·感受民族魅力
+      - generic [ref=e393]:
+        - link "VIP 纪・6期全 中国的世界遗产·河南篇" [ref=e396] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=aedb3aa288ee45ccbc6c&scm=20140719.rcmd.feed.show_aedb3aa288ee45ccbc6c&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e397]:
+            - generic [ref=e400]: VIP
+            - generic [ref=e402]: 纪・6期全
+          - generic [ref=e403]: 中国的世界遗产·河南篇
+        - link "VIP 纪・13期全 中国的世界遗产·北京篇" [ref=e406] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bada19f059674cd5a0dd&scm=20140719.rcmd.feed.show_bada19f059674cd5a0dd&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e407]:
+            - generic [ref=e410]: VIP
+            - generic [ref=e412]: 纪・13期全
+          - generic [ref=e413]: 中国的世界遗产·北京篇
+        - link "VIP 纪・8期全 千年徽州" [ref=e416] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=afde4274fddf46e89f43&scm=20140719.rcmd.feed.show_afde4274fddf46e89f43&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e417]:
+            - generic [ref=e420]: VIP
+            - generic [ref=e422]: 纪・8期全
+          - generic [ref=e423]: 千年徽州
+        - link "VIP 纪・6期全 中国的世界遗产·西南篇" [ref=e426] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=deffd2d6d4814d3a8933&scm=20140719.rcmd.feed.show_deffd2d6d4814d3a8933&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e427]:
+            - generic [ref=e430]: VIP
+            - generic [ref=e432]: 纪・6期全
+          - generic [ref=e433]: 中国的世界遗产·西南篇
+        - link "VIP 纪・10期全 中国十大地标" [ref=e436] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=ebaf398d0dc54d76b168&scm=20140719.rcmd.feed.show_ebaf398d0dc54d76b168&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e437]:
+            - generic [ref=e440]: VIP
+            - generic [ref=e442]: 纪・10期全
+          - generic [ref=e443]: 中国十大地标
+        - link "VIP 纪・6期全 诗美成都" [ref=e446] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dedc209306cd49bc865f&scm=20140719.rcmd.feed.show_dedc209306cd49bc865f&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e447]:
+            - generic [ref=e450]: VIP
+            - generic [ref=e452]: 纪・6期全
+          - generic [ref=e453]: 诗美成都
+        - link "独播 纪・21期全 了不起的匠人 第一季" [ref=e456] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=1793314027ed11e69e2a&scm=20140719.rcmd.feed.show_1793314027ed11e69e2a&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e457]:
+            - generic [ref=e460]: 独播
+            - generic [ref=e461]:
+              - generic [ref=e462]: 豆瓣
+              - generic [ref=e463]: 8.3分
+            - generic [ref=e465]: 纪・21期全
+          - generic [ref=e466]: 了不起的匠人 第一季
+        - link "VIP 纪・13期全 了不起的匠人 第二季" [ref=e469] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=e7cc3b8ed96711e68ce4&scm=20140719.rcmd.feed.show_e7cc3b8ed96711e68ce4&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e470]:
+            - generic [ref=e473]: VIP
+            - generic [ref=e474]:
+              - generic [ref=e475]: 豆瓣
+              - generic [ref=e476]: 8.2分
+            - generic [ref=e478]: 纪・13期全
+          - generic [ref=e479]: 了不起的匠人 第二季
+        - link "纪・3期全 大湖 青海" [ref=e482] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=ebef86617d604f85bc2b&scm=20140719.rcmd.feed.show_ebef86617d604f85bc2b&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e486]: 纪・3期全
+          - generic [ref=e487]: 大湖 青海
+        - link "VIP 纪・10期全 中国十大水乡" [ref=e490] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=caacd2448f1e47ec8732&scm=20140719.rcmd.feed.show_caacd2448f1e47ec8732&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e491]:
+            - generic [ref=e494]: VIP
+            - generic [ref=e496]: 纪・10期全
+          - generic [ref=e497]: 中国十大水乡
+        - link "VIP 纪・13期全 了不起的匠人 第三季" [ref=e500] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=3c4019efbfbdefbfbd2d&scm=20140719.rcmd.feed.show_3c4019efbfbdefbfbd2d&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e501]:
+            - generic [ref=e504]: VIP
+            - generic [ref=e506]: 纪・13期全
+          - generic [ref=e507]: 了不起的匠人 第三季
+        - link "纪・21期全 天下黄河富宁夏 第一季 万物生" [ref=e510] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bfdc516a971d458d8719&scm=20140719.rcmd.feed.show_bfdc516a971d458d8719&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896405
+          - generic [ref=e514]: 纪・21期全
+          - generic [ref=e515]: 天下黄河富宁夏 第一季 万物生
+        - generic [ref=e518] [cursor=pointer]: 查看更多
+    - generic [ref=e521]:
+      - heading "烽火硝烟抗战电影" [level=3] [ref=e522]:
+        - paragraph [ref=e524]:
+          - generic [ref=e525] [cursor=pointer]: 烽火硝烟抗战电影
+      - generic [ref=e528]:
+        - link "VIP 影 得闲谨制" [ref=e531] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=afce28ac6248404e92d3&scm=20140719.rcmd.feed.show_afce28ac6248404e92d3&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e532]:
+            - generic [ref=e535]: VIP
+            - generic [ref=e537]: 影
+          - generic [ref=e538]: 得闲谨制
+        - link "VIP 影 赛德克·巴莱" [ref=e541] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=22d7ad34861511e18a7d&scm=20140719.rcmd.feed.show_22d7ad34861511e18a7d&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e542]:
+            - generic [ref=e545]: VIP
+            - generic [ref=e546]:
+              - generic [ref=e547]: 豆瓣
+              - generic [ref=e548]: 8.8分
+            - generic [ref=e550]: 影
+          - generic [ref=e551]: 赛德克·巴莱
+        - link "VIP 影 731" [ref=e554] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bdea0ec646c145f1b9a5&scm=20140719.rcmd.feed.show_bdea0ec646c145f1b9a5&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e555]:
+            - generic [ref=e558]: VIP
+            - generic [ref=e559]:
+              - generic [ref=e560]: 票房破
+              - generic [ref=e561]: 19亿
+            - generic [ref=e563]: 影
+          - generic [ref=e564]: "731"
+        - link "VIP 影 捍卫者" [ref=e567] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=efbfbd756449efbfbdef&scm=20140719.rcmd.feed.show_efbfbd756449efbfbdef&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e568]:
+            - generic [ref=e571]: VIP
+            - generic [ref=e572]:
+              - generic [ref=e573]: 豆瓣
+              - generic [ref=e574]: 7.4分
+            - generic [ref=e576]: 影
+          - generic [ref=e577]: 捍卫者
+        - link "VIP 影 东极岛" [ref=e580] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=2f1be22690b7431aa3ee&scm=20140719.rcmd.feed.show_2f1be22690b7431aa3ee&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e581]:
+            - generic [ref=e584]: VIP
+            - generic [ref=e586]: 影
+          - generic [ref=e587]: 东极岛
+        - link "VIP 影 苍狼之绝命行动" [ref=e590] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=fbbad77c01c24050936f&scm=20140719.rcmd.feed.show_fbbad77c01c24050936f&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e591]:
+            - generic [ref=e594]: VIP
+            - generic [ref=e596]: 影
+          - generic [ref=e597]: 苍狼之绝命行动
+        - link "VIP 影 战火青春" [ref=e600] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=edad89fdc9964208adf7&scm=20140719.rcmd.feed.show_edad89fdc9964208adf7&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e601]:
+            - generic [ref=e604]: VIP
+            - generic [ref=e606]: 影
+          - generic [ref=e607]: 战火青春
+        - link "VIP 影 八佰" [ref=e610] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=4b5f7758321b11efbfbd&scm=20140719.rcmd.feed.show_4b5f7758321b11efbfbd&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e611]:
+            - generic [ref=e614]: VIP
+            - generic [ref=e615]:
+              - generic [ref=e616]: 票房破
+              - generic [ref=e617]: 31亿
+            - generic [ref=e619]: 影
+          - generic [ref=e620]: 八佰
+        - link "VIP 影 铁道英雄" [ref=e623] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cbcda7b4966f4ba2aead&scm=20140719.rcmd.feed.show_cbcda7b4966f4ba2aead&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e624]:
+            - generic [ref=e627]: VIP
+            - generic [ref=e629]: 影
+          - generic [ref=e630]: 铁道英雄
+        - link "VIP 影 断肠草" [ref=e633] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=673479f277cb11e5a080&scm=20140719.rcmd.feed.show_673479f277cb11e5a080&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e634]:
+            - generic [ref=e637]: VIP
+            - generic [ref=e639]: 影
+          - generic [ref=e640]: 断肠草
+        - link "VIP 影 浴血反击" [ref=e643] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=12e4cf14f04f441fa2e5&scm=20140719.rcmd.feed.show_12e4cf14f04f441fa2e5&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e644]:
+            - generic [ref=e647]: VIP
+            - generic [ref=e649]: 影
+          - generic [ref=e650]: 浴血反击
+        - link "高清经典 影 紫日" [ref=e653] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cc01ac90962411de83b1&scm=20140719.rcmd.feed.show_cc01ac90962411de83b1&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896714
+          - generic [ref=e654]:
+            - generic [ref=e657]: 高清经典
+            - generic [ref=e658]:
+              - generic [ref=e659]: 豆瓣
+              - generic [ref=e660]: 8.6分
+            - generic [ref=e662]: 影
+          - generic [ref=e663]: 紫日
+        - generic [ref=e666] [cursor=pointer]: 查看更多
+    - generic [ref=e669]:
+      - heading "超甜恋爱综艺" [level=3] [ref=e670]:
+        - paragraph [ref=e672]:
+          - generic [ref=e673] [cursor=pointer]: 超甜恋爱综艺
+      - generic [ref=e676]:
+        - link "独播 综・10期全 进击！春日三班" [ref=e679] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dfbda8e139ad451ebe42&scm=20140719.rcmd.feed.show_dfbda8e139ad451ebe42&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e680]:
+            - generic [ref=e683]: 独播
+            - generic [ref=e685]: 综・10期全
+          - generic [ref=e686]: 进击！春日三班
+        - link "VIP 综・24期全 遇见你真好 第一季" [ref=e689] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=5913404537c7432f88dd&scm=20140719.rcmd.feed.show_5913404537c7432f88dd&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e690]:
+            - generic [ref=e693]: VIP
+            - generic [ref=e695]: 综・24期全
+          - generic [ref=e696]: 遇见你真好 第一季
+        - link "独播 综・10期全 怦然心动20岁 第二季" [ref=e699] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dfad5d483c6f47dbb11a&scm=20140719.rcmd.feed.show_dfad5d483c6f47dbb11a&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e700]:
+            - generic [ref=e703]: 独播
+            - generic [ref=e705]: 综・10期全
+          - generic [ref=e706]: 怦然心动20岁 第二季
+        - link "独播 综・5期全 探爱小队研究所" [ref=e709] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cded04ff59d84573addd&scm=20140719.rcmd.feed.show_cded04ff59d84573addd&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e710]:
+            - generic [ref=e713]: 独播
+            - generic [ref=e715]: 综・5期全
+          - generic [ref=e716]: 探爱小队研究所
+        - link "独播 综・12期全 我们恋爱吧 第一季" [ref=e719] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=cbcd76c70a0949f09f99&scm=20140719.rcmd.feed.show_cbcd76c70a0949f09f99&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e720]:
+            - generic [ref=e723]: 独播
+            - generic [ref=e725]: 综・12期全
+          - generic [ref=e726]: 我们恋爱吧 第一季
+        - link "独播 综・12期全 我们的恋爱学习日记" [ref=e729] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=adbfa82e8acc4407aa71&scm=20140719.rcmd.feed.show_adbfa82e8acc4407aa71&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e730]:
+            - generic [ref=e733]: 独播
+            - generic [ref=e735]: 综・12期全
+          - generic [ref=e736]: 我们的恋爱学习日记
+        - link "独播 综・12期全 我们恋爱吧 第三季" [ref=e739] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=eadd5a8428784f3aaf98&scm=20140719.rcmd.feed.show_eadd5a8428784f3aaf98&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e740]:
+            - generic [ref=e743]: 独播
+            - generic [ref=e745]: 综・12期全
+          - generic [ref=e746]: 我们恋爱吧 第三季
+        - link "独播 综・11期全 怦然心动20岁：冬季" [ref=e749] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=bbdb208ed875449fb311&scm=20140719.rcmd.feed.show_bbdb208ed875449fb311&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e750]:
+            - generic [ref=e753]: 独播
+            - generic [ref=e755]: 综・11期全
+          - generic [ref=e756]: 怦然心动20岁：冬季
+        - link "独播 综・15期全 同一屋檐下 第一季" [ref=e759] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=edcababe613f447c80cc&scm=20140719.rcmd.feed.show_edcababe613f447c80cc&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e760]:
+            - generic [ref=e763]: 独播
+            - generic [ref=e765]: 综・15期全
+          - generic [ref=e766]: 同一屋檐下 第一季
+        - link "独播 综・12期全 我们恋爱吧 第二季" [ref=e769] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=dcdc3170d46541e987a7&scm=20140719.rcmd.feed.show_dcdc3170d46541e987a7&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e770]:
+            - generic [ref=e773]: 独播
+            - generic [ref=e775]: 综・12期全
+          - generic [ref=e776]: 我们恋爱吧 第二季
+        - link "独播 综・12期全 相遇的夏天" [ref=e779] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=facede670fde4d16b56f&scm=20140719.rcmd.feed.show_facede670fde4d16b56f&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e780]:
+            - generic [ref=e783]: 独播
+            - generic [ref=e785]: 综・12期全
+          - generic [ref=e786]: 相遇的夏天
+        - link "独播 综・10期全 加更！春日三班" [ref=e789] [cursor=pointer]:
+          - /url: //v.youku.com/video?s=adba395632b3471a959d&scm=20140719.rcmd.feed.show_adba395632b3471a959d&alginfo=-1reqId-2110d7c1c.19a7.42f1.ba0b.893cf001ba0e_1780399214845-1seqId-210Hf5H70CztOTYj-1sceneId-246595-1abId-2497220&scg_id=22896676
+          - generic [ref=e790]:
+            - generic [ref=e793]: 独播
+            - generic [ref=e795]: 综・10期全
+          - generic [ref=e796]: 加更！春日三班
+        - generic [ref=e799] [cursor=pointer]: 查看更多

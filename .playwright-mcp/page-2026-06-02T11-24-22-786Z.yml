@@ -1,0 +1,23 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - heading "点击查看源网页" [level=1]:
+      - link "点击查看源网页":
+        - /url: https://youku.com/
+        - img "点击查看源网页"
+  - generic:
+    - generic:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - img
+        - generic [ref=e6]:
+          - generic [ref=e7]: 休息会，坐下来喝口水，我们马上回来
+          - generic [ref=e8]:
+            - img [ref=e10]
+            - paragraph
+            - generic [ref=e35]:
+              - generic "sQ0tXU2xVlvimnNI4OLaJg|ah69ZQ|RGYspw_0|BgIDww|0" [ref=e36]:
+                - img [ref=e37]
+              - link "点我反馈 >" [ref=e38] [cursor=pointer]:
+                - /url: https://so.youku.com:443//search_video/q_完美世界/_____tmd_____/page/feedback?rand=S3WxGHAgAt756EpznwfNzJq2AFA2qBNla3j6EINUS8We9dazM_iKElp8DwVSHZUevpC41Bx7RzivXIj9RnZgdg&x5secdata=xgb926a4fd3fce402bjab10d2d5d4db1565be29a7348e0e2da261780399461a-1168998890a1147546791abaac2aaa33b402e4816ecb72c0ab2ec06be568b8ece__bx__so.youku.com%3A443%2Fsearch_video%2Fq_%E5%AE%8C%E7%BE%8E%E4%B8%96%E7%95%8C&type=1&language=cn
+              - paragraph
+      - generic [ref=e40]: © 2006-2022 Youku.com. All rights reserved.

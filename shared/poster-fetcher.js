@@ -200,107 +200,214 @@ async function closeBrowser() {
     }
 }
 
+// ==================== 海报搜索策略 ====================
+
+// 域名评分：三大平台官方 CDN 优先，豆瓣次之，其他兜底
+var DOMAIN_SCORES = {
+    'puui.qpic.cn': 90,
+    'iqiyipic.com': 88,
+    'ykimg.com': 88,
+    'vthumb.ykimg.com': 88,
+    'm.ykimg.com': 88,
+    'hdslb.com': 85,
+    'i0.hdslb.com': 85,
+    'i1.hdslb.com': 85,
+    'i2.hdslb.com': 85,
+    'doubanio.com': 82,
+    'douban.com': 80,
+    'img3.doubanio.com': 85,
+    'img1.doubanio.com': 85,
+    'img2.doubanio.com': 85,
+    'img9.doubanio.com': 85,
+    'wikipedia.org': 75,
+    'wikimedia.org': 75,
+    'goldposter.com': 60,
+    'huaban.com': 50,
+    'bing.com': 0,
+    'th.bing.com': 0
+};
+
+// 按类型定制的搜索后缀
+var TYPE_SEARCH_SUFFIX = {
+    'anime': '动漫 海报 封面',
+    'tv': '电视剧 海报 封面',
+    'movie': '电影 海报 封面'
+};
+
+// 平台标签→搜索关键词+域名匹配
+var PLATFORM_KEYWORDS = {
+    '腾讯视频': { keyword: '腾讯视频', domain: 'puui.qpic.cn' },
+    '爱奇艺': { keyword: '爱奇艺', domain: 'iqiyipic.com' },
+    '优酷': { keyword: '优酷', domain: 'ykimg.com' },
+    'B站': { keyword: 'B站 动漫', domain: 'hdslb.com' },
+    '哔哩哔哩': { keyword: 'B站 动漫', domain: 'hdslb.com' },
+    'Netflix': { keyword: 'Netflix', domain: 'netflix.com' }
+};
+
+/**
+ * 为图片 URL 打分（值越高越可靠）
+ */
+function scoreImageUrl(url, type, tags) {
+    var urlLower = (url || '').toLowerCase();
+    var score = 20; // 基础分
+
+    // 域名匹配
+    var domainKeys = Object.keys(DOMAIN_SCORES);
+    for (var d = 0; d < domainKeys.length; d++) {
+        if (urlLower.indexOf(domainKeys[d]) !== -1) {
+            score = Math.max(score, DOMAIN_SCORES[domainKeys[d]]);
+            break;
+        }
+    }
+
+    // 平台加分：tags 匹配到对应平台域名
+    if (tags && tags.length > 0) {
+        for (var t = 0; t < tags.length; t++) {
+            var plat = PLATFORM_KEYWORDS[tags[t]];
+            if (plat && urlLower.indexOf(plat.domain) !== -1) {
+                score += 15;
+                break;
+            }
+        }
+    }
+
+    // 类型关键词加分
+    if (type === 'anime' && /anime|cartoon|动漫|donghua|anime/.test(urlLower)) score += 10;
+    if (type === 'anime' && /cartoon/.test(urlLower)) score += 5;
+    if (type === 'movie' && /movie|film|电影|poster|cover/.test(urlLower)) score += 10;
+    if (type === 'tv' && /tv|电视剧|show|series/.test(urlLower)) score += 10;
+
+    // 负向惩罚
+    if (/favicon|icon|logo|avatar|thumbnail|thumb|sprite/.test(urlLower)) score -= 40;
+    if (urlLower.indexOf('bing.com') !== -1 || urlLower.indexOf('th.bing.com') !== -1) score = 0;
+
+    return score;
+}
+
 // ==================== 海报搜索 ====================
 
 /**
- * 从 Bing 图片搜索获取单部剧集的封面图 URL
+ * 从 Bing 图片搜索获取单部剧集的封面图 URL（类型+平台感知）
  * @param {string} showName - 剧名
  * @param {string} year - 年份
+ * @param {string} type - 类型: 'anime' | 'tv' | 'movie' (可选)
+ * @param {Array} tags - 平台标签如 ['腾讯视频','B站'] (可选)
  * @returns {Promise<string|null>} 海报图片 URL
  */
-async function fetchPosterUrl(showName, year) {
+async function fetchPosterUrl(showName, year, type, tags) {
     // 先检查缓存
     var cached = getCachedPoster(showName, year);
     if (cached) return cached;
 
-    var query = encodeURIComponent((showName || '') + ' ' + (year || '') + ' 豆瓣 电影海报');
-    var searchUrl = 'https://www.bing.com/images/search?q=' + query + '&form=HDRSC2&first=1&qft=+filterui:imagesize-medium';
+    var t = type || 'tv';
+    var tgs = tags || [];
+    var typeSuffix = TYPE_SEARCH_SUFFIX[t] || '海报';
+
+    // 构造多轮搜索词：平台匹配 → 类型匹配 → 通用兜底
+    var queries = [];
+
+    // 第1轮：平台感知搜索（有 tags 则优先搜平台名）
+    for (var p = 0; p < tgs.length; p++) {
+        var plat = PLATFORM_KEYWORDS[tgs[p]];
+        if (plat) {
+            queries.push({
+                label: '平台匹配:' + tgs[p],
+                q: (showName || '') + ' ' + (year || '') + ' ' + plat.keyword + ' ' + typeSuffix,
+                threshold: 80
+            });
+        }
+    }
+
+    // 第2轮：类型匹配搜索
+    queries.push({
+        label: '类型匹配:' + t,
+        q: (showName || '') + ' ' + (year || '') + ' ' + typeSuffix,
+        threshold: 60
+    });
+
+    // 第3轮：通用兜底
+    queries.push({
+        label: '通用兜底',
+        q: (showName || '') + ' ' + (year || '') + ' 海报',
+        threshold: 30
+    });
 
     var page = null;
     try {
         var browserInstance = await getBrowser();
         page = await browserInstance.newPage();
 
-        // 设置 User-Agent 模拟正常浏览器
         await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0');
         await page.setViewport({ width: 1366, height: 768 });
 
-        // 禁止加载不必要的资源，加速搜索
         await page.setRequestInterception(true);
         page.on('request', function (req) {
-            var type = req.resourceType();
-            if (type === 'image' || type === 'document' || type === 'xhr' || type === 'fetch') {
+            var resType = req.resourceType();
+            if (resType === 'image' || resType === 'document' || resType === 'xhr' || resType === 'fetch') {
                 req.continue();
             } else {
                 req.abort();
             }
         });
 
-        // 导航到搜索结果
-        await page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
+        // 多轮搜索
+        for (var qr = 0; qr < queries.length; qr++) {
+            var q = queries[qr];
+            var searchUrl = 'https://www.bing.com/images/search?q='
+                + encodeURIComponent(q.q)
+                + '&form=HDRSC2&first=1&qft=+filterui:imagesize-medium';
 
-        // 等待图片加载
-        await page.waitForSelector('.iusc', { timeout: 8000 }).catch(function () {});
+            try {
+                await page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 12000 });
+                await page.waitForSelector('.iusc', { timeout: 6000 }).catch(function () {});
+            } catch (e2) { continue; }
 
-        // 提取图片 URL（从 Bing 的 m 属性中解析）
-        var imageUrls = await page.evaluate(function () {
-            var urls = [];
-            // Bing 图片搜索结果中的图片元素
-            var imgElements = document.querySelectorAll('.iusc');
-            for (var i = 0; i < Math.min(imgElements.length, 10); i++) {
-                try {
-                    var m = imgElements[i].getAttribute('m');
-                    if (m) {
-                        var parsed = JSON.parse(m);
-                        if (parsed.murl) {
-                            urls.push(parsed.murl);
+            // 提取图片 URL
+            var imageUrls = await page.evaluate(function () {
+                var urls = [];
+                var elements = document.querySelectorAll('.iusc');
+                for (var i = 0; i < Math.min(elements.length, 20); i++) {
+                    try {
+                        var m = JSON.parse(elements[i].getAttribute('m'));
+                        if (m.murl) urls.push(m.murl);
+                    } catch (e3) {}
+                }
+                if (urls.length === 0) {
+                    var imgs = document.querySelectorAll('img.mimg');
+                    for (var j = 0; j < Math.min(imgs.length, 20); j++) {
+                        var src = imgs[j].getAttribute('src') || imgs[j].getAttribute('data-src');
+                        if (src && src.indexOf('http') === 0 && src.indexOf('bing.com') === -1) {
+                            urls.push(src);
                         }
                     }
-                } catch (e) {}
-            }
-            // 备用：直接从 img 标签获取
-            if (urls.length === 0) {
-                var imgs = document.querySelectorAll('img.mimg');
-                for (var j = 0; j < Math.min(imgs.length, 10); j++) {
-                    var src = imgs[j].getAttribute('src') || imgs[j].getAttribute('data-src');
-                    if (src && src.indexOf('http') === 0 && src.indexOf('bing.com') === -1) {
-                        urls.push(src);
-                    }
                 }
+                return urls;
+            });
+
+            // 过滤 + 评分 + 排序
+            var scoredUrls = [];
+            for (var u = 0; u < imageUrls.length; u++) {
+                var urlLower = imageUrls[u].toLowerCase();
+                if (urlLower.indexOf('http') !== 0) continue;
+                if (/favicon|icon|logo|avatar/.test(urlLower)) continue;
+                var s = scoreImageUrl(imageUrls[u], t, tgs);
+                if (s > 0) scoredUrls.push({ url: imageUrls[u], score: s });
             }
-            return urls;
-        });
+            scoredUrls.sort(function (a, b) { return b.score - a.score; });
 
-        await page.close();
-
-        // 过滤出有效的海报 URL（优先尺寸较大的图片）
-        // Bing 通常会返回缩略图 URL，真实图片在 murl 字段
-        if (imageUrls.length > 0) {
-            // 过滤掉太小的图片和无关格式
-            var validUrls = imageUrls.filter(function (url) {
-                var lower = url.toLowerCase();
-                return lower.indexOf('http') === 0
-                    && lower.indexOf('favicon') === -1
-                    && lower.indexOf('icon') === -1
-                    && lower.indexOf('logo') === -1
-                    && lower.indexOf('avatar') === -1;
-            });
-            // 豆瓣图片排最前（豆瓣海报=官方标准海报）
-            validUrls.sort(function (a, b) {
-                var aDouban = a.indexOf('douban') !== -1 ? 0 : 1;
-                var bDouban = b.indexOf('douban') !== -1 ? 0 : 1;
-                return aDouban - bDouban;
-            });
-            if (validUrls.length > 0) {
-                var url = validUrls[0];
-                // 保存到缓存
-                setCachedPoster(showName, year, url);
+            if (scoredUrls.length > 0 && scoredUrls[0].score >= q.threshold) {
+                await page.close();
+                page = null;
+                var bestUrl = scoredUrls[0].url;
+                setCachedPoster(showName, year, bestUrl);
                 saveCache();
-                console.log('[海报] ✓', showName, year, url.substring(0, 60) + '...');
-                return url;
+                console.log('[海报] ✓', showName, year, '[' + q.label + ' 分数:' + scoredUrls[0].score + ']', bestUrl.substring(0, 60) + '...');
+                return bestUrl;
             }
         }
 
+        if (page) await page.close();
+        page = null;
         console.log('[海报] ✗', showName, year, '未找到海报');
         return null;
 
@@ -343,7 +450,7 @@ async function batchFetchPosters(shows, onProgress, delayMs) {
         }
 
         var show = shows[i];
-        var url = await fetchPosterUrl(show.name, show.year);
+        var url = await fetchPosterUrl(show.name, show.year, show.type || show._type, show.tags);
 
         if (url) {
             results[getCacheKey(show.name, show.year)] = url;
@@ -428,6 +535,63 @@ function getCacheStats() {
 }
 
 /**
+ * 清理损坏海报文件（0字节+已知坏图指纹）
+ * @param {boolean} dryRun - true=仅扫描不删除
+ * @returns {{ cleaned: Array, suspected: Array }}
+ */
+function cleanCorruptedPosters(dryRun) {
+    loadCache();
+    var cleaned = [];
+    var suspected = [];
+    if (!fs.existsSync(POSTER_DIR)) return { cleaned: cleaned, suspected: suspected };
+
+    var files = fs.readdirSync(POSTER_DIR);
+    var posterKeys = Object.keys(posterCache);
+
+    for (var i = 0; i < files.length; i++) {
+        var filePath = path.join(POSTER_DIR, files[i]);
+        try {
+            var stat = fs.statSync(filePath);
+            var doDelete = false;
+            var reason = '';
+
+            // 0 字节文件
+            if (stat.size === 0) {
+                doDelete = true;
+                reason = '零字节';
+            } else if (stat.size < 5000) {
+                // 检查是否是已知坏图（3875字节的错误占位图）
+                suspected.push({ file: files[i], size: stat.size });
+                if (stat.size === 3875) {
+                    doDelete = true;
+                    reason = '已知坏图指纹(3875字节)';
+                }
+            }
+
+            if (doDelete) {
+                if (!dryRun) {
+                    try { fs.unlinkSync(filePath); } catch (e2) {}
+                    // 找对应缓存键并清除
+                    for (var k = 0; k < posterKeys.length; k++) {
+                        var cacheFile = posterKeys[k] + '.jpg';
+                        cacheFile = cacheFile.replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, '_').substring(0, 80);
+                        if (files[i] === cacheFile) {
+                            delete posterCache[posterKeys[k]];
+                            break;
+                        }
+                    }
+                }
+                cleaned.push({ file: files[i], reason: reason });
+            }
+        } catch (e) { /* 跳过无法读取的文件 */ }
+    }
+
+    if (!dryRun && cleaned.length > 0) saveCache();
+    console.log('[海报] 清理完成:', cleaned.length, '个损坏文件', (dryRun ? '(dryRun)' : ''));
+    return { cleaned: cleaned, suspected: suspected };
+}
+
+/**
  * 将缓存中的远程 URL 批量下载到本地
  * 只处理尚未本地化的海报
  */
@@ -502,6 +666,7 @@ module.exports = {
     getCachedPoster: getCachedPoster,
     getCacheStats: getCacheStats,
     localizeAllPosters: localizeAllPosters,
+    cleanCorruptedPosters: cleanCorruptedPosters,
     closeBrowser: closeBrowser,
     stop: stop
 };

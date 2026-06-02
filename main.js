@@ -123,35 +123,52 @@ app.whenReady().then(function () {
     createWindow();
     catalog.startAutoUpdate();
     setTimeout(checkForUpdates, 5000);
-    // 后台异步：对缺失海报的条目用 Edge+Bing 重新搜索下载（60s后开始）
+    // 后台异步：清理损坏海报 + 用类型感知搜索重建动漫海报（60s后开始）
     setTimeout(async function () {
         try {
+            // 1. 清理损坏海报
+            var cleanResult = posterFetcher.cleanCorruptedPosters(false);
+            console.log('[海报] 清理损坏:', cleanResult.cleaned.length, '个, 可疑:', cleanResult.suspected.length, '个');
+
+            // 2. 收集 year-catalog 动漫条目（带 type 和 tags）
             var yearCatalog = require('./shared/year-catalog.js');
-            var allShows = [];
-            var types = ['tv', 'movie', 'anime'];
-            for (var t = 0; t < types.length; t++) {
-                var cat = yearCatalog.CATALOG[types[t]];
-                if (!cat) continue;
+            var animeShows = [];
+            var cat = yearCatalog.CATALOG['anime'];
+            if (cat) {
                 var subs = Object.keys(cat);
                 for (var s = 0; s < subs.length; s++) {
                     var items = cat[subs[s]];
-                    if (Array.isArray(items)) allShows = allShows.concat(items);
+                    if (Array.isArray(items)) {
+                        for (var i = 0; i < items.length; i++) {
+                            animeShows.push({
+                                name: items[i].name,
+                                year: items[i].year,
+                                type: 'anime',
+                                tags: items[i].tags || []
+                            });
+                        }
+                    }
                 }
             }
-            var needPoster = [];
-            for (var j = 0; j < allShows.length; j++) {
-                var show = allShows[j];
-                if (!posterFetcher.getCachedPoster(show.name, show.year)) {
-                    needPoster.push({ name: show.name, year: show.year });
+
+            // 3. 筛选无海报或只有远程URL的条目
+            var needRefetch = [];
+            for (var j = 0; j < animeShows.length; j++) {
+                var show = animeShows[j];
+                var cached = posterFetcher.getCachedPoster(show.name, show.year);
+                // 无缓存或有远程URL（非本地文件）→ 重搜
+                if (!cached || cached.indexOf('file://') !== 0) {
+                    needRefetch.push(show);
                 }
             }
-            console.log('[海报] 启动重搜: ' + needPoster.length + ' 部缺失海报（共 ' + allShows.length + ' 部）');
-            if (needPoster.length > 0) {
-                var result = await posterFetcher.batchFetchPosters(needPoster, null, 2500);
-                console.log('[海报] 启动重搜完成: ' + Object.keys(result).length + '/' + needPoster.length);
+
+            console.log('[海报] 动漫重搜: ' + needRefetch.length + ' 部（共 ' + animeShows.length + ' 部）');
+            if (needRefetch.length > 0) {
+                var result = await posterFetcher.batchFetchPosters(needRefetch, null, 2500);
+                console.log('[海报] 动漫重搜完成: ' + Object.keys(result).length + '/' + needRefetch.length);
             }
         } catch (e) {
-            console.error('[海报] 后台重搜任务失败:', e.message);
+            console.error('[海报] 后台任务失败:', e.message);
         }
     }, 60000);
 });
