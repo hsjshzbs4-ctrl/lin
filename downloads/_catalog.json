@@ -1,63 +1,7 @@
 {
-  "lastUpdated": "2026-06-02T07:27:49.021Z",
+  "lastUpdated": "2026-06-02T10:46:49.033Z",
   "totalShows": 20,
   "recentUpdates": [
-    {
-      "id": 166146,
-      "name": "明珠奇谭第三季",
-      "image": "https://img.guangsuimage.com/cover/ad02f0a6d7866ad4936601f4cceba42d.jpg",
-      "genres": [
-        "大陆剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第24集已完结",
-      "typeName": "大陆剧",
-      "updateTime": "2026-06-02 15:26:08",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166548,
-      "name": "耀眼 (2026)",
-      "image": "https://img.guangsuimage.com/cover/5413a15b221f11eb9426ce5d255c8a40.jpg",
-      "genres": [
-        "大陆剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第14集",
-      "typeName": "大陆剧",
-      "updateTime": "2026-06-02 15:26:07",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 149818,
-      "name": "失忆医生第二季",
-      "image": "https://img.guangsuimage.com/cover/d5aae4d76fa2ce9f392579beb598a344.jpg",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2025",
-      "remarks": "第21集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-02 15:26:06",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 164145,
-      "name": "奔跑吧第十季",
-      "image": "https://img.guangsuimage.com/cover/bf55b90ea69ad9321b62b92cae27bc9b.jpg",
-      "genres": [
-        "综艺"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "播了就跑",
-      "typeName": "综艺",
-      "updateTime": "2026-06-02 15:26:05",
-      "siteName": "光速资源"
-    },
     {
       "id": 166874,
       "name": "笑虐小丑",
@@ -69,7 +13,7 @@
       "year": "2025",
       "remarks": "正片",
       "typeName": "恐怖片",
-      "updateTime": "2026-06-02 15:26:03",
+      "updateTime": "2026-06-02 18:46:03",
       "siteName": "光速资源"
     },
     {
@@ -83,69 +27,111 @@
       "year": "2026",
       "remarks": "正片",
       "typeName": "科幻片",
-      "updateTime": "2026-06-02 15:26:03",
+      "updateTime": "2026-06-02 18:44:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166873,
-      "name": "诺曼底72小时",
-      "image": "https://img.guangsuimage.com/cover/3780e410986665b270501f4b7ed21afa.jpg",
+      "id": 96140,
+      "name": "炼气十万年",
+      "image": "https://img.guangsuimage.com/cover/bbadbbe23e937b9a3245f81ebebf9e8f.jpg",
       "genres": [
-        "战争片"
+        "动漫"
       ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "抢先版",
-      "typeName": "战争片",
-      "updateTime": "2026-06-02 15:06:03",
+      "rating": 6.8,
+      "year": "2023",
+      "remarks": "第345集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-02 18:26:02",
       "siteName": "光速资源"
     },
     {
-      "id": 163664,
-      "name": "干旱末世觉醒水系异能，美女都来我家洗澡",
-      "image": "https://img.guangsuimage.com/cover/f1c328e39bf118226984ae2973b1c49e.jpg",
+      "id": 97744,
+      "name": "遮天",
+      "image": "https://img.guangsuimage.com/cover/eabe8e1fe6add3ddf6d65b6df954b376.jpg",
       "genres": [
         "动漫"
       ],
       "rating": null,
-      "year": "2026",
-      "remarks": "第64集",
+      "year": "2023",
+      "remarks": "第165集",
       "typeName": "动漫",
-      "updateTime": "2026-06-02 14:38:08",
+      "updateTime": "2026-06-02 18:24:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166872,
-      "name": "风之所向",
-      "image": "https://img.guangsuimage.com/cover/0858c6f9ded66bee8b4a69f3ef02a471.jpg",
+      "id": 166519,
+      "name": "刘在锡的民宿法则！",
+      "image": "https://img.guangsuimage.com/cover/781beb7ff9b4072e3171ed7f8b5f32d2.jpg",
       "genres": [
-        "剧情片"
+        "综艺"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "正片",
-      "typeName": "剧情片",
-      "updateTime": "2026-06-02 14:32:02",
+      "remarks": "第6期",
+      "typeName": "综艺",
+      "updateTime": "2026-06-02 18:22:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166871,
-      "name": "罪案现场",
-      "image": "https://img.guangsuimage.com/cover/15a992bb579ed6fc04f3138f43912d7e.jpg",
+      "id": 166898,
+      "name": "曼哈顿打拼日记",
+      "image": "https://img.guangsuimage.com/cover/fbefdd8174599d1f79c68ea90a92cb3c.jpg",
+      "genres": [
+        "欧美剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第3集",
+      "typeName": "欧美剧",
+      "updateTime": "2026-06-02 18:12:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166897,
+      "name": "无影医魂",
+      "image": "https://img.guangsuimage.com/cover/cf859f76ef5ed70034f3fd2a073f9563.jpg",
+      "genres": [
+        "恐怖片"
+      ],
+      "rating": null,
+      "year": "2025",
+      "remarks": "正片",
+      "typeName": "恐怖片",
+      "updateTime": "2026-06-02 18:10:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166896,
+      "name": "灵魂摆渡·十年",
+      "image": "https://img.guangsuimage.com/cover/b9e3838697233778ccae1bbca00ae4de.jpg",
       "genres": [
         "大陆剧"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "第06集",
+      "remarks": "第6集",
       "typeName": "大陆剧",
-      "updateTime": "2026-06-02 14:30:03",
+      "updateTime": "2026-06-02 18:04:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166870,
-      "name": "离婚后，我觉醒透视金瞳",
-      "image": "https://img.guangsuimage.com/cover/a4ebea1bae038c0d6a2f2fd41610c24d.jpg",
+      "id": 166858,
+      "name": "翘楚",
+      "image": "https://img.guangsuimage.com/cover/7dda04e2fa919dcbaaa8c916f52ba9f9.jpg",
+      "genres": [
+        "大陆剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第04集",
+      "typeName": "大陆剧",
+      "updateTime": "2026-06-02 17:28:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166895,
+      "name": "被嫌弃的女儿，向阳新生",
+      "image": "https://img.guangsuimage.com/cover/87db0ea363bce988aebbc1a0e8898378.jpg",
       "genres": [
         "短剧"
       ],
@@ -153,13 +139,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:26:03",
+      "updateTime": "2026-06-02 17:26:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166869,
-      "name": "激荡年代1980",
-      "image": "https://img.guangsuimage.com/cover/049b8c570e6cc662b4a3d7e3c86e236f.jpg",
+      "id": 166894,
+      "name": "当天命反派拥有剧本",
+      "image": "https://img.guangsuimage.com/cover/1c91db35c0d7ba4ec8c9ba788adf5e8a.jpg",
       "genres": [
         "短剧"
       ],
@@ -167,13 +153,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:26:03",
+      "updateTime": "2026-06-02 17:26:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166868,
-      "name": "花钱只是工作，咋都被钓成翘嘴",
-      "image": "https://img.guangsuimage.com/cover/bf27785640ff217e9d1c1e3e63dfb192.jpg",
+      "id": 166893,
+      "name": "棋逢对手时",
+      "image": "https://img.guangsuimage.com/cover/eecabf63a3fb8455e1006829b131ef30.jpg",
       "genres": [
         "短剧"
       ],
@@ -181,13 +167,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:26:03",
+      "updateTime": "2026-06-02 17:26:03",
       "siteName": "光速资源"
     },
     {
-      "id": 166867,
-      "name": "地摊神豪，解锁称号就暴富",
-      "image": "https://img.guangsuimage.com/cover/048088a038f880dd9d56015c3368500e.jpg",
+      "id": 166892,
+      "name": "月子里重生，我不装了",
+      "image": "https://img.guangsuimage.com/cover/581baad7ad076179c15ccb316967b664.jpg",
       "genres": [
         "短剧"
       ],
@@ -195,13 +181,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:26:03",
+      "updateTime": "2026-06-02 17:18:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166866,
-      "name": "碰瓷我那你算是碰上烙铁咯",
-      "image": "https://img.guangsuimage.com/cover/28fdfda0727efa24b495f00d30b29e84.jpg",
+      "id": 166891,
+      "name": "夫人错嫁十年，改嫁皇室子凭母贵",
+      "image": "https://img.guangsuimage.com/cover/c626eb33d3f7385a4b3a71a434ac25e8.jpg",
       "genres": [
         "短剧"
       ],
@@ -209,13 +195,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:18:03",
+      "updateTime": "2026-06-02 17:08:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166865,
-      "name": "冰山美女的透视神医",
-      "image": "https://img.guangsuimage.com/cover/b31c02bb9f2e716a822f1067e08d03d1.jpg",
+      "id": 166890,
+      "name": "开局迎娶女帝，我觉醒葬神系统",
+      "image": "https://img.guangsuimage.com/cover/1e4fef377884794eec06829cb48beb34.jpg",
       "genres": [
         "短剧"
       ],
@@ -223,13 +209,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:18:03",
+      "updateTime": "2026-06-02 17:00:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166864,
-      "name": "我靠回收万物称霸",
-      "image": "https://img.guangsuimage.com/cover/2f03e61be7ba64f330928345758a66e4.jpg",
+      "id": 166889,
+      "name": "星空与塔台的约定",
+      "image": "https://img.guangsuimage.com/cover/c6309ed56dea66b597ffd1530978bfa6.jpg",
       "genres": [
         "短剧"
       ],
@@ -237,13 +223,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:18:03",
+      "updateTime": "2026-06-02 16:56:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166863,
-      "name": "我靠藏宝图在古代成为首富",
-      "image": "https://img.guangsuimage.com/cover/0be90a34ef9608a52b6cb271aa0c1897.jpg",
+      "id": 166888,
+      "name": "巧言真爱",
+      "image": "https://img.guangsuimage.com/cover/d0254de1d19f7ec59a8af7f4fb22131e.jpg",
       "genres": [
         "短剧"
       ],
@@ -251,13 +237,27 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:16:02",
+      "updateTime": "2026-06-02 16:56:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166862,
-      "name": "浪子回头：我的手机可以预知未来",
-      "image": "https://img.guangsuimage.com/cover/4d9070e4ecdc4e479b08bc7c12db6641.jpg",
+      "id": 164145,
+      "name": "奔跑吧第十季",
+      "image": "https://img.guangsuimage.com/cover/bf55b90ea69ad9321b62b92cae27bc9b.jpg",
+      "genres": [
+        "综艺"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "播了就跑",
+      "typeName": "综艺",
+      "updateTime": "2026-06-02 16:52:04",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166887,
+      "name": "兵王：七个战友绝色非凡",
+      "image": "https://img.guangsuimage.com/cover/66b9c32c02ee2588e38c8273ebda65b5.jpg",
       "genres": [
         "短剧"
       ],
@@ -265,13 +265,13 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:12:03",
+      "updateTime": "2026-06-02 16:52:02",
       "siteName": "光速资源"
     },
     {
-      "id": 166861,
-      "name": "五十岁被辞退后，医药大佬归来",
-      "image": "https://img.guangsuimage.com/cover/ad2cfadfcf2ef90db97a8c07e0b550e9.jpg",
+      "id": 166886,
+      "name": "进城找亲爸亲妈，她超级不好惹",
+      "image": "https://img.guangsuimage.com/cover/8d07f0469e10c6a2d139e8fedfd4d5c5.jpg",
       "genres": [
         "短剧"
       ],
@@ -279,12 +279,292 @@
       "year": "2026",
       "remarks": "全集完结",
       "typeName": "短剧",
-      "updateTime": "2026-06-02 14:12:03",
+      "updateTime": "2026-06-02 16:52:02",
       "siteName": "光速资源"
     }
   ],
   "hotShows": [
     {
+      "id": 166874,
+      "name": "笑虐小丑",
+      "image": "https://img.guangsuimage.com/cover/eb73f69416ec98a699dd0aa9fc5f1ec0.jpg",
+      "genres": [
+        "恐怖片"
+      ],
+      "rating": null,
+      "year": "2025",
+      "remarks": "正片",
+      "typeName": "恐怖片",
+      "updateTime": "2026-06-02 18:46:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166240,
+      "name": "星球大战，曼达洛人与古古",
+      "image": "https://img.guangsuimage.com/cover/3af4c02680c752a088f9913953cc0cc1.jpg",
+      "genres": [
+        "科幻片"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "正片",
+      "typeName": "科幻片",
+      "updateTime": "2026-06-02 18:44:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 96140,
+      "name": "炼气十万年",
+      "image": "https://img.guangsuimage.com/cover/bbadbbe23e937b9a3245f81ebebf9e8f.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": 6.8,
+      "year": "2023",
+      "remarks": "第345集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-02 18:26:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 97744,
+      "name": "遮天",
+      "image": "https://img.guangsuimage.com/cover/eabe8e1fe6add3ddf6d65b6df954b376.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2023",
+      "remarks": "第165集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-02 18:24:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166519,
+      "name": "刘在锡的民宿法则！",
+      "image": "https://img.guangsuimage.com/cover/781beb7ff9b4072e3171ed7f8b5f32d2.jpg",
+      "genres": [
+        "综艺"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第6期",
+      "typeName": "综艺",
+      "updateTime": "2026-06-02 18:22:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166898,
+      "name": "曼哈顿打拼日记",
+      "image": "https://img.guangsuimage.com/cover/fbefdd8174599d1f79c68ea90a92cb3c.jpg",
+      "genres": [
+        "欧美剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第3集",
+      "typeName": "欧美剧",
+      "updateTime": "2026-06-02 18:12:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166897,
+      "name": "无影医魂",
+      "image": "https://img.guangsuimage.com/cover/cf859f76ef5ed70034f3fd2a073f9563.jpg",
+      "genres": [
+        "恐怖片"
+      ],
+      "rating": null,
+      "year": "2025",
+      "remarks": "正片",
+      "typeName": "恐怖片",
+      "updateTime": "2026-06-02 18:10:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166896,
+      "name": "灵魂摆渡·十年",
+      "image": "https://img.guangsuimage.com/cover/b9e3838697233778ccae1bbca00ae4de.jpg",
+      "genres": [
+        "大陆剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第6集",
+      "typeName": "大陆剧",
+      "updateTime": "2026-06-02 18:04:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166858,
+      "name": "翘楚",
+      "image": "https://img.guangsuimage.com/cover/7dda04e2fa919dcbaaa8c916f52ba9f9.jpg",
+      "genres": [
+        "大陆剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第04集",
+      "typeName": "大陆剧",
+      "updateTime": "2026-06-02 17:28:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166895,
+      "name": "被嫌弃的女儿，向阳新生",
+      "image": "https://img.guangsuimage.com/cover/87db0ea363bce988aebbc1a0e8898378.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:26:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166894,
+      "name": "当天命反派拥有剧本",
+      "image": "https://img.guangsuimage.com/cover/1c91db35c0d7ba4ec8c9ba788adf5e8a.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:26:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166893,
+      "name": "棋逢对手时",
+      "image": "https://img.guangsuimage.com/cover/eecabf63a3fb8455e1006829b131ef30.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:26:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166892,
+      "name": "月子里重生，我不装了",
+      "image": "https://img.guangsuimage.com/cover/581baad7ad076179c15ccb316967b664.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:18:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166891,
+      "name": "夫人错嫁十年，改嫁皇室子凭母贵",
+      "image": "https://img.guangsuimage.com/cover/c626eb33d3f7385a4b3a71a434ac25e8.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:08:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166890,
+      "name": "开局迎娶女帝，我觉醒葬神系统",
+      "image": "https://img.guangsuimage.com/cover/1e4fef377884794eec06829cb48beb34.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 17:00:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166889,
+      "name": "星空与塔台的约定",
+      "image": "https://img.guangsuimage.com/cover/c6309ed56dea66b597ffd1530978bfa6.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 16:56:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166888,
+      "name": "巧言真爱",
+      "image": "https://img.guangsuimage.com/cover/d0254de1d19f7ec59a8af7f4fb22131e.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 16:56:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 164145,
+      "name": "奔跑吧第十季",
+      "image": "https://img.guangsuimage.com/cover/bf55b90ea69ad9321b62b92cae27bc9b.jpg",
+      "genres": [
+        "综艺"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "播了就跑",
+      "typeName": "综艺",
+      "updateTime": "2026-06-02 16:52:04",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166887,
+      "name": "兵王：七个战友绝色非凡",
+      "image": "https://img.guangsuimage.com/cover/66b9c32c02ee2588e38c8273ebda65b5.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 16:52:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166886,
+      "name": "进城找亲爸亲妈，她超级不好惹",
+      "image": "https://img.guangsuimage.com/cover/8d07f0469e10c6a2d139e8fedfd4d5c5.jpg",
+      "genres": [
+        "短剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "全集完结",
+      "typeName": "短剧",
+      "updateTime": "2026-06-02 16:52:02",
+      "siteName": "光速资源"
+    },
+    {
       "id": 166146,
       "name": "明珠奇谭第三季",
       "image": "https://img.guangsuimage.com/cover/ad02f0a6d7866ad4936601f4cceba42d.jpg",
@@ -324,48 +604,6 @@
       "remarks": "第21集",
       "typeName": "欧美剧",
       "updateTime": "2026-06-02 15:26:06",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 164145,
-      "name": "奔跑吧第十季",
-      "image": "https://img.guangsuimage.com/cover/bf55b90ea69ad9321b62b92cae27bc9b.jpg",
-      "genres": [
-        "综艺"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "播了就跑",
-      "typeName": "综艺",
-      "updateTime": "2026-06-02 15:26:05",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166874,
-      "name": "笑虐小丑",
-      "image": "https://img.guangsuimage.com/cover/eb73f69416ec98a699dd0aa9fc5f1ec0.jpg",
-      "genres": [
-        "恐怖片"
-      ],
-      "rating": null,
-      "year": "2025",
-      "remarks": "正片",
-      "typeName": "恐怖片",
-      "updateTime": "2026-06-02 15:26:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166240,
-      "name": "星球大战，曼达洛人与古古",
-      "image": "https://img.guangsuimage.com/cover/3af4c02680c752a088f9913953cc0cc1.jpg",
-      "genres": [
-        "科幻片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "科幻片",
-      "updateTime": "2026-06-02 15:26:03",
       "siteName": "光速资源"
     },
     {
@@ -2500,6 +2738,11 @@
     }
   ],
   "updateLog": [
+    {
+      "time": "2026-06-02T10:46:49.033Z",
+      "newCount": 17,
+      "totalFetched": 20
+    },
     {
       "time": "2026-06-02T07:27:49.021Z",
       "newCount": 19,
