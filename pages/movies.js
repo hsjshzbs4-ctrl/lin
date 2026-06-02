@@ -84,53 +84,49 @@
         }).catch(function () {});
     }
 
+    // ===== 增量补充海报（不替换DOM，避免内容闪烁+海报消失） =====
     function mergeLocalAndOnline(rowId) {
         var row = document.getElementById(rowId);
-        if (!row) return;
-        // 如果本地数据还没加载完成，跳过
-        if (!row._localItems) return;
+        if (!row || !row._localItems) return;
 
         var localItems = row._localItems;
         var onlineVideos = _onlineCache[rowId] || [];
-        var seenNames = {};
-        var merged = [];
 
-        // 建立本地海报索引 { name → image }
-        var localPosterMap = {};
+        var posterMap = {};
         for (var li = 0; li < localItems.length; li++) {
-            var ln0 = (localItems[li].name || '').replace(/\s+/g, '');
-            if (localItems[li].image && !localPosterMap[ln0]) {
-                localPosterMap[ln0] = localItems[li].image;
-            }
+            var ln = (localItems[li].name || '').replace(/\s+/g, '');
+            if (localItems[li].image && !posterMap[ln]) posterMap[ln] = localItems[li].image;
+        }
+        for (var oi = 0; oi < onlineVideos.length; oi++) {
+            var on = (onlineVideos[oi].name || '').replace(/\s+/g, '');
+            if (onlineVideos[oi].image && !posterMap[on]) posterMap[on] = onlineVideos[oi].image;
         }
 
-        // 在线数据（用本地海报替换远程URL）
-        for (var i = 0; i < onlineVideos.length; i++) {
-            var v = onlineVideos[i];
-            var name = (v.name || '').replace(/\s+/g, '');
-            if (!seenNames[name]) {
-                seenNames[name] = true;
-                if (localPosterMap[name]) {
-                    v = Object.assign({}, v, { image: localPosterMap[name] });
-                } else if (!v.image) {
-                    v = Object.assign({}, v, { image: '' });
+        var cards = row.querySelectorAll('.poster-card');
+        for (var c = 0; c < cards.length; c++) {
+            var card = cards[c];
+            var cardName = (card.getAttribute('data-name') || '').replace(/\s+/g, '');
+            var img = card.querySelector('img.poster-img');
+            var placeholder = card.querySelector('.poster-placeholder');
+
+            if (img && img.style.display !== 'none' && img.src && img.src.length > 5) continue;
+
+            var posterUrl = posterMap[cardName];
+            if (posterUrl && posterUrl.indexOf('http') === 0) {
+                if (img) {
+                    img.src = posterUrl;
+                    img.style.display = '';
+                    if (placeholder) placeholder.style.display = 'none';
+                } else if (placeholder) {
+                    var newImg = document.createElement('img');
+                    newImg.className = 'poster-img';
+                    newImg.src = posterUrl;
+                    newImg.loading = 'lazy';
+                    newImg.onerror = function () { this.style.display = 'none'; if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex'; };
+                    card.insertBefore(newImg, card.firstChild);
                 }
-                merged.push(v);
             }
         }
-        // 追加本地数据（去重）
-        for (var j = 0; j < localItems.length; j++) {
-            var ln = (localItems[j].name || '').replace(/\s+/g, '');
-            if (!seenNames[ln]) {
-                seenNames[ln] = true;
-                merged.push(localItems[j]);
-            }
-        }
-
-        // 最多显示 15 个
-        merged = merged.slice(0, 15);
-        row.innerHTML = merged.map(buildCard).join('');
-        bindClicks(row);
     }
 
     function loadKoreanMovies() {

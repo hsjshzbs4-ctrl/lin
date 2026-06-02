@@ -67,52 +67,61 @@
         });
     }
 
-    // ===== 合并本地+在线（本地海报优先，避免远程URL加载失败导致海报消失） =====
+    // ===== 增量补充海报（不替换DOM，避免内容闪烁+海报消失） =====
     function mergeLocalAndOnline(rowId) {
         var row = document.getElementById(rowId);
         if (!row || !row._localItems) return;
 
         var localItems = row._localItems;
         var onlineVideos = _onlineCache[rowId] || [];
-        var seenNames = {};
-        var merged = [];
 
-        // 建立本地海报索引 { name → image }
-        var localPosterMap = {};
+        // 建立海报索引 { name→image }：在线数据 + 本地数据
+        var posterMap = {};
         for (var li = 0; li < localItems.length; li++) {
             var ln = (localItems[li].name || '').replace(/\s+/g, '');
-            if (localItems[li].image && !localPosterMap[ln]) {
-                localPosterMap[ln] = localItems[li].image;
+            if (localItems[li].image && !posterMap[ln]) {
+                posterMap[ln] = localItems[li].image;
+            }
+        }
+        for (var oi = 0; oi < onlineVideos.length; oi++) {
+            var on = (onlineVideos[oi].name || '').replace(/\s+/g, '');
+            if (onlineVideos[oi].image && !posterMap[on]) {
+                posterMap[on] = onlineVideos[oi].image;
             }
         }
 
-        // 在线条目（用本地海报替换远程URL）
-        for (var i = 0; i < onlineVideos.length; i++) {
-            var v = onlineVideos[i];
-            var name = (v.name || '').replace(/\s+/g, '');
-            if (!seenNames[name]) {
-                seenNames[name] = true;
-                // 如果本地有这张海报，优先用本地的
-                if (localPosterMap[name]) {
-                    v = Object.assign({}, v, { image: localPosterMap[name] });
-                } else if (!v.image) {
-                    v = Object.assign({}, v, { image: '' });
+        // 增量更新：只给缺少海报的卡片补充src，不重建DOM
+        var cards = row.querySelectorAll('.poster-card');
+        for (var c = 0; c < cards.length; c++) {
+            var card = cards[c];
+            var cardName = (card.getAttribute('data-name') || '').replace(/\s+/g, '');
+            var img = card.querySelector('img.poster-img');
+            var placeholder = card.querySelector('.poster-placeholder');
+
+            // 如果已有有效图片显示中，跳过
+            if (img && img.style.display !== 'none' && img.src && img.src.length > 5) continue;
+
+            // 尝试用海报索引补充
+            var posterUrl = posterMap[cardName];
+            if (posterUrl && posterUrl.indexOf('http') === 0) {
+                if (img) {
+                    img.src = posterUrl;
+                    img.style.display = '';
+                    if (placeholder) placeholder.style.display = 'none';
+                } else if (placeholder) {
+                    // 卡片没有img标签，创建img并插入
+                    var newImg = document.createElement('img');
+                    newImg.className = 'poster-img';
+                    newImg.src = posterUrl;
+                    newImg.loading = 'lazy';
+                    newImg.onerror = function () {
+                        this.style.display = 'none';
+                        if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex';
+                    };
+                    card.insertBefore(newImg, card.firstChild);
                 }
-                merged.push(v);
             }
         }
-        // 本地追加（去重，补充在线缺失的条目）
-        for (var j = 0; j < localItems.length; j++) {
-            var ln2 = (localItems[j].name || '').replace(/\s+/g, '');
-            if (!seenNames[ln2]) {
-                seenNames[ln2] = true;
-                merged.push(localItems[j]);
-            }
-        }
-
-        merged = merged.slice(0, 10);
-        row.innerHTML = merged.map(buildCard).join('');
-        bindClicks(row);
     }
 
     // ===== 本地数据 =====
