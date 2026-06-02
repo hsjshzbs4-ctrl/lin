@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>LH - 登录</title>
-    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/layout.css">
+    <link rel="stylesheet" href="../assets/css/nav.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
     <style>
         .login-container {
             display: flex; align-items: center; justify-content: center;
@@ -42,6 +45,7 @@
 <body data-page="login">
 <div class="login-container">
     <div class="login-box">
+        <div style="height:32px;-webkit-app-region:drag;position:fixed;top:0;left:0;right:0;z-index:10000;"></div>
         <h2 style="letter-spacing:-2px;">LH</h2>
         <div class="sub">登录以同步你的观影数据</div>
         <div class="login-tabs">
@@ -55,7 +59,8 @@
             <input type="password" id="password2" placeholder="确认密码">
         </div>
         <button class="btn" id="submitBtn">登 录</button>
-        <div style="font-size:11px;color:#555;">超过30天未登录将清除账号数据</div>
+        <div id="forgotPwd" style="font-size:12px;color:#888;margin-top:4px;cursor:pointer;">忘记密码？</div>
+        <div style="font-size:11px;color:#555;margin-top:8px;">超过30天未登录将清除账号数据</div>
     </div>
 </div>
 <script src="../shared/storage.js"></script>

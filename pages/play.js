@@ -10,9 +10,9 @@
     var currentHls = null;
     var currentShowName = '';
 
-    // webview 安全白名单
+    // webview 安全白名单（来自全局配置）
     function setupWebviewSecurity(webview) {
-        var ALLOWED_HOSTS = ['bilibili.com', 'v.qq.com', 'iqiyi.com', 'youku.com', 'mgtv.com', 'bing.com', 'baidu.com', 'duckduckgo.com'];
+        var ALLOWED_HOSTS = (window.APP_CONFIG && window.APP_CONFIG.ALLOWED_HOSTS) || ['bilibili.com', 'v.qq.com', 'iqiyi.com', 'youku.com', 'mgtv.com', 'bing.com', 'baidu.com', 'duckduckgo.com'];
         webview.addEventListener('will-navigate', function (e) {
             var host = '';
             try { host = new URL(e.url).hostname; } catch (ex) { return; }
@@ -27,15 +27,8 @@
         });
     }
 
-    // 版权保护剧集的 B站/平台备用源
-    var FALLBACK_SOURCES = {
-        '狂飙': [
-            { label: 'B站 一口气看完', url: 'https://player.bilibili.com/player.html?bvid=BV1g72pBAEZi&page=1&autoplay=1&danmaku=0', type: 'iframe' },
-            { label: 'B站 搜索狂飙', url: 'https://search.bilibili.com/all?keyword=' + encodeURIComponent('狂飙 全集') + '&order=click', type: 'webview' },
-            { label: '爱奇艺 搜索', url: 'https://so.iqiyi.com/so/q_' + encodeURIComponent('狂飙'), type: 'webview' },
-            { label: '腾讯 搜索', url: 'https://v.qq.com/x/search/?q=' + encodeURIComponent('狂飙'), type: 'webview' },
-        ]
-    };
+    // 版权保护剧集的备用源（来自全局配置，可扩展）
+    var FALLBACK_SOURCES = (window.APP_CONFIG && window.APP_CONFIG.FALLBACK_SOURCES) || {};
 
     function getParam(name) {
         var params = new URLSearchParams(window.location.search);
@@ -133,7 +126,7 @@
     function loadShow(showName) {
         window.app.getShowDetail(showName).then(function (detail) {
             if (!detail) {
-                // AppleCMS 没找到，尝试后台搜索
+                // AppleCMS 没找到详情，尝试多源搜索
                 loadWithSearch(showName);
                 return;
             }
@@ -157,20 +150,54 @@
         // 检查是否有预设备用源
         var fallback = FALLBACK_SOURCES[showName];
         if (fallback && fallback.length > 0) {
-            // 用备用源渲染播放页
             renderFallbackPlayer(showName, fallback);
             return;
         }
 
-        // 没有备用源，用 webview 搜索
-        var epNum = 1;
-        startWebviewPlayer(showName, epNum);
+        // 显示搜索中状态
+        var container = document.getElementById('playerContainer');
+        if (container) {
+            container.innerHTML = '<div class="source-loading-overlay"><div class="spinner"></div>' +
+                '<div style="font-size:14px;color:#ccc;margin-top:16px;">正在搜索资源...</div>' +
+                '<div style="font-size:12px;color:#888;margin-top:8px;">' + showName + '</div></div>';
+        }
 
-        // 后台搜索
+        // 多源并行搜索（等待结果，不再立即打开 webview）
+        var epNum = 1;
         window.app.searchVideo(showName, epNum).then(function (results) {
             if (results && results.length > 0) {
-                addSearchResults(results);
+                // 找到可用源 → 直接播放第一个
+                var best = results[0];
+                console.log('[Play] 多源搜索找到 ' + results.length + ' 个源，直接播放:', best.sourceLabel);
+                // 构建简易剧集信息用于播放
+                currentShowDetail = {
+                    id: showName,
+                    name: showName,
+                    image: best.image || '',
+                    genres: [],
+                    summary: '',
+                    playSources: [{
+                        name: best.sourceLabel || '搜索源',
+                        count: results.length,
+                        episodes: results.map(function (r, i) {
+                            return { label: r.title || showName, number: i + 1, url: r.url };
+                        })
+                    }]
+                };
+                currentPlaySources = currentShowDetail.playSources;
+                renderShowInfo(currentShowDetail);
+                renderEpisodeList(currentShowDetail);
+                // 直接播放最佳结果
+                playUrl(best.url, best.title || (showName + ' 第1集'));
+            } else {
+                // 所有源都没找到 → 降级到 webview 搜索
+                console.log('[Play] 多源搜索无结果，降级到 webview');
+                startWebviewPlayer(showName, epNum);
             }
+        }).catch(function () {
+            // 搜索出错 → 降级到 webview
+            console.log('[Play] 多源搜索异常，降级到 webview');
+            startWebviewPlayer(showName, 1);
         });
     }
 
@@ -337,10 +364,6 @@
                     '" data-num="' + ep.number + '">' +
                     '<span class="ep-number">' + ep.label.replace('第', '').replace('集', '') + '</span>' +
                     '<span class="ep-name">第' + ep.number + '集</span>';
-                // 下载小按钮
-                if (ep.url.indexOf('.m3u8') !== -1 || ep.url.indexOf('.mp4') !== -1) {
-                    html += '<button class="ep-dl-btn" title="下载">⬇</button>';
-                }
                 html += '</div>';
             }
 
@@ -353,16 +376,10 @@
         var items = listEl.querySelectorAll('.episode-item');
         for (var j = 0; j < items.length; j++) {
             items[j].addEventListener('click', function (e) {
-                // 点击下载按钮不触发播放
-                if (e.target.classList.contains('ep-dl-btn')) {
-                    e.stopPropagation();
-                    var dlUrl = this.getAttribute('data-url');
-                    var dlLabel = this.getAttribute('data-label');
-                    startDownload(dlUrl, dlLabel);
-                    return;
-                }
                 var url = this.getAttribute('data-url');
                 var label = this.getAttribute('data-label');
+                var epNum = parseInt(this.getAttribute('data-num'), 10) || 1;
+                currentEpisode = { number: epNum, label: label, url: url };
                 playUrl(url, label);
 
                 // 高亮当前播放
@@ -383,6 +400,30 @@
     function playUrl(url, label) {
         var container = document.getElementById('playerContainer');
         if (!container) return;
+
+        // 跟踪当前播放集数
+        var epNum = 1;
+        if (label) {
+            var m = label.match(/(\d+)/);
+            if (m) epNum = parseInt(m[1], 10);
+        }
+        currentEpisode = { number: epNum, label: label, url: url };
+
+        // 记录观看历史
+        if (currentShowDetail && currentShowDetail.name) {
+            try {
+                addHistory({
+                    id: currentShowDetail.id || (currentShowDetail.name + '_' + epNum),
+                    name: currentShowDetail.name,
+                    image: currentShowDetail.image || ''
+                }, {
+                    id: currentShowDetail.id ? (currentShowDetail.id + '_' + epNum) : epNum,
+                    season: 1,
+                    number: epNum,
+                    name: label || ('第' + epNum + '集')
+                });
+            } catch (e) {}
+        }
 
         container.innerHTML = '';
         container.style.background = '#000';
@@ -523,57 +564,34 @@
     }
 
     function playM3u8(container, url) {
-        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-            var video = document.createElement('video');
-            video.controls = true;
-            video.style.cssText = 'width:100%;height:100%;object-fit:contain;';
-            video.setAttribute('playsinline', '');
-            container.appendChild(video);
-
-            var hls = new Hls({ enableWorker: false, lowLatencyMode: false });
-            hls.loadSource(url);
-            hls.attachMedia(video);
-
-            hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                // 恢复上次播放位置
+        if (isHlsSupported()) {
+            var player = createHlsPlayer(container, url, {});
+            currentHls = player.hlsInstance;
+            player.onReady(function () {
                 if (currentShowDetail) {
                     var savedPos = getPlaybackPosition(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
                     if (savedPos > 5) {
-                        video.currentTime = savedPos;
+                        player.seek(savedPos);
                         console.log('[播放] 恢复进度:', savedPos, '秒');
                     }
                 }
-                video.play().catch(function () {});
+                player.play();
             });
-
-            hls.on(Hls.Events.ERROR, function (event, data) {
-                if (data.fatal) {
-                    console.log('[HLS] 致命错误:', data.type);
-                    hls.destroy();
-                    showPlayerError(container, '播放失败: ' + data.type, function () {
-                        startWebviewPlayer(currentShowDetail ? currentShowDetail.name : '', 1);
-                    });
-                }
+            player.onError(function (errMsg) {
+                showPlayerError(container, '播放失败: ' + errMsg, function () {
+                    startWebviewPlayer(currentShowDetail ? currentShowDetail.name : '', 1);
+                });
             });
-
-            currentHls = hls;
         } else {
-            // 原生支持 m3u8 (Safari/Edge)
             playMp4(container, url);
         }
     }
 
     function playMp4(container, url) {
-        var video = document.createElement('video');
-        video.src = url;
-        video.controls = true;
-        video.style.cssText = 'width:100%;height:100%;object-fit:contain;';
-        video.setAttribute('playsinline', '');
-        container.appendChild(video);
-        video.play().catch(function () {});
-
-        video.addEventListener('error', function () {
-            showPlayerError(container, '视频加载失败', function () {
+        var player = createPlayer(container, url);
+        player.play();
+        player.onError(function (errMsg) {
+            showPlayerError(container, errMsg, function () {
                 if (currentShowDetail) {
                     startWebviewPlayer(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
                 }
@@ -679,93 +697,6 @@
             toolbar.appendChild(btn);
         }
     }
-
-    // ==================== 下载 ====================
-
-    function startDownload(url, label) {
-        if (!currentShowDetail) return;
-
-        var task = {
-            showName: currentShowDetail.name,
-            episodeLabel: label,
-            episodeNum: parseInt(label.match(/(\d+)/)) || 1,
-            url: url,
-            type: url.indexOf('.m3u8') !== -1 ? 'm3u8' : 'mp4'
-        };
-
-        window.app.downloadEpisode(task).then(function (result) {
-            console.log('[下载] 已启动:', result.id);
-            showDownloadToast('⬇ 开始下载: ' + label);
-
-            // 轮询进度
-            pollDownloadProgress();
-        }).catch(function (err) {
-            console.log('[下载] 失败:', err.message);
-            showDownloadToast('❌ 下载失败');
-        });
-    }
-
-    var progressTimer = null;
-    function pollDownloadProgress() {
-        if (progressTimer) clearInterval(progressTimer);
-        progressTimer = setInterval(function () {
-            window.app.getDownloadStatus().then(function (status) {
-                if (status.active.length === 0) {
-                    clearInterval(progressTimer);
-                    progressTimer = null;
-                    return;
-                }
-                for (var i = 0; i < status.active.length; i++) {
-                    updateDownloadBtn(status.active[i]);
-                }
-            });
-        }, 1000);
-    }
-
-    function updateDownloadBtn(dl) {
-        var btns = document.querySelectorAll('.download-ep-btn');
-        for (var i = 0; i < btns.length; i++) {
-            if (btns[i].getAttribute('data-label') === dl.episodeLabel) {
-                btns[i].textContent = dl.progress + '%';
-                btns[i].style.color = '#4caf50';
-                if (dl.progress >= 100) {
-                    btns[i].textContent = '✅';
-                }
-            }
-        }
-    }
-
-    function showDownloadToast(msg) {
-        if (typeof showToast === 'function') {
-            showToast(msg, 3000);
-            return;
-        }
-        var existing = document.getElementById('dlToast');
-        if (existing) existing.remove();
-        var toast = document.createElement('div');
-        toast.id = 'dlToast';
-        toast.className = 'dl-toast';
-        toast.textContent = msg;
-        document.body.appendChild(toast);
-        setTimeout(function () { toast.remove(); }, 3000);
-    }
-
-    // 监听下载完成
-    window.app.onDownloadComplete(function (data) {
-        showDownloadToast('✅ 下载完成: ' + data.episodeLabel);
-        // 更新按钮状态
-        var btns = document.querySelectorAll('.download-ep-btn');
-        for (var i = 0; i < btns.length; i++) {
-            if (btns[i].getAttribute('data-label') === data.episodeLabel) {
-                btns[i].textContent = '✅';
-                btns[i].style.color = '#4caf50';
-            }
-        }
-    });
-
-    window.app.onDownloadError(function (data) {
-        showDownloadToast('❌ 下载失败: ' + data.error);
-    });
 
     // 统一返回函数
     function goBack() {

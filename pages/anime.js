@@ -9,9 +9,21 @@
 
         main.innerHTML =
             '<h1 class="page-title">🎌 动漫</h1>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇨🇳 国产动漫</span></div><div class="scroll-row-items" id="cnRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇯🇵 日本动漫</span></div><div class="scroll-row-items" id="jpRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>' +
-            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🎬 动漫剧场</span></div><div class="scroll-row-items" id="thRow"><div class="loading-spinner"><div class="spinner"></div></div></div></div>';
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇨🇳 国产动漫</span></div>' +
+            '<div class="scroll-wrapper"><button class="scroll-arrow scroll-left" data-row="anime-cn">‹</button>' +
+            '<div class="scroll-row-items" id="cnRow"><div class="loading-spinner"><div class="spinner"></div></div></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="anime-cn">›</button></div>' +
+            '<div class="scroll-hint" id="anime-cnHint"></div></div>' +
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🇯🇵 日本动漫</span></div>' +
+            '<div class="scroll-wrapper"><button class="scroll-arrow scroll-left" data-row="anime-jp">‹</button>' +
+            '<div class="scroll-row-items" id="jpRow"><div class="loading-spinner"><div class="spinner"></div></div></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="anime-jp">›</button></div>' +
+            '<div class="scroll-hint" id="anime-jpHint"></div></div>' +
+            '<div class="scroll-row"><div class="scroll-row-header"><span class="scroll-row-title">🎬 动漫剧场</span></div>' +
+            '<div class="scroll-wrapper"><button class="scroll-arrow scroll-left" data-row="anime-th">‹</button>' +
+            '<div class="scroll-row-items" id="thRow"><div class="loading-spinner"><div class="spinner"></div></div></div>' +
+            '<button class="scroll-arrow scroll-right" data-row="anime-th">›</button></div>' +
+            '<div class="scroll-hint" id="anime-thHint"></div></div>';
 
         // 本地目录秒开（anime-catalog + year-catalog 合并）
         loadLocalAnime('cn', 'cnRow');
@@ -22,6 +34,25 @@
         loadOnline(38, 'cnRow');
         loadOnline(40, 'jpRow');
         loadOnline(40, 'thRow');
+
+        // 滚动箭头事件
+        document.addEventListener('click', function (e) {
+            if (!e.target.classList.contains('scroll-arrow')) return;
+            var rowName = e.target.getAttribute('data-row');
+            var row = document.getElementById(rowName.replace('anime-', '') + 'Row');
+            if (!row) return;
+            var amount = 172 * 4;
+            if (e.target.classList.contains('scroll-left')) {
+                row.scrollBy({ left: -amount, behavior: 'smooth' });
+            } else {
+                if (row.scrollLeft >= row.scrollWidth - row.clientWidth - 5) {
+                    var h = document.getElementById(rowName + 'Hint');
+                    if (h) { h.textContent = '小主，到底了!!!'; h.style.display = ''; setTimeout(function () { h.style.display = 'none'; }, 2500); }
+                    return;
+                }
+                row.scrollBy({ left: amount, behavior: 'smooth' });
+            }
+        });
     }
 
     function loadLocalAnime(cat, rowId) {
@@ -68,8 +99,17 @@
     }
 
     function buildCard(v) {
+        var initial = (v.name || '动').charAt(0);
+        var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
+        var colorIdx = 0;
+        for (var ci = 0; ci < (v.name || '').length; ci++) { colorIdx += (v.name || '').charCodeAt(ci); }
+        var bgColor = colors[colorIdx % colors.length];
+        var imageHtml = v.image
+            ? '<img class="poster-img" src="' + v.image + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+              '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>'
+            : '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>';
         return '<div class="poster-card" data-name="' + (v.name || '') + '">' +
-            (v.image ? '<img class="poster-img" src="' + v.image + '" loading="lazy">' : '<div class="poster-placeholder">🎌</div>') +
+            imageHtml +
             '<div class="poster-title">' + (v.name || '') + '</div>' +
             '<div class="poster-meta">' +
             (v.rating ? '⭐' + (typeof v.rating === 'number' ? v.rating.toFixed(1) : v.rating) + ' ' : '') +

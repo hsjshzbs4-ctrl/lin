@@ -373,16 +373,30 @@ var CATALOG = {
  */
 function getByType(type, sub) {
     if (!CATALOG[type]) return [];
-    if (sub && CATALOG[type][sub]) return CATALOG[type][sub];
-    if (!sub) {
-        var all = [];
+    var items;
+    if (sub && CATALOG[type][sub]) {
+        items = CATALOG[type][sub];
+    } else if (!sub) {
+        items = [];
         var keys = Object.keys(CATALOG[type]);
         for (var i = 0; i < keys.length; i++) {
-            all = all.concat(CATALOG[type][keys[i]]);
+            items = items.concat(CATALOG[type][keys[i]]);
         }
-        return all;
+    } else {
+        return [];
     }
-    return [];
+    // 过滤屏蔽标题
+    var blocked = [];
+    try {
+        var cfg = require('./config.js');
+        blocked = (cfg.CONTENT_FILTER && cfg.CONTENT_FILTER.blockedTitles) || [];
+    } catch (e) {}
+    return items.filter(function (item) {
+        for (var i = 0; i < blocked.length; i++) {
+            if ((item.name || '').indexOf(blocked[i]) !== -1) return false;
+        }
+        return true;
+    });
 }
 
 /**

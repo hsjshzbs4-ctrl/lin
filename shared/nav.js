@@ -22,6 +22,11 @@ function initNav() {
 
     html += '</div>';
     html += '<div class="nav-search"><input type="text" id="topSearchInput" placeholder="搜索APP内影视..."></div>';
+    html += '<div class="win-controls" style="display:flex;align-items:center;gap:2px;margin-left:12px;-webkit-app-region:no-drag;">' +
+        '<button class="win-btn" id="winMin" title="最小化" style="width:32px;height:28px;background:transparent;border:none;color:#aaa;cursor:pointer;font-size:16px;border-radius:4px;">─</button>' +
+        '<button class="win-btn" id="winMax" title="最大化" style="width:32px;height:28px;background:transparent;border:none;color:#aaa;cursor:pointer;font-size:14px;border-radius:4px;">□</button>' +
+        '<button class="win-btn" id="winClose" title="关闭" style="width:32px;height:28px;background:transparent;border:none;color:#aaa;cursor:pointer;font-size:16px;border-radius:4px;">✕</button>' +
+        '</div>';
     html += '</div>';
 
     var container = document.getElementById('appContainer');
@@ -47,6 +52,18 @@ function initNav() {
             }
         });
     }
+
+    // 窗口控制按钮（frame:false 无边框模式）
+    var winMin = document.getElementById('winMin');
+    var winMax = document.getElementById('winMax');
+    var winClose = document.getElementById('winClose');
+    if (winMin) winMin.addEventListener('click', function () { window.app.minimizeWindow(); });
+    if (winMax) winMax.addEventListener('click', function () {
+        window.app.maximizeWindow().then(function (maximized) {
+            winMax.textContent = maximized ? '❐' : '□';
+        });
+    });
+    if (winClose) winClose.addEventListener('click', function () { window.app.closeWindow(); });
 
     // 未登录重定向
     if (current !== 'login' && current !== 'user' && !isLoggedIn()) {

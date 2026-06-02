@@ -3,7 +3,18 @@
 // 运行在 Electron 主进程（Node.js 环境）
 
 const api = require('./api-client.js');
+const config = require('./config.js');
+
+// 内容过滤
+function isBlocked(name) {
+    var list = (config.CONTENT_FILTER && config.CONTENT_FILTER.blockedTitles) || [];
+    for (var i = 0; i < list.length; i++) {
+        if (name.indexOf(list[i]) !== -1) return true;
+    }
+    return false;
+}
 const bilibili = require('./bilibili-scraper.js');
+const log = require('./logger.js').createLogger('VideoSource');
 
 // ==================== URL 验证 ====================
 
@@ -40,7 +51,7 @@ function validateUrl(url) {
  * @returns {Promise<Array>} 播放源列表
  */
 async function searchEpisode(showName, episodeNum) {
-    console.log('[VideoSource] 搜索:', showName, '第', episodeNum, '集');
+    log.info('搜索: ' + showName + ' 第' + episodeNum + '集');
     var results = [];
 
     // 1. AppleCMS 搜索（并行多站）
@@ -73,7 +84,7 @@ async function searchEpisode(showName, episodeNum) {
         }
     }
 
-    console.log('[VideoSource] 返回', unique.length, '个播放源');
+    log.info('返回 ' + unique.length + ' 个播放源');
     return unique.slice(0, 8);
 }
 
@@ -293,7 +304,7 @@ async function getShowDetail(showName) {
                 var typeBonus = isDrama ? 20 : 0;
 
                 allResults.push({
-                    id: detail.vod_id,
+                    id: detail.vod_name || detail.vod_id,
                     name: detail.vod_name,
                     image: detail.vod_pic || '',
                     summary: (detail.vod_content || detail.vod_blurb || '').replace(/<[^>]*>/g, ''),
@@ -329,12 +340,12 @@ async function getHomeFeed() {
 
         return {
             categories: homeData.categories,
-            videos: homeData.videos.map(formatVideoItem),
+            videos: homeData.videos.map(formatVideoItem).filter(Boolean),
             total: homeData.total,
             siteName: homeData.site.name
         };
     } catch (e) {
-        console.log('[VideoSource] 首页获取失败:', e.message);
+        log.warn('首页获取失败: ' + e.message);
         return { categories: [], videos: [] };
     }
 }
@@ -349,7 +360,7 @@ async function getCategoryVideos(categoryId, page) {
 
         var result = await api.getVideoList(homeData.site, categoryId, page || 1);
         return {
-            videos: result.list.map(formatVideoItem),
+            videos: result.list.map(formatVideoItem).filter(Boolean),
             total: result.total,
             pagecount: result.pagecount,
             categories: result.class || []
@@ -360,9 +371,11 @@ async function getCategoryVideos(categoryId, page) {
 }
 
 function formatVideoItem(item) {
+    var name = item.vod_name || '';
+    if (isBlocked(name)) return null;
     return {
         id: item.vod_id,
-        name: item.vod_name || '',
+        name: name,
         image: item.vod_pic || '',
         genres: (item.type_name || '').split(/[,，]/),
         rating: parseFloat(item.vod_douban_score) || parseFloat(item.vod_score) || null,

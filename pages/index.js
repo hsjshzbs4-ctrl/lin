@@ -1,6 +1,8 @@
-// index.js - 首页（本地目录+在线API混合 三板块TOP10）
+// index.js - 首页（本地目录秒开 + 在线API合并丰富 三板块TOP10）
 (function () {
     'use strict';
+
+    var _onlineCache = {};
 
     function init() {
         initNav(); setActiveNav('index');
@@ -40,7 +42,7 @@
         loadLocalAnime();
         loadContinueWatching();
 
-        // 后台在线API丰富
+        // 后台在线API丰富（合并模式，不覆盖本地数据）
         loadOnline(13, 'tvRow');
         loadOnline(1, 'movieRow');
         loadOnlineAnime();
@@ -65,15 +67,51 @@
         });
     }
 
+    // ===== 合并本地+在线（在线优先有图，本地补充无图条目） =====
+    function mergeLocalAndOnline(rowId) {
+        var row = document.getElementById(rowId);
+        if (!row || !row._localItems) return;
+
+        var localItems = row._localItems;
+        var onlineVideos = _onlineCache[rowId] || [];
+        var seenNames = {};
+        var merged = [];
+
+        // 在线先（有图片，质量好）
+        for (var i = 0; i < onlineVideos.length; i++) {
+            var v = onlineVideos[i];
+            var name = (v.name || '').replace(/\s+/g, '');
+            if (!seenNames[name]) {
+                seenNames[name] = true;
+                merged.push(v);
+            }
+        }
+        // 本地追加（去重，补充在线缺失的条目）
+        for (var j = 0; j < localItems.length; j++) {
+            var ln = (localItems[j].name || '').replace(/\s+/g, '');
+            if (!seenNames[ln]) {
+                seenNames[ln] = true;
+                merged.push(localItems[j]);
+            }
+        }
+
+        merged = merged.slice(0, 10);
+        row.innerHTML = merged.map(buildCard).join('');
+        bindClicks(row);
+    }
+
     // ===== 本地数据 =====
     function loadLocalTV() {
         window.app.getTypeCatalog('tv', 'cn').then(function (items) {
             if (items && items.length > 0) {
+                var mapped = items.map(function (v) {
+                    return { name: v.name, image: v.image || '', rating: v.rating, remarks: (v.genres||[])[0] + ' · ' + v.year };
+                });
                 var row = document.getElementById('tvRow');
-                row.innerHTML = items.slice(0, 10).map(function (v) {
-                    return buildCard({ name: v.name, image: '', rating: v.rating, remarks: (v.genres||[])[0] + ' · ' + v.year });
-                }).join('');
+                row._localItems = mapped;
+                row.innerHTML = mapped.slice(0, 10).map(buildCard).join('');
                 bindClicks(row);
+                if (_onlineCache['tvRow']) mergeLocalAndOnline('tvRow');
             }
         }).catch(function () {});
     }
@@ -85,35 +123,38 @@
         ]).then(function (r) {
             var all = (r[0]||[]).concat(r[1]||[]);
             all.sort(function (a, b) { return (b.rating||0) - (a.rating||0); });
+            var mapped = all.map(function (v) {
+                return { name: v.name, image: v.image || '', rating: v.rating, remarks: (v.genres||[])[0] + ' · ' + v.year };
+            });
             var row = document.getElementById('movieRow');
-            row.innerHTML = all.slice(0, 10).map(function (v) {
-                return buildCard({ name: v.name, image: '', rating: v.rating, remarks: (v.genres||[])[0] + ' · ' + v.year });
-            }).join('');
+            row._localItems = mapped;
+            row.innerHTML = mapped.slice(0, 10).map(buildCard).join('');
             bindClicks(row);
+            if (_onlineCache['movieRow']) mergeLocalAndOnline('movieRow');
         });
     }
 
     function loadLocalAnime() {
         window.app.getAnimeCatalog('all').then(function (items) {
             if (items && items.length > 0) {
+                var mapped = items.map(function (v) {
+                    return { name: v.name || '', image: v.image || '', rating: null, remarks: v.year || '' };
+                });
                 var row = document.getElementById('animeRow');
-                row.innerHTML = items.slice(0, 10).map(function (v) {
-                    return buildCard({ name: v.name || '', image: '', rating: null, remarks: v.year || '' });
-                }).join('');
+                row._localItems = mapped;
+                row.innerHTML = mapped.slice(0, 10).map(buildCard).join('');
                 bindClicks(row);
+                if (_onlineCache['animeRow']) mergeLocalAndOnline('animeRow');
             }
         }).catch(function () {});
     }
 
-    // ===== 在线数据 =====
+    // ===== 在线数据（缓存并触发合并） =====
     function loadOnline(catId, rowId) {
         window.app.getCategoryVideos(catId, 1).then(function (d) {
             if (d && d.videos && d.videos.length > 0) {
-                var row = document.getElementById(rowId);
-                if (row) {
-                    row.innerHTML = d.videos.sort(function (a, b) { return (b.rating||0) - (a.rating||0); }).slice(0, 10).map(buildCard).join('');
-                    bindClicks(row);
-                }
+                _onlineCache[rowId] = d.videos;
+                mergeLocalAndOnline(rowId);
             }
         }).catch(function () {});
     }
@@ -121,13 +162,8 @@
     function loadOnlineAnime() {
         window.app.getCategoryVideos(40, 1).then(function (d) {
             if (d && d.videos && d.videos.length > 0) {
-                var row = document.getElementById('animeRow');
-                if (row && d.videos.length > 5) {
-                    row.innerHTML = d.videos.slice(0, 10).map(function (v) {
-                        return buildCard({ name: v.name||'', image: v.image||'', rating: v.rating, remarks: v.remarks||'' });
-                    }).join('');
-                    bindClicks(row);
-                }
+                _onlineCache['animeRow'] = d.videos;
+                mergeLocalAndOnline('animeRow');
             }
         }).catch(function () {});
     }
@@ -141,8 +177,15 @@
             var row = document.getElementById('continueRow');
             if (!section || !row) return;
             row.innerHTML = history.slice(0, 10).map(function (h) {
+                var initial = (h.showName||'影').charAt(0);
+                var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
+                var colorIdx = 0;
+                for (var ci = 0; ci < (h.showName||'').length; ci++) { colorIdx += (h.showName||'').charCodeAt(ci); }
+                var bgColor = colors[colorIdx % colors.length];
                 return '<div class="poster-card" data-name="' + (h.showName||'') + '">' +
-                    (h.showImage ? '<img class="poster-img" src="' + h.showImage + '">' : '<div class="poster-placeholder">📺</div>') +
+                    (h.showImage ? '<img class="poster-img" src="' + h.showImage + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                    '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>' :
+                    '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>') +
                     '<div class="poster-title">' + (h.showName||'') + '</div>' +
                     '<div class="poster-meta">' + (h.episodeName||'') + '</div></div>';
             }).join('');
@@ -156,8 +199,17 @@
     }
 
     function buildCard(v) {
+        var initial = (v.name || '影').charAt(0);
+        var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
+        var colorIdx = 0;
+        for (var ci = 0; ci < (v.name || '').length; ci++) { colorIdx += (v.name || '').charCodeAt(ci); }
+        var bgColor = colors[colorIdx % colors.length];
+        var imageHtml = v.image
+            ? '<img class="poster-img" src="' + v.image + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+              '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>'
+            : '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>';
         return '<div class="poster-card" data-name="' + (v.name || '') + '">' +
-            (v.image ? '<img class="poster-img" src="' + v.image + '" loading="lazy">' : '<div class="poster-placeholder">🎬</div>') +
+            imageHtml +
             '<div class="poster-title">' + (v.name || '') + '</div>' +
             '<div class="poster-meta">' + (v.rating ? '⭐' + (typeof v.rating==='number'?v.rating.toFixed(1):v.rating) : '') +
             (v.remarks ? ' · ' + v.remarks : '') + '</div></div>';

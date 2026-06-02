@@ -1,0 +1,42 @@
+/* settings.css - 设置页、用户页、本地库样式 */
+
+/* 本地库 */
+.library-show {
+    margin-bottom: 20px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.library-show-header {
+    padding: 14px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ccc;
+}
+
+.library-ep-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    gap: 10px;
+    color: #ccc;
+}
+
+.library-ep-item:hover { background: var(--bg-hover); }
+
+.library-del-btn {
+    padding: 2px 6px;
+    background: transparent;
+    color: #555;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.library-del-btn:hover { color: #d44; }

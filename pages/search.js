@@ -72,7 +72,7 @@
             var s = results[i];
             var ratingText = s.rating ? '⭐ ' + s.rating.toFixed(1) : '';
             html +=
-                '<div class="show-card" data-id="' + s.id + '">' +
+                '<div class="show-card" data-id="' + s.id + '" data-name="' + s.name + '">' +
                 '<img class="card-image" src="' + s.image + '" alt="' + s.name + '" loading="lazy">' +
                 '<div class="card-info">' +
                 '<div class="card-title" title="' + s.name + '">' + s.name + '</div>' +
@@ -90,7 +90,8 @@
         for (var c = 0; c < cards.length; c++) {
             cards[c].addEventListener('click', function () {
                 var showId = this.getAttribute('data-id');
-                window.location.href = getPagePrefix() + 'play.html?id=' + showId;
+                var showName = this.getAttribute('data-name') || '';
+                window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(showName) + '&id=' + showId;
             });
         }
     }

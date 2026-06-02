@@ -74,15 +74,6 @@ contextBridge.exposeInMainWorld('app', {
         return ipcRenderer.invoke('search-tiantian', keyword);
     },
 
-    // ==================== 下载 ====================
-    /** @param {Object} task @returns {Promise<{id, status}>} */
-    downloadEpisode: function (task) {
-        return ipcRenderer.invoke('download-episode', task);
-    },
-    /** @returns {Promise<{active, completed}>} */
-    getDownloadStatus: function () {
-        return ipcRenderer.invoke('get-download-status');
-    },
     /** @returns {Promise<Object>} */
     getLocalShows: function () {
         return ipcRenderer.invoke('get-local-shows');
@@ -142,14 +133,6 @@ contextBridge.exposeInMainWorld('app', {
 
     // ==================== 事件监听 ====================
     /** @param {Function} callback */
-    onDownloadComplete: function (callback) {
-        ipcRenderer.on('download-complete', function (event, data) { callback(data); });
-    },
-    /** @param {Function} callback */
-    onDownloadError: function (callback) {
-        ipcRenderer.on('download-error', function (event, data) { callback(data); });
-    },
-    /** @param {Function} callback */
     onAppError: function (callback) {
         ipcRenderer.on('app-error', function (event, data) { callback(data); });
     },
@@ -175,6 +158,27 @@ contextBridge.exposeInMainWorld('app', {
     getFullCatalog: function () {
         return ipcRenderer.invoke('get-full-catalog');
     },
+
+    // ==================== 海报获取 ====================
+    /** @returns {Promise<{totalCached, isRunning}>} */
+    getPosterStats: function () { return ipcRenderer.invoke('get-poster-stats'); },
+    /** @param {string} showName @param {string} year @returns {Promise<string|null>} */
+    fetchPoster: function (showName, year) { return ipcRenderer.invoke('fetch-poster', showName, year); },
+    /** @returns {Promise<{fetched, total}>} */
+    batchFetchPosters: function () { return ipcRenderer.invoke('batch-fetch-posters'); },
+    /** @returns {Promise<void>} */
+    stopPosterFetch: function () { return ipcRenderer.invoke('stop-poster-fetch'); },
+
+    // ==================== 窗口控制 ====================
+    minimizeWindow: function () { ipcRenderer.invoke('win-minimize'); },
+    maximizeWindow: function () { ipcRenderer.invoke('win-maximize'); },
+    closeWindow: function () { ipcRenderer.invoke('win-close'); },
+
+    // ==================== 安全加密 ====================
+    /** @param {string} text @returns {Promise<string>} */
+    encrypt: function (text) { return ipcRenderer.invoke('secrets-encrypt', text); },
+    /** @param {string} encoded @returns {Promise<string>} */
+    decrypt: function (encoded) { return ipcRenderer.invoke('secrets-decrypt', encoded); },
 
     // ==================== 设置 ====================
     /** @returns {Promise<void>} */

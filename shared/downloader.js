@@ -6,6 +6,7 @@ const { httpGet } = require('./http-client.js');
 const fs = require('fs');
 const path = require('path');
 const { EventEmitter } = require('events');
+const log = require('./logger.js').createLogger('Downloader');
 
 // 下载目录
 var DOWNLOAD_DIR = path.join(__dirname, '..', 'downloads');
@@ -114,7 +115,7 @@ function downloadEpisode(task) {
 
         // 检查是否已下载
         if (fs.existsSync(filePath)) {
-            console.log('[下载] 已存在:', filePath);
+            log.info('已存在: ' + filePath);
             resolve(filePath);
             return;
         }
@@ -126,7 +127,7 @@ function downloadEpisode(task) {
 
         downloadEmitter.emit('progress', task);
 
-        console.log('[下载] 开始:', task.showName, task.episodeLabel, task.url.substring(0, 60));
+        log.info('开始: ' + task.showName + ' ' + task.episodeLabel + ' ' + task.url.substring(0, 60));
 
         if (task.url.indexOf('.m3u8') !== -1) {
             downloadM3u8(task, filePath, resolve, reject);
@@ -151,7 +152,7 @@ function downloadM3u8(task, filePath, resolve, reject) {
             return;
         }
 
-        console.log('[下载] 共', segments.length, '个片段');
+        log.info('共 ' + segments.length + ' 个片段');
 
         // 第二步：下载所有片段
         downloadSegments(task, segments, filePath, resolve, reject);
@@ -199,7 +200,7 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
     var total = segments.length;
     var completed = 0;
     var failed = false;
-    var concurrency = 5;
+    var concurrency = (require('./config.js').DOWNLOAD.concurrency) || 5;
     var index = 0;
     // 临时文件路径数组（替代内存 Buffer 数组）
     var tempFiles = new Array(total);
@@ -297,7 +298,7 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
                 saveRecords();
 
                 downloadEmitter.emit('complete', task);
-                console.log('[下载] 完成:', filePath);
+                log.info('完成: ' + filePath);
                 resolve(filePath);
             });
 
@@ -359,17 +360,82 @@ function updateProgress(task, completed, total) {
 }
 
 /**
- * 直接下载 mp4 或其他格式
+ * 直接下载 mp4 或其他格式（流式写入，避免大文件 OOM）
  */
 function downloadDirect(task, filePath, resolve, reject) {
-    httpGet(task.url, { binary: true }).then(function (resp) {
-        var buffer = resp.data;
-        if (!Buffer.isBuffer(buffer)) {
-            buffer = Buffer.from(buffer, 'binary');
+    var urlObj;
+    try { urlObj = new URL(task.url); } catch (e) { reject(e); return; }
+
+    var transport = urlObj.protocol === 'https:' ? require('https') : require('http');
+    var ws = fs.createWriteStream(filePath);
+    var downloaded = 0;
+
+    var req = transport.request({
+        hostname: urlObj.hostname,
+        path: urlObj.pathname + urlObj.search,
+        method: 'GET',
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'Referer': urlObj.protocol + '//' + urlObj.host
+        },
+        timeout: 300000
+    }, function (res) {
+        if (res.statusCode >= 400) {
+            ws.close();
+            try { fs.unlinkSync(filePath); } catch (e2) {}
+            reject(new Error('HTTP ' + res.statusCode));
+            return;
         }
-        fs.writeFileSync(filePath, buffer);
-        resolve(filePath);
-    }).catch(reject);
+
+        res.on('data', function (chunk) {
+            downloaded += chunk.length;
+            task._progress = Math.min(99, Math.round(downloaded / 1024 / 1024)); // MB 进度
+            task._detail = Math.round(downloaded / 1024 / 1024) + 'MB';
+            downloadEmitter.emit('progress', task);
+        });
+
+        res.pipe(ws);
+
+        ws.on('finish', function () {
+            task._status = 'completed';
+            task._progress = 100;
+            task._filePath = filePath;
+            delete activeDownloads[task.id];
+
+            completedDownloads.push({
+                id: task.id,
+                showName: task.showName,
+                episodeLabel: task.episodeLabel,
+                episodeNum: task.episodeNum,
+                filePath: filePath,
+                fileSize: fs.existsSync(filePath) ? fs.statSync(filePath).size : 0,
+                downloadedAt: new Date().toISOString(),
+                sourceUrl: task.url
+            });
+            saveRecords();
+
+            downloadEmitter.emit('complete', task);
+            log.info('完成: ' + filePath);
+            resolve(filePath);
+        });
+
+        ws.on('error', function (err) {
+            try { fs.unlinkSync(filePath); } catch (e2) {}
+            reject(new Error('写入文件失败: ' + err.message));
+        });
+    });
+
+    req.on('error', function (e) {
+        try { fs.unlinkSync(filePath); } catch (e2) {}
+        reject(e);
+    });
+    req.on('timeout', function () {
+        req.destroy();
+        ws.close();
+        try { fs.unlinkSync(filePath); } catch (e2) {}
+        reject(new Error('下载超时'));
+    });
+    req.end();
 }
 
 // HTTP 请求已迁移至 shared/http-client.js

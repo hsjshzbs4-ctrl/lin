@@ -9,6 +9,7 @@
     "dist": "electron-builder --win"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "electron": "^33.0.0",
     "electron-builder": "^26.8.1"
   },
@@ -24,31 +25,9 @@
       "output": "dist"
     },
     "asar": true,
-    "asarUnpack": [
-      "node_modules/puppeteer-core/**",
-      "node_modules/hls.js/**"
-    ],
     "win": {
       "target": "portable",
-      "verifyUpdateCodeSignature": false,
-      "icon": "assets/icon.png"
-    },
-    "extraResources": [
-      {
-        "from": "jp-movie-catalog.json",
-        "to": "jp-movie-catalog.json"
-      },
-      {
-        "from": "kr-movie-catalog.json",
-        "to": "kr-movie-catalog.json"
-      }
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "your-github-username",
-        "repo": "lh-tv-app"
-      }
-    ]
+      "verifyUpdateCodeSignature": false
+    }
   }
 }

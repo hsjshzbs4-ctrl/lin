@@ -85,6 +85,7 @@
         document.getElementById('autoplayNext').addEventListener('change', function () {
             localStorage.setItem('lh_autoplay_next', this.checked);
         });
+
     }
 
     function showMsg(msg) {

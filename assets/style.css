@@ -92,6 +92,10 @@ body {
 .top-nav .nav-search input:focus { border-color: var(--accent); background: rgba(255,255,255,0.12); width: 300px; }
 .top-nav .nav-search input::placeholder { color: #666; }
 
+/* 窗口控制按钮 */
+.win-btn:hover { background: rgba(255,255,255,0.1); }
+#winClose:hover { background: #e81123; color: #fff; }
+
 /* ========== APP容器 ========== */
 .app-container {
     padding-top: 56px;
@@ -289,6 +293,43 @@ body {
     gap: 16px;
     margin-top: 8px;
 }
+
+.show-card {
+    cursor: pointer;
+    transition: transform 0.2s;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+.show-card:hover { transform: translateY(-4px); }
+
+.card-image {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    background: var(--bg-card);
+    display: block;
+}
+
+.card-info { padding: 8px 10px; }
+
+.card-title {
+    font-size: 13px;
+    color: #ddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+}
+
+.card-meta {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+}
+
+.rating-star { color: var(--gold); }
 
 /* ========== 分类标签 ========== */
 .genre-tags {

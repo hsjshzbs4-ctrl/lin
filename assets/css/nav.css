@@ -1,0 +1,78 @@
+/* nav.css - 顶部导航栏 + 窗口控制 */
+
+.top-nav {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 24px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 100%);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    -webkit-app-region: drag;
+}
+
+.top-nav .nav-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-right: 32px;
+    white-space: nowrap;
+    -webkit-app-region: no-drag;
+}
+
+.top-nav .nav-links {
+    display: flex;
+    gap: 4px;
+    -webkit-app-region: no-drag;
+}
+
+.top-nav .nav-link {
+    padding: 6px 16px;
+    border-radius: 6px;
+    color: #ccc;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    white-space: nowrap;
+}
+
+.top-nav .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.top-nav .nav-link.active { color: #fff; background: rgba(255,255,255,0.12); font-weight: 600; }
+
+.top-nav .nav-search {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    -webkit-app-region: no-drag;
+}
+
+.top-nav .nav-search input {
+    width: 240px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 17px;
+    border: 1px solid #444;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.top-nav .nav-search input:focus {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.12);
+    width: 300px;
+}
+
+.top-nav .nav-search input::placeholder { color: #666; }
+
+/* 窗口控制按钮 */
+.win-btn:hover { background: rgba(255,255,255,0.1); }
+#winClose:hover { background: #e81123; color: #fff; }

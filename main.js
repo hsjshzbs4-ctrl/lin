@@ -3,32 +3,41 @@ const { app, BrowserWindow, ipcMain, Menu } = require('electron');
 const path = require('path');
 const scraper = require('./shared/video-scraper.js');
 const catalog = require('./shared/show-catalog.js');
+const posterFetcher = require('./shared/poster-fetcher.js');
 
 // IPC 子模块
+const config = require('./shared/config.js');
+const secrets = require('./shared/secrets.js');
+const log = require('./shared/logger.js').createLogger('Main');
 const { registerSearchIpc } = require('./shared/ipc/search-ipc.js');
 const { registerAnimeIpc } = require('./shared/ipc/anime-ipc.js');
 const { registerDownloadIpc, setMainWindow } = require('./shared/ipc/download-ipc.js');
 const { registerCatalogIpc } = require('./shared/ipc/catalog-ipc.js');
+const { registerPosterIpc } = require('./shared/ipc/poster-ipc.js');
 
 let mainWindow = null;
 
 // ==================== 全局异常捕获 ====================
 process.on('uncaughtException', function (err) {
-    console.error('[FATAL] 未捕获异常:', err.message, err.stack);
+    log.error('未捕获异常', err.message);
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('app-error', { message: err.message });
     }
 });
 
 process.on('unhandledRejection', function (reason) {
-    console.error('[FATAL] 未处理的Promise拒绝:', reason);
+    log.error('未处理Promise拒绝', reason);
 });
 
 // ==================== 窗口创建 ====================
 function createWindow() {
     mainWindow = new BrowserWindow({
-        width: 1200, height: 800, minWidth: 900, minHeight: 600, title: 'LH',
+        width: config.WIN.width, height: config.WIN.height,
+        minWidth: config.WIN.minWidth, minHeight: config.WIN.minHeight,
+        title: config.WIN.title,
         icon: path.join(__dirname, 'assets', 'icon.svg'),
+        frame: false,
+        backgroundColor: '#141414',
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
@@ -40,7 +49,7 @@ function createWindow() {
     mainWindow.webContents.session.webRequest.onHeadersReceived(function (details, callback) {
         callback({
             responseHeaders: Object.assign(details.responseHeaders || {}, {
-                'Content-Security-Policy': ["default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; media-src 'self' https: blob:;"]
+                'Content-Security-Policy': ["default-src 'self' 'unsafe-inline' 'unsafe-eval' https: file:; img-src 'self' https: file: data:; media-src 'self' https: blob:;"]
             })
         });
     });
@@ -57,6 +66,7 @@ registerSearchIpc(ipcMain);
 registerAnimeIpc(ipcMain);
 registerDownloadIpc(ipcMain);
 registerCatalogIpc(ipcMain);
+registerPosterIpc(ipcMain);
 
 // ==================== 自动更新 ====================
 const { autoUpdater } = require('electron-updater');
@@ -90,8 +100,35 @@ autoUpdater.on('update-downloaded', function (info) {
     }
 });
 
+// ==================== 加密 IPC ====================
+ipcMain.handle('secrets-encrypt', function (event, text) {
+    return secrets.encrypt(text);
+});
+ipcMain.handle('secrets-decrypt', function (event, encoded) {
+    return secrets.decrypt(encoded);
+});
+
+// ==================== 窗口控制 IPC ====================
+ipcMain.handle('win-minimize', function () { if (mainWindow) mainWindow.minimize(); });
+ipcMain.handle('win-maximize', function () {
+    if (!mainWindow) return false;
+    if (mainWindow.isMaximized()) { mainWindow.unmaximize(); return false; }
+    else { mainWindow.maximize(); return true; }
+});
+ipcMain.handle('win-close', function () { if (mainWindow) mainWindow.close(); });
+
 // ==================== 生命周期 ====================
 Menu.setApplicationMenu(null);
-app.whenReady().then(function () { createWindow(); catalog.startAutoUpdate(); setTimeout(checkForUpdates, 5000); });
-app.on('window-all-closed', async function () { catalog.stopAutoUpdate(); await scraper.closeBrowser(); app.quit(); });
+app.whenReady().then(function () {
+    createWindow();
+    catalog.startAutoUpdate();
+    setTimeout(checkForUpdates, 5000);
+    // 后台异步把远程海报下载到本地（30s 后开始，避免影响启动速度）
+    setTimeout(function () {
+        posterFetcher.localizeAllPosters(3000).then(function (result) {
+            console.log('[海报] 启动时本地化完成:', result.downloaded + '/' + result.total);
+        });
+    }, 30000);
+});
+app.on('window-all-closed', async function () { catalog.stopAutoUpdate(); await scraper.closeBrowser(); await posterFetcher.closeBrowser(); app.quit(); });
 app.on('activate', function () { if (mainWindow === null) createWindow(); });

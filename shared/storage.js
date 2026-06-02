@@ -1,12 +1,13 @@
 // storage.js - 本地存储模块 + 账号系统
 // 职责：账号登录/注册、收藏夹、观看历史，localStorage持久化
 
-var ACCOUNTS_KEY = 'tv_app_accounts';
-var CURRENT_USER_KEY = 'tv_app_current_user';
-var FAVORITES_KEY = 'tv_app_favorites';
-var HISTORY_KEY = 'tv_app_history';
-var MAX_HISTORY = 200;
-var MAX_INACTIVE_DAYS = 30;
+var _cfg = (typeof require !== 'undefined' ? require('./config.js') : null) || {};
+var ACCOUNTS_KEY = (_cfg.STORAGE_KEYS && _cfg.STORAGE_KEYS.accounts) || 'tv_app_accounts';
+var CURRENT_USER_KEY = (_cfg.STORAGE_KEYS && _cfg.STORAGE_KEYS.currentUser) || 'tv_app_current_user';
+var FAVORITES_KEY = (_cfg.STORAGE_KEYS && _cfg.STORAGE_KEYS.favorites) || 'tv_app_favorites';
+var HISTORY_KEY = (_cfg.STORAGE_KEYS && _cfg.STORAGE_KEYS.history) || 'tv_app_history';
+var MAX_HISTORY = (_cfg.STORAGE_LIMITS && _cfg.STORAGE_LIMITS.maxHistory) || 200;
+var MAX_INACTIVE_DAYS = (_cfg.STORAGE_LIMITS && _cfg.STORAGE_LIMITS.maxInactiveDays) || 30;
 
 // ==================== 账号系统 ====================
 
@@ -49,23 +50,52 @@ function simpleHash(str) {
     return 'h' + sha256(str).substring(0, 32);
 }
 
-// XOR+Base64 混淆（保护 localStorage 中的账号数据不被明文读取）
-var OBFUSCATE_KEY = 'lh_tv_2025_secret_key_xor';
+// 动态派生密钥（基于运行环境，不硬编码在源码中）
+var _cachedKey = null;
 
+function getDynamicKey() {
+    if (_cachedKey) return _cachedKey;
+    var parts = [
+        (typeof navigator !== 'undefined' ? navigator.userAgent : 'node'),
+        (typeof window !== 'undefined' && window.location ? window.location.origin : 'electron'),
+        'lh_flechazo_v1'
+    ];
+    // 简单哈希：将组合字符串转为固定长度密钥
+    var raw = parts.join('|');
+    var hash = 0;
+    for (var i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+    }
+    // 用哈希种子生成密钥
+    var seed = Math.abs(hash);
+    var key = '';
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    for (var j = 0; j < 32; j++) {
+        seed = (seed * 16807 + 0) % 2147483647;
+        key += chars.charAt(seed % chars.length);
+    }
+    _cachedKey = key;
+    return key;
+}
+
+// XOR+Base64 混淆（密钥由运行环境动态派生，不再硬编码）
 function obfuscate(str) {
+    var key = getDynamicKey();
     var result = '';
     for (var i = 0; i < str.length; i++) {
-        result += String.fromCharCode(str.charCodeAt(i) ^ OBFUSCATE_KEY.charCodeAt(i % OBFUSCATE_KEY.length));
+        result += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
     }
     return btoa(unescape(encodeURIComponent(result)));
 }
 
 function deobfuscate(encoded) {
     try {
+        var key = getDynamicKey();
         var str = decodeURIComponent(escape(atob(encoded)));
         var result = '';
         for (var i = 0; i < str.length; i++) {
-            result += String.fromCharCode(str.charCodeAt(i) ^ OBFUSCATE_KEY.charCodeAt(i % OBFUSCATE_KEY.length));
+            result += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
         }
         return result;
     } catch (e) {
@@ -73,10 +103,35 @@ function deobfuscate(encoded) {
     }
 }
 
+// 旧版硬编码密钥（仅用于数据迁移）
+var OLD_KEY = 'lh_tv_2025_secret_key_xor';
+
+function tryDecryptWithKey(encoded, key) {
+    try {
+        var str = decodeURIComponent(escape(atob(encoded)));
+        var result = '';
+        for (var i = 0; i < str.length; i++) {
+            result += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+        }
+        return result;
+    } catch (e) { return ''; }
+}
+
 function getAccounts() {
     try {
-        var raw = deobfuscate(localStorage.getItem(ACCOUNTS_KEY) || '');
-        return raw ? JSON.parse(raw) : {};
+        var raw = localStorage.getItem(ACCOUNTS_KEY) || '';
+        if (!raw) return {};
+        var decrypted = deobfuscate(raw);
+        // 迁移：新密钥解不开就用旧密钥
+        if (!decrypted) {
+            decrypted = tryDecryptWithKey(raw, OLD_KEY);
+            if (decrypted) {
+                // 迁移成功，用新密钥重新加密
+                localStorage.setItem(ACCOUNTS_KEY, obfuscate(decrypted));
+                console.log('[Storage] 账号数据已迁移到新加密方案');
+            }
+        }
+        return decrypted ? JSON.parse(decrypted) : {};
     } catch (e) { return {}; }
 }
 

@@ -26,6 +26,48 @@ var searchCache = new CacheManager({ maxSize: 100, ttlMs: 60 * 60 * 1000 });
 // 更新定时器
 var updateTimer = null;
 
+// 海报获取引用（延迟加载，避免 puppeteer ESM 导入问题）
+var posterFetcher = null;
+function getPosterFetcher() {
+    if (!posterFetcher) {
+        try { posterFetcher = require('./poster-fetcher.js'); } catch (e) {}
+    }
+    return posterFetcher;
+}
+
+/**
+ * 后台静默获取新剧集海报
+ * 不阻塞更新流程
+ */
+function autoFetchPosters(newShows) {
+    var fetcher = getPosterFetcher();
+    if (!fetcher) return;
+
+    // 过滤需要获取海报的剧集
+    var needPoster = [];
+    for (var i = 0; i < newShows.length; i++) {
+        var s = newShows[i];
+        if (!s.name) continue;
+        var cached = fetcher.getCachedPoster(s.name, s.year);
+        if (!cached) {
+            needPoster.push({ name: s.name, year: s.year || '' });
+        }
+    }
+
+    if (needPoster.length === 0) return;
+
+    console.log('[目录] 后台获取 ' + needPoster.length + ' 部新剧集海报...');
+
+    // 异步执行，不阻塞
+    fetcher.batchFetchPosters(needPoster, function (current, total, name, url) {
+        // 静默进行，不打印每个进度
+    }, 3000).then(function (results) {
+        console.log('[目录] 新剧集海报获取完成:', Object.keys(results).length + '张');
+    }).catch(function (e) {
+        console.log('[目录] 海报获取异常:', e.message);
+    });
+}
+
 // ==================== 加载/保存 ====================
 
 function loadCatalog() {
@@ -165,6 +207,12 @@ async function performUpdate() {
 
         saveCatalog();
         console.log('[目录] 更新完成，新增', newCount, '部剧集');
+
+        // 自动获取新剧集海报（后台静默进行）
+        if (newCount > 0) {
+            autoFetchPosters(latestUpdates);
+        }
+
         return { newCount: newCount, totalShows: catalog.totalShows };
     } catch (e) {
         console.log('[目录] 更新失败:', e.message);

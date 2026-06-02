@@ -1,0 +1,352 @@
+/* player.css - 播放页全部样式 */
+
+.player-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding-bottom: 40px;
+}
+
+.player-container {
+    flex-shrink: 0;
+    background: #000;
+    aspect-ratio: 16 / 9;
+    max-height: 48vh;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    margin-top: 0;
+    position: relative;
+}
+
+.player-container video,
+.player-container iframe,
+.player-container webview {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* 返回按钮 */
+.player-back-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    padding: 6px 14px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    backdrop-filter: blur(4px);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.player-back-btn:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.4);
+}
+
+/* 信息区 */
+.player-info {
+    padding: 14px 16px 0;
+}
+
+.player-info .show-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.player-info .episode-name { font-size: 12px; color: #888; }
+
+.player-info .show-summary {
+    font-size: 11px;
+    color: #666;
+    margin-top: 6px;
+    line-height: 1.5;
+    max-height: 48px;
+    overflow: hidden;
+}
+
+/* 选集列表 */
+.episode-list {
+    padding: 12px 16px 24px;
+}
+
+.episode-list .loading-spinner {
+    padding: 60px;
+}
+
+.season-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ddd;
+    margin: 20px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.season-title .ep-count {
+    font-size: 12px;
+    color: #888;
+    font-weight: 400;
+}
+
+/* 选集网格按钮 */
+.episode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+}
+
+.episode-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    cursor: pointer;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid #2a2a2a;
+    transition: all 0.15s;
+    min-height: 52px;
+    position: relative;
+}
+
+.episode-item:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-blue);
+    transform: translateY(-1px);
+}
+
+.episode-item.playing {
+    background: rgba(74,158,255,0.15);
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 8px rgba(74,158,255,0.2);
+}
+
+.episode-item.playing::after {
+    content: '▶';
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    font-size: 8px;
+    color: var(--accent-blue);
+}
+
+.episode-item .ep-number {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ddd;
+    margin-bottom: 2px;
+}
+
+.episode-item .ep-name {
+    font-size: 10px;
+    color: #777;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* 下载按钮（在选集网格中） */
+.episode-item .ep-dl-btn {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    padding: 0 4px;
+    background: transparent;
+    color: #555;
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.episode-item .ep-dl-btn:hover { color: #4caf50; }
+
+/* 源切换工具栏 */
+.source-switcher {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #1a1a2e;
+    overflow-x: auto;
+    flex-shrink: 0;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.source-switcher-label { color: #ccc; font-size: 12px; white-space: nowrap; margin-right: 8px; }
+
+.source-btn {
+    padding: 4px 12px;
+    border: 1px solid #444;
+    background: transparent;
+    color: #aaa;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+
+.source-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+.source-btn.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+.source-btn.failed { border-color: #d44; color: #d44; opacity: 0.5; text-decoration: line-through; }
+
+.source-btn-better { border-color: #4caf50; color: #4caf50; }
+.source-btn-better:hover { background: #4caf50; color: #fff; }
+
+.source-btn-fallback { border-color: var(--gold); color: var(--gold); }
+.source-btn-fallback:hover { background: var(--gold); color: #000; }
+
+/* 倍速按钮 */
+.speed-btn {
+    padding: 2px 7px;
+    background: transparent;
+    color: #888;
+    border: 1px solid #444;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 10px;
+    transition: all 0.15s;
+}
+
+.speed-btn:hover { color: #fff; border-color: var(--accent); }
+.speed-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* 播放区 */
+.player-area {
+    background: #000;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.player-area iframe, .player-area video, .player-area webview {
+    width: 100%; height: 100%; border: none;
+}
+
+/* 播放器错误/加载 */
+.player-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #ccc;
+    font-size: 14px;
+    background: #0a0a14;
+    gap: 12px;
+    text-align: center;
+}
+
+.player-error button {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    background: var(--accent-blue);
+    color: #fff;
+}
+
+.player-error-all {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #0a0a14;
+    color: #aaa;
+    padding: 20px;
+    text-align: center;
+}
+
+.player-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #0a0a14;
+}
+
+.player-loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #333;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 16px;
+}
+
+/* 播放器控制栏 */
+.player-ctrl-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #1a1a2e;
+    color: #ccc;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.player-ctrl-bar button {
+    padding: 3px 10px;
+    border: 1px solid #444;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+/* Webview 源按钮 */
+.webview-source-btn {
+    padding: 4px 10px;
+    background: transparent;
+    color: var(--accent-blue);
+    border: 1px solid var(--accent-blue);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+}
+
+.webview-source-btn:hover { background: var(--accent-blue); color: #fff; }
+
+/* 下载按钮 */
+.download-ep-btn {
+    padding: 3px 8px;
+    background: transparent;
+    color: #888;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.download-ep-btn:hover { color: #4caf50; border-color: #4caf50; }
+
+/* 下载 Toast */
+.dl-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1a1a2e;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}

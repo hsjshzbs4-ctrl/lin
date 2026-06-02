@@ -19,7 +19,7 @@ const { URL } = require('url');
 function httpGet(url, opts) {
     return new Promise(function (resolve, reject) {
         var options = opts || {};
-        var timeout = options.timeout || 8000;
+        var timeout = options.timeout || require('./config.js').HTTP.timeout;
         var binary = options.binary || false;
         var maxRedirects = options.maxRedirects || 5;
         var redirectCount = 0;

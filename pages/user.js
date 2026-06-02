@@ -55,8 +55,15 @@
         var html = '<div class="show-grid">';
         for (var i = 0; i < favs.length; i++) {
             var f = favs[i];
+            var initial = (f.name||'影').charAt(0);
+            var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
+            var colorIdx = 0;
+            for (var ci = 0; ci < (f.name||'').length; ci++) { colorIdx += (f.name||'').charCodeAt(ci); }
+            var bgColor = colors[colorIdx % colors.length];
             html += '<div class="poster-card" data-name="' + (f.name||'') + '">' +
-                (f.image ? '<img class="poster-img" src="' + f.image + '">' : '<div class="poster-placeholder">⭐</div>') +
+                (f.image ? '<img class="poster-img" src="' + f.image + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>' :
+                '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>') +
                 '<div class="poster-title">' + (f.name||'') + '</div></div>';
         }
         html += '</div>';

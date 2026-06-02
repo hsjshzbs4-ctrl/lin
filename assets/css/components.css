@@ -1,0 +1,124 @@
+/* components.css - 通用组件：加载、空状态、错误、骨架、按钮 */
+
+/* 加载 */
+.loading-spinner { display: flex; justify-content: center; padding: 40px; }
+
+.spinner {
+    width: 32px; height: 32px;
+    border: 3px solid #333;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.source-loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #000;
+    color: #ccc;
+}
+
+/* 错误/空状态 */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state .empty-text { font-size: 14px; margin-bottom: 16px; color: #888; }
+
+.empty-state button {
+    padding: 8px 24px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.error-banner {
+    background: rgba(255,68,68,0.12);
+    border: 1px solid rgba(255,68,68,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #f66;
+    font-size: 13px;
+}
+
+.error-banner button {
+    padding: 4px 16px;
+    background: #d44;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+/* 骨架屏 */
+.skeleton {
+    background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-card {
+    width: 160px;
+    height: 240px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.skeleton-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px;
+}
+
+.skeleton-title {
+    width: 60%;
+    height: 16px;
+    border-radius: 4px;
+    margin: 12px 0;
+}
+
+.skeleton-text {
+    width: 40%;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* 重试/反馈按钮 */
+.retry-btn {
+    padding: 6px 16px;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-right: 8px;
+}
+
+.feedback-btn {
+    padding: 6px 16px;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
