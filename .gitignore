@@ -4,3 +4,4 @@ dist/
 test-results/
 downloads/posters/
 downloads/_poster_cache.json
+.playwright-mcp/
