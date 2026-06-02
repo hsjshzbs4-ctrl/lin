@@ -174,6 +174,9 @@ app.whenReady().then(function () {
                 var result = await posterFetcher.batchFetchPosters(needRefetch, null, 2500);
                 console.log('[海报] 全量重搜完成: ' + Object.keys(result).length + '/' + needRefetch.length);
             }
+            // 将远程URL全部下载到本地
+            var locResult = await posterFetcher.localizeAllPosters(2000);
+            console.log('[海报] 本地化完成: ' + locResult.downloaded + '/' + locResult.total);
         } catch (e) {
             console.error('[海报] 后台任务失败:', e.message);
         }
