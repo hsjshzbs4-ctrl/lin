@@ -205,7 +205,9 @@ async function fetchFromTencentVideo(showName) {
         page = await browserInstance.newPage();
         await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
         await page.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 12000 });
-        await page.waitForTimeout(3000); // 等搜索结果渲染
+        // 等待搜索结果渲染（puppeteer v25 无 waitForTimeout）
+        await new Promise(function (resolve) { setTimeout(resolve, 3000); });
+        await page.waitForSelector('img', { timeout: 5000 }).catch(function () {});
 
         var bestUrl = await page.evaluate(function () {
             var imgs = document.querySelectorAll('img');
