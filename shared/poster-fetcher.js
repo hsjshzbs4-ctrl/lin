@@ -71,58 +71,61 @@ function setCachedPoster(showName, year, url) {
 
 // URL 解析（Node.js url 模块）
 var urlModule = require('url');
+var httpsModule = require('https');
+var httpModule = require('http');
+
+// 确保海报目录存在（只初始化一次）
+function ensurePosterDir() {
+    if (!fs.existsSync(POSTER_DIR)) {
+        fs.mkdirSync(POSTER_DIR, { recursive: true });
+    }
+}
+ensurePosterDir();
 
 // 异步下载海报到本地文件夹
 function downloadToLocal(showName, year, url, _redirectCount) {
     if (!url || !url.startsWith('http')) return;
     var redirectCount = _redirectCount || 0;
-    if (redirectCount > 5) return; // 防止重定向死循环
+    if (redirectCount > 5) return;
 
     var cacheKey = getCacheKey(showName, year);
+    var safeName = cacheKey.replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, '_').substring(0, 80);
+    var filePath = path.join(POSTER_DIR, safeName + '.jpg');
+    var localUrl = 'file:///' + filePath.replace(/\\/g, '/');
+
+    // 用 statSync 一次搞定：检查存在 + 检查大小
     try {
-        var safeName = cacheKey.replace(/[<>:"/\\|?*]/g, '_').replace(/\s+/g, '_').substring(0, 80);
-        var filePath = path.join(POSTER_DIR, safeName + '.jpg');
-        if (fs.existsSync(filePath)) {
-            // 检查文件是否有效（非 0 字节）
-            try {
-                var stat = fs.statSync(filePath);
-                if (stat.size > 0) {
-                    var localUrl = 'file:///' + filePath.replace(/\\/g, '/');
-                    if (posterCache[cacheKey] !== localUrl) {
-                        posterCache[cacheKey] = localUrl;
-                        saveCache();
-                    }
-                    return;
-                } else {
-                    // 0 字节文件，删除后重新下载
-                    fs.unlinkSync(filePath);
-                }
-            } catch (e) {
-                fs.unlinkSync(filePath);
+        var stat = fs.statSync(filePath);
+        if (stat.size > 0) {
+            if (posterCache[cacheKey] !== localUrl) {
+                posterCache[cacheKey] = localUrl;
+                saveCache();
             }
+            return;
         }
-        if (!fs.existsSync(POSTER_DIR)) fs.mkdirSync(POSTER_DIR, { recursive: true });
+        // 0 字节，删掉重下
+        fs.unlinkSync(filePath);
+    } catch (e) { /* 文件不存在，继续下载 */ }
 
-        var parsedUrl = urlModule.parse(url);
-        var isHttps = parsedUrl.protocol === 'https:';
-        var transport = isHttps ? require('https') : require('http');
+    var parsedUrl = urlModule.parse(url);
+    var transport = parsedUrl.protocol === 'https:' ? httpsModule : httpModule;
 
-        var reqOptions = {
-            hostname: parsedUrl.hostname,
-            path: parsedUrl.path,
-            timeout: 15000,
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                'Referer': parsedUrl.protocol + '//' + parsedUrl.hostname + '/',
-                'Accept': 'image/avif,image/webp,image/*,*/*;q=0.8'
-            }
-        };
+    var reqOptions = {
+        hostname: parsedUrl.hostname,
+        path: parsedUrl.path,
+        timeout: 15000,
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'Referer': parsedUrl.protocol + '//' + parsedUrl.hostname + '/',
+            'Accept': 'image/avif,image/webp,image/*,*/*;q=0.8'
+        }
+    };
 
+    try {
         var file = fs.createWriteStream(filePath);
         var request = transport.get(reqOptions, function (res) {
             if (res.statusCode === 301 || res.statusCode === 302 || res.statusCode === 307 || res.statusCode === 308) {
                 file.close();
-                // resolve 相对路径的重定向 URL
                 var redirectUrl = urlModule.resolve(url, res.headers.location);
                 downloadToLocal(showName, year, redirectUrl, redirectCount + 1);
                 return;
@@ -131,39 +134,32 @@ function downloadToLocal(showName, year, url, _redirectCount) {
                 res.pipe(file);
                 file.on('finish', function () {
                     file.close();
-                    // 只有非空文件才更新缓存
                     try {
-                        var fileStat = fs.statSync(filePath);
-                        if (fileStat.size > 0) {
-                            var localPath = 'file:///' + filePath.replace(/\\/g, '/');
-                            posterCache[cacheKey] = localPath;
+                        if (fs.statSync(filePath).size > 0) {
+                            posterCache[cacheKey] = localUrl;
                             saveCache();
-                        } else {
-                            fs.unlinkSync(filePath);
-                        }
+                        } else { fs.unlinkSync(filePath); }
                     } catch (e2) {}
                 });
-                file.on('error', function (err) {
+                file.on('error', function () {
                     file.close();
                     try { fs.unlinkSync(filePath); } catch (e3) {}
                 });
             } else {
                 file.close();
-                try { fs.unlinkSync(filePath); } catch (e3) {}
+                try { fs.unlinkSync(filePath); } catch (e4) {}
             }
         });
-        request.on('error', function (err) {
+        request.on('error', function () {
             file.close();
-            try { fs.unlinkSync(filePath); } catch (e4) {}
+            try { fs.unlinkSync(filePath); } catch (e5) {}
         });
         request.on('timeout', function () {
             request.destroy();
             file.close();
-            try { fs.unlinkSync(filePath); } catch (e5) {}
+            try { fs.unlinkSync(filePath); } catch (e6) {}
         });
-    } catch (e) {
-        // 下载失败不影响主流程，缓存中保留远程 URL 作为兜底
-    }
+    } catch (e) { /* 下载失败不影响主流程 */ }
 }
 
 // ==================== 浏览器实例 ====================
