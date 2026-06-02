@@ -656,6 +656,61 @@ async function localizeAllPosters(delayMs) {
     return { total: toDownload.length, downloaded: downloaded };
 }
 
+/**
+ * 从 JSON 目录文件导入海报（直接写入缓存）
+ * @param {string} jsonPath - JSON 文件路径
+ * @param {string} nameField - 名称字段名 (默认 'name')
+ * @param {string} imageField - 图片URL字段名 (默认 'image')
+ * @param {string} type - 类型标签 (如 'jp-movie')
+ * @returns {{ imported: number, skipped: number }}
+ */
+function importFromJsonCatalog(jsonPath, nameField, imageField, type) {
+    loadCache();
+    var nameKey = nameField || 'name';
+    var imgKey = imageField || 'image';
+    var imported = 0;
+    var skipped = 0;
+
+    try {
+        if (!fs.existsSync(jsonPath)) {
+            console.log('[海报] 目录不存在:', jsonPath);
+            return { imported: 0, skipped: 0 };
+        }
+        var catalog = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+        if (!Array.isArray(catalog)) {
+            catalog = catalog.data || catalog.movies || catalog.items || [];
+        }
+        if (!Array.isArray(catalog) || catalog.length === 0) {
+            console.log('[海报] 目录为空:', jsonPath);
+            return { imported: 0, skipped: 0 };
+        }
+
+        console.log('[海报] 导入 ' + (type || '') + ': ' + catalog.length + ' 条');
+        for (var i = 0; i < catalog.length; i++) {
+            var item = catalog[i];
+            var name = item[nameKey] || '';
+            var imgUrl = item[imgKey] || item.img || '';
+            if (!name || !imgUrl) { skipped++; continue; }
+
+            var cacheKey = getCacheKey(name, '');
+            // 已有本地文件的跳过
+            var existing = posterCache[cacheKey];
+            if (existing && existing.indexOf('file://') === 0) { skipped++; continue; }
+
+            posterCache[cacheKey] = imgUrl;
+            // 异步下载到本地
+            downloadToLocal(name, '', imgUrl);
+            imported++;
+        }
+
+        saveCache();
+        console.log('[海报] 导入完成: ' + imported + ' 条, 跳过: ' + skipped);
+    } catch (e) {
+        console.error('[海报] 导入失败:', e.message);
+    }
+    return { imported: imported, skipped: skipped };
+}
+
 // 初始化加载缓存
 loadCache();
 
@@ -667,6 +722,7 @@ module.exports = {
     getCacheStats: getCacheStats,
     localizeAllPosters: localizeAllPosters,
     cleanCorruptedPosters: cleanCorruptedPosters,
+    importFromJsonCatalog: importFromJsonCatalog,
     closeBrowser: closeBrowser,
     stop: stop
 };
