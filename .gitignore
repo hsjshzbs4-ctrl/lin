@@ -5,3 +5,11 @@ test-results/
 downloads/posters/
 downloads/_poster_cache.json
 .playwright-mcp/
+
+# 爬虫抓取页面（含第三方追踪脚本）
+hanj-*.html
+popcorn-*.html
+anime-api.json
+hanju-api.json
+popcorn-api.json
+anime-*.html

@@ -58,7 +58,7 @@ function getDynamicKey() {
     var parts = [
         (typeof navigator !== 'undefined' ? navigator.userAgent : 'node'),
         (typeof window !== 'undefined' && window.location ? window.location.origin : 'electron'),
-        'lh_flechazo_v1'
+        'tv_app_dynamic_v1'
     ];
     // 简单哈希：将组合字符串转为固定长度密钥
     var raw = parts.join('|');
@@ -104,7 +104,7 @@ function deobfuscate(encoded) {
 }
 
 // 旧版硬编码密钥（仅用于数据迁移）
-var OLD_KEY = 'lh_tv_2025_secret_key_xor';
+var OLD_KEY = 'tv_app_legacy_key_xor';
 
 function tryDecryptWithKey(encoded, key) {
     try {

@@ -48,7 +48,7 @@ function getFallbackKey() {
     var parts = [
         String(process.pid),
         __dirname.replace(/\\/g, '/'),
-        'lh_flechazo_2026'
+        'tv_app_fallback_salt'
     ];
     return parts.join('_');
 }
