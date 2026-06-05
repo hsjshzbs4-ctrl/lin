@@ -37,9 +37,64 @@ function loadCache() {
         if (fs.existsSync(CACHE_FILE)) {
             posterCache = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf-8'));
             console.log('[海报] 缓存已加载:', Object.keys(posterCache).length, '条');
+            // 自动修复：检测并修正因项目搬家导致的 file:// 路径失效
+            autoFixLocalPaths();
         }
     } catch (e) {
         posterCache = {};
+    }
+}
+
+/**
+ * 自动修复缓存中的本地文件路径
+ * 当项目目录迁移（如 E: → D:）时，自动更新 file:// 路径为当前 POSTER_DIR
+ * 同时清理指向不存在文件的过期条目
+ */
+function autoFixLocalPaths() {
+    var keys = Object.keys(posterCache);
+    var fixedCount = 0;
+    var removedCount = 0;
+
+    for (var i = 0; i < keys.length; i++) {
+        var url = posterCache[keys[i]];
+        // 只处理本地 file:// 路径
+        if (!url || url.indexOf('file:///') !== 0) continue;
+
+        // 从缓存 URL 中提取文件名（路径最后一段）
+        var cachedPath = url.replace('file:///', '');
+        // Windows: 转换 file:///D:/path/file.jpg → D:/path/file.jpg
+        var fileName = path.basename(cachedPath);
+
+        // 在当前 POSTER_DIR 下查找同名文件
+        var currentPath = path.join(POSTER_DIR, fileName);
+
+        if (fs.existsSync(currentPath)) {
+            try {
+                if (fs.statSync(currentPath).size > 0) {
+                    var correctUrl = 'file:///' + currentPath.replace(/\\/g, '/');
+                    if (url !== correctUrl) {
+                        posterCache[keys[i]] = correctUrl;
+                        fixedCount++;
+                    }
+                } else {
+                    // 0 字节文件，删除并清除缓存
+                    fs.unlinkSync(currentPath);
+                    delete posterCache[keys[i]];
+                    removedCount++;
+                }
+            } catch (e2) {
+                // 无法读取，保留原样
+            }
+        } else if (!fs.existsSync(cachedPath)) {
+            // 文件在当前路径和缓存路径都不存在 → 过期条目，清除
+            delete posterCache[keys[i]];
+            removedCount++;
+        }
+    }
+
+    if (fixedCount > 0 || removedCount > 0) {
+        console.log('[海报] 路径修复:', fixedCount, '条, 清除过期:', removedCount, '条');
+        saveCache();
     }
 }
 
@@ -59,6 +114,33 @@ function getCacheKey(showName, year) {
 
 function getCachedPoster(showName, year) {
     return posterCache[getCacheKey(showName, year)] || null;
+}
+
+/**
+ * 按名称搜索缓存海报（忽略年份）
+ * 当 name::year 精确匹配失败时，尝试匹配任意年份的同一剧名
+ * @param {string} showName - 剧名
+ * @returns {string|null} 海报URL
+ */
+function searchPosterByName(showName) {
+    if (!showName) return null;
+    var keys = Object.keys(posterCache);
+    // 精确前缀：name:: 开头
+    var prefix = showName + '::';
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf(prefix) === 0) {
+            return posterCache[keys[i]];
+        }
+    }
+    // 降级：name 不在开头但包含（如"无职转生 第二季" vs "无职转生::2024"）
+    var normalized = showName.replace(/\s+/g, '');
+    for (var j = 0; j < keys.length; j++) {
+        var keyName = keys[j].split('::')[0].replace(/\s+/g, '');
+        if (keyName.indexOf(normalized) === 0 || normalized.indexOf(keyName) === 0) {
+            return posterCache[keys[j]];
+        }
+    }
+    return null;
 }
 
 function setCachedPoster(showName, year, url) {
@@ -112,13 +194,25 @@ function downloadToLocal(showName, year, url, _redirectCount) {
     var parsedUrl = urlModule.parse(url);
     var transport = parsedUrl.protocol === 'https:' ? httpsModule : httpModule;
 
+    // 针对不同CDN使用正确的Referer，防止防盗链403
+    var referer = parsedUrl.protocol + '//' + parsedUrl.hostname + '/';
+    if (parsedUrl.hostname && parsedUrl.hostname.indexOf('doubanio.com') !== -1) {
+        referer = 'https://movie.douban.com/';
+    } else if (parsedUrl.hostname && parsedUrl.hostname.indexOf('qpic.cn') !== -1) {
+        referer = 'https://v.qq.com/';
+    } else if (parsedUrl.hostname && parsedUrl.hostname.indexOf('iqiyipic.com') !== -1) {
+        referer = 'https://www.iqiyi.com/';
+    } else if (parsedUrl.hostname && (parsedUrl.hostname.indexOf('ykimg.com') !== -1)) {
+        referer = 'https://www.youku.com/';
+    }
+
     var reqOptions = {
         hostname: parsedUrl.hostname,
         path: parsedUrl.path,
         timeout: 15000,
         headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            'Referer': parsedUrl.protocol + '//' + parsedUrl.hostname + '/',
+            'Referer': referer,
             'Accept': 'image/avif,image/webp,image/*,*/*;q=0.8'
         }
     };
@@ -765,6 +859,7 @@ module.exports = {
     batchFetchPosters: batchFetchPosters,
     enrichCatalogWithPosters: enrichCatalogWithPosters,
     getCachedPoster: getCachedPoster,
+    searchPosterByName: searchPosterByName,
     getCacheStats: getCacheStats,
     localizeAllPosters: localizeAllPosters,
     cleanCorruptedPosters: cleanCorruptedPosters,

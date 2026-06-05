@@ -10,7 +10,16 @@ const { withValidation } = require('../validate.js');
 function enrichWithPosters(items) {
     if (!items || !Array.isArray(items)) return items;
     return items.map(function (item) {
+        // 先精确匹配 name::year
         var posterUrl = posterFetcher.getCachedPoster(item.name, item.year);
+        // 失败时用 name 模糊搜索（忽略年份差异，匹配"长期"等场景）
+        if (!posterUrl) {
+            posterUrl = posterFetcher.searchPosterByName(item.name);
+        }
+        // 再不行用 searchName 字段兜底
+        if (!posterUrl && item.searchName) {
+            posterUrl = posterFetcher.searchPosterByName(item.searchName);
+        }
         return posterUrl ? Object.assign({}, item, { image: posterUrl }) : item;
     });
 }
@@ -69,7 +78,28 @@ function registerAnimeIpc(ipcMain) {
             var m = { '1': '日漫', '2': '国漫', '3': '美漫', '20': '剧场版' };
             items = animeCatalog.getByCategory(m[catId] || '日漫');
         }
-        return enrichWithPosters(items);
+        var enriched = enrichWithPosters(items);
+
+        // 后台异步搜索缺失的海报（不阻塞响应）
+        var missingPosters = [];
+        for (var i = 0; i < enriched.length; i++) {
+            if (!enriched[i].image) {
+                missingPosters.push({
+                    name: enriched[i].name,
+                    year: enriched[i].year,
+                    type: 'anime',
+                    tags: enriched[i].tags || []
+                });
+            }
+        }
+        if (missingPosters.length > 0) {
+            console.log('[AnimeIPC] 后台搜索 ' + missingPosters.length + ' 部缺失海报...');
+            setTimeout(function () {
+                posterFetcher.batchFetchPosters(missingPosters, null, 3000).catch(function () {});
+            }, 2000);
+        }
+
+        return enriched;
     });
 
     // 在线查找动漫

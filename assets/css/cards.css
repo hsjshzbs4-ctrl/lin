@@ -46,3 +46,77 @@
     color: #777;
     margin-top: 2px;
 }
+
+/* ==================== 搜索页 — 网格卡片 ==================== */
+
+.show-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+    padding: 0 10px;
+}
+
+.show-card {
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1a1a1a;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #222;
+}
+
+.show-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    border-color: #444;
+}
+
+.show-card .card-poster {
+    position: relative;
+    width: 100%;
+    padding-top: 140%;
+    overflow: hidden;
+    background: #1a1a1a;
+}
+
+.show-card .card-poster img.card-image {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+
+.show-card .card-poster .poster-placeholder {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.6);
+}
+
+.show-card .card-info {
+    padding: 10px 12px 12px;
+}
+
+.show-card .card-title {
+    font-size: 13px;
+    color: #ddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+}
+
+.show-card .card-meta {
+    font-size: 11px;
+    color: #777;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}

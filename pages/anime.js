@@ -67,7 +67,7 @@
             var seen = {};
             var merged = [];
             var all = (results[0] || []).concat((results[1] || []).map(function (v) {
-                return { name: v.name, image: '', rating: v.rating, year: v.year || '', status: '' };
+                return { name: v.name, image: v.image || '', rating: v.rating, year: v.year || '', status: '' };
             }));
             for (var i = 0; i < all.length; i++) {
                 if (!seen[all[i].name]) { seen[all[i].name] = true; merged.push(all[i]); }

@@ -11,7 +11,12 @@ const { withValidation } = require('../validate.js');
 function enrichWithPosters(items) {
     if (!items || !Array.isArray(items)) return items;
     return items.map(function (item) {
+        // 先精确匹配 name::year
         var posterUrl = posterFetcher.getCachedPoster(item.name, item.year);
+        // 失败时用 name 模糊搜索（忽略年份差异）
+        if (!posterUrl) {
+            posterUrl = posterFetcher.searchPosterByName(item.name);
+        }
         return posterUrl ? Object.assign({}, item, { image: posterUrl }) : item;
     });
 }
