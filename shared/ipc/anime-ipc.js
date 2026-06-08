@@ -7,6 +7,27 @@ const animeCatalog = require('../anime-catalog.js');
 const posterFetcher = require('../poster-fetcher.js');
 const { withValidation } = require('../validate.js');
 
+// playUrl 域名白名单 — 防止 SSRF 攻击
+var ALLOWED_PLAY_URL_HOSTS = [
+    'yinghuadongman.com.cn', 'www.yinghuadongman.com.cn',
+    'tiantiandongman.com', 'm.tiantiandongman.com'
+];
+
+function isPlayUrlAllowed(playUrl) {
+    try {
+        var host = new (require('url').URL)(playUrl).hostname || '';
+        for (var i = 0; i < ALLOWED_PLAY_URL_HOSTS.length; i++) {
+            if (host === ALLOWED_PLAY_URL_HOSTS[i] || host.endsWith('.' + ALLOWED_PLAY_URL_HOSTS[i])) {
+                return true;
+            }
+        }
+        console.warn('[AnimeIPC] 拒绝非白名单 playUrl:', host, playUrl.substring(0, 60));
+        return false;
+    } catch (e) {
+        return false;
+    }
+}
+
 function enrichWithPosters(items) {
     if (!items || !Array.isArray(items)) return items;
     return items.map(function (item) {
@@ -59,6 +80,7 @@ function registerAnimeIpc(ipcMain) {
     ipcMain.handle('get-anime-play-url', withValidation([
         { name: 'playUrl', required: true, type: 'string', maxLength: 2000 }
     ], async function (e, playUrl) {
+        if (!isPlayUrlAllowed(playUrl)) return null;
         return T(animeScraper.getPlayUrl(playUrl), 10000, null);
     }));
 
@@ -132,6 +154,7 @@ function registerAnimeIpc(ipcMain) {
     ipcMain.handle('get-tiantian-play-url', withValidation([
         { name: 'playUrl', required: true, type: 'string', maxLength: 2000 }
     ], async function (e, playUrl) {
+        if (!isPlayUrlAllowed(playUrl)) return null;
         return T(tiantianScraper.getPlayUrl(playUrl), 10000, null);
     }));
 

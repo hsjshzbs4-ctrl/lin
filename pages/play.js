@@ -512,16 +512,12 @@
     // 保存播放进度
     function savePlayPosition(label) {
         if (!currentShowDetail) return;
-        var epNum = label.match(/(\d+)/);
-        var num = epNum ? parseInt(epNum[1], 10) : 1;
-        var history = getHistory();
-        for (var i = 0; i < history.length; i++) {
-            if (history[i].showName === currentShowDetail.name && history[i].episodeNumber === num) {
-                history[i].playbackPosition = getCurrentPlayTime();
-                history[i].watchedAt = new Date().toISOString();
-                localStorage.setItem('tv_app_history', JSON.stringify(history));
-                return;
-            }
+        var epNum = 1;
+        var m = label.match(/(\d+)/);
+        if (m) epNum = parseInt(m[1], 10);
+        var pos = getCurrentPlayTime();
+        if (pos > 0 && typeof savePlaybackPosition === 'function') {
+            savePlaybackPosition(currentShowDetail.name, epNum, pos);
         }
     }
 
@@ -564,8 +560,14 @@
         var sources = currentShowDetail.playSources || [];
         var eps = sources[0].episodes;
         var currentNum = currentEpisode.number || 1;
-        var next = eps[currentNum]; // 数组0-indexed, 集数1-indexed
-        if (next) playUrl(next.url, next.label);
+        // 按集数查找下一集（支持不连续编号）
+        var nextEp = null;
+        for (var i = 0; i < eps.length; i++) {
+            if (eps[i].number > currentNum) {
+                if (!nextEp || eps[i].number < nextEp.number) nextEp = eps[i];
+            }
+        }
+        if (nextEp) playUrl(nextEp.url, nextEp.label);
     }
 
     function playPrevEpisode() {
@@ -573,8 +575,14 @@
         var sources = currentShowDetail.playSources || [];
         var eps = sources[0].episodes;
         var currentNum = currentEpisode.number || 1;
-        var prev = eps[currentNum - 2];
-        if (prev) playUrl(prev.url, prev.label);
+        // 按集数查找上一集（支持不连续编号）
+        var prevEp = null;
+        for (var i = 0; i < eps.length; i++) {
+            if (eps[i].number < currentNum) {
+                if (!prevEp || eps[i].number > prevEp.number) prevEp = eps[i];
+            }
+        }
+        if (prevEp) playUrl(prevEp.url, prevEp.label);
     }
 
     function playM3u8(container, url) {
@@ -620,20 +628,6 @@
         iframe.setAttribute('allowfullscreen', 'true');
         iframe.setAttribute('allow', 'autoplay; encrypted-media');
         container.appendChild(iframe);
-    }
-
-    // 玩家区错误（播放失败时显示，带切换源和返回按钮）
-    function showPlayAreaError(container, msg) {
-        container.innerHTML =
-            '<div class="player-error">' +
-            '<div style="font-size:14px;margin-bottom:12px;color:#ccc;">' + msg + '</div>' +
-            '<button id="retryBtn" style="margin-right:8px;">切换其他源</button>' +
-            '<button id="backBtn" style="background:#666;">← 返回首页</button></div>';
-        document.getElementById('retryBtn').addEventListener('click', function () {
-            if (currentShowDetail) startWebviewPlayer(currentShowDetail.name, currentEpisode ? currentEpisode.number : 1);
-            else startWebviewPlayer(currentShowName || '', 1);
-        });
-        document.getElementById('backBtn').addEventListener('click', goBack);
     }
 
     function showPlayerError(container, msg, onRetry) {
@@ -690,25 +684,6 @@
                 for (var a = 0; a < all.length; a++) all[a].classList.remove('active');
                 this.classList.add('active');
             });
-        }
-    }
-
-    function addSearchResults(results) {
-        var container = document.getElementById('playerContainer');
-        if (!container) return;
-
-        var toolbar = container.querySelector('.source-switcher');
-        if (!toolbar) return;
-
-        for (var i = 0; i < Math.min(results.length, 3); i++) {
-            var r = results[i];
-            var btn = document.createElement('button');
-            btn.className = 'source-btn source-btn-better';
-            btn.textContent = '▶ ' + (r.sourceLabel || '源' + (i + 1));
-            btn.addEventListener('click', (function (url, title) {
-                return function () { playUrl(url, title); };
-            })(r.url, r.title));
-            toolbar.appendChild(btn);
         }
     }
 

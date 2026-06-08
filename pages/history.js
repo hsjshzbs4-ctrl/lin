@@ -46,8 +46,8 @@
             var h = history[i];
             var timeText = formatTimeAgo(h.watchedAt);
             html +=
-                '<div class="episode-item" data-show-id="' + h.showId + '" data-ep-id="' + h.episodeId + '">' +
-                '<img src="' + h.showImage + '" style="width:60px;height:84px;border-radius:6px;object-fit:cover;" alt="">' +
+                '<div class="episode-item" data-show-name="' + escAttr(h.showName) + '" data-ep-id="' + h.episodeId + '">' +
+                '<img src="' + escAttr(h.showImage) + '" style="width:60px;height:84px;border-radius:6px;object-fit:cover;" alt="">' +
                 '<div style="flex:1;min-width:0;">' +
                 '<div class="ep-name" style="font-weight:500;">' + h.showName + '</div>' +
                 '<div class="ep-number">S' + h.season + 'E' + h.episodeNumber + ' - ' + (h.episodeName || '第 ' + h.episodeNumber + ' 集') + '</div>' +
@@ -60,8 +60,8 @@
         var items = listEl.querySelectorAll('.episode-item');
         for (var j = 0; j < items.length; j++) {
             items[j].addEventListener('click', function () {
-                var showId = this.getAttribute('data-show-id');
-                window.location.href = getPagePrefix() + 'play.html?id=' + showId;
+                var showName = this.getAttribute('data-show-name');
+                window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(showName);
             });
         }
     }
@@ -93,6 +93,15 @@
         }
 
         return then.toLocaleDateString('zh-CN');
+    }
+
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escAttr(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
     init();

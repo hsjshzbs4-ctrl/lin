@@ -38,8 +38,13 @@ async function getPageFromPool() {
 
 function returnPageToPool(page) {
     if (pagePool.length < MAX_POOL_SIZE) {
-        page.goto('about:blank').catch(function () {});
-        pagePool.push(page);
+        // 先重置导航再入池，确保取出时 page 处于干净状态
+        page.goto('about:blank').then(function () {
+            pagePool.push(page);
+        }).catch(function () {
+            // 导航失败说明 page 已失效，直接关闭
+            page.close().catch(function () {});
+        });
     } else {
         page.close().catch(function () {});
     }
@@ -74,7 +79,7 @@ async function getBrowser() {
 
     var ppt = await getPuppeteer();
     var launchOpts = {
-        headless: 'new',
+        headless: true,
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
@@ -120,8 +125,9 @@ async function scrapeVideoUrl(showName, episodeNum) {
     var searchKeyword = showName + ' 第' + episodeNum + '集 在线观看';
     console.log('[爬虫] 开始搜索:', searchKeyword);
 
+    var page = null;
     try {
-        var page = await getPageFromPool();
+        page = await getPageFromPool();
 
         // 第1步：DuckDuckGo 搜索（已验证能返回中文结果）
         console.log('[爬虫] DuckDuckGo 搜索...');
@@ -175,9 +181,6 @@ async function scrapeVideoUrl(showName, episodeNum) {
 
         console.log('[爬虫] 可嵌入:', embeddable.length, '个, webview:', webviewUrls.length, '个');
 
-        // 归还到 Page 池（复用）
-        returnPageToPool(page);
-
         // 排序：国内可用的嵌入源优先（B站 > 腾讯 > 优酷 > Dailymotion > YouTube）
         embeddable.sort(function (a, b) {
             var order = {
@@ -224,6 +227,9 @@ async function scrapeVideoUrl(showName, episodeNum) {
     } catch (error) {
         console.log('[爬虫] 整体失败:', error.message);
         return { type: 'error', url: '', title: '搜索出错: ' + error.message };
+    } finally {
+        // 无论成功或异常，都归还 page 到池中，防止泄漏
+        if (page) returnPageToPool(page);
     }
 }
 

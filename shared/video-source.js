@@ -243,10 +243,10 @@ function scoreShowMatch(vodName, searchName) {
     // 游戏直播类降分
     if (v.indexOf('游戏') !== -1 || v.indexOf('直播') !== -1) score -= 40;
 
-    // 名称长度合理性：搜索词仅2字且结果名>6字 → 可能是拼接
-    if (s.length <= 2 && v.length > 6) score -= 15;
-    // 搜索词匹配但名称过长（搜索词2倍+5字）→ 降分
-    if (v.length > s.length * 2 + 5) score -= 25;
+    // 名称长度合理性：仅当搜索词≤2字且结果名>10字（排除正常短剧名如"开端"）
+    if (s.length <= 2 && v.length > 10) score -= 10;
+    // 搜索词匹配但名称过长（搜索词3倍+8字）→ 降分（放宽阈值）
+    if (v.length > s.length * 3 + 8) score -= 20;
 
     return Math.max(score, 0);
 }
@@ -295,7 +295,11 @@ async function getShowDetail(showName) {
                     detail.vod_play_from || ''
                 );
 
-                var epCount = sources.length > 0 ? sources[0].count : 0;
+                // 取所有播放源中的最大集数（不同源可能覆盖不同集数范围）
+                var epCount = 0;
+                for (var si = 0; si < sources.length; si++) {
+                    if (sources[si].count > epCount) epCount = sources[si].count;
+                }
                 var isDrama = isTVDrama(detail.type_name || '');
 
                 // _score: 匹配分 + 集数分 + 类型分 + 年份分
@@ -328,6 +332,24 @@ async function getShowDetail(showName) {
     return allResults.length > 0 ? allResults[0] : null;
 }
 
+// ==================== 站点缓存 ====================
+
+var _cachedSite = null;
+
+async function getWorkingSite() {
+    if (_cachedSite) return _cachedSite;
+    for (var i = 0; i < api.SITES.length; i++) {
+        try {
+            var resp = await api.httpGet(api.SITES[i].apiUrl + '?ac=list');
+            if (resp.data && resp.data.code === 1) {
+                _cachedSite = api.SITES[i];
+                return _cachedSite;
+            }
+        } catch (e) { /* next */ }
+    }
+    return api.SITES[0]; // 兜底
+}
+
 // ==================== 获取首页数据 ====================
 
 /**
@@ -355,10 +377,10 @@ async function getHomeFeed() {
  */
 async function getCategoryVideos(categoryId, page) {
     try {
-        var homeData = await api.getHomeData();
-        if (!homeData.site) return { videos: [], total: 0 };
+        var site = await getWorkingSite();
+        if (!site) return { videos: [], total: 0 };
 
-        var result = await api.getVideoList(homeData.site, categoryId, page || 1);
+        var result = await api.getVideoList(site, categoryId, page || 1);
         return {
             videos: result.list.map(formatVideoItem).filter(Boolean),
             total: result.total,

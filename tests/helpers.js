@@ -9,8 +9,9 @@ var path = require('path');
  */
 async function waitForAppWindow(electronApp) {
     var page = await electronApp.firstWindow();
-    // 等待页面加载完成
-    await page.waitForLoadState('domcontentloaded');
+    // Electron firstWindow() 返回时 DOM 可能已加载完，domcontentloaded 事件已触发
+    // 用 waitForTimeout 确保页面完全就绪（避免 "Target closed" 错误）
+    await page.waitForTimeout(2000);
     return page;
 }
 
@@ -42,28 +43,8 @@ async function navigateTo(page, pageName) {
     return false;
 }
 
-/**
- * 登录（跳过登录页面，直接设置 localStorage 模拟已登录状态）
- */
-async function mockLogin(page) {
-    await page.evaluate(function () {
-        localStorage.setItem('tv_app_current_user', 'test_user');
-        var accounts = {};
-        accounts['test_user'] = { password: 'test', createdAt: Date.now(), lastLogin: Date.now() };
-        // 使用动态密钥加密
-        var raw = JSON.stringify(accounts);
-        var key = 'test_key_for_e2e';
-        var result = '';
-        for (var i = 0; i < raw.length; i++) {
-            result += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-        }
-        localStorage.setItem('tv_app_accounts', btoa(unescape(encodeURIComponent(result))));
-    });
-}
-
 module.exports = {
     waitForAppWindow: waitForAppWindow,
     waitForText: waitForText,
-    navigateTo: navigateTo,
-    mockLogin: mockLogin
+    navigateTo: navigateTo
 };

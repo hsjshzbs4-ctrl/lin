@@ -23,6 +23,9 @@ process.on('uncaughtException', function (err) {
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('app-error', { message: err.message });
     }
+    // 未捕获异常后进程处於不确定状态，记录并优雅退出
+    console.error('[FATAL] 未捕获异常，进程即将退出:', err.stack || err.message);
+    setTimeout(function () { process.exit(1); }, 1000);
 });
 
 process.on('unhandledRejection', function (reason) {
@@ -54,7 +57,7 @@ function createWindow() {
         });
     });
 
-    mainWindow.loadFile(path.join(__dirname, 'pages', 'login.html'));
+    mainWindow.loadFile(path.join(__dirname, 'pages', 'index.html'));
     mainWindow.on('closed', function () { mainWindow = null; });
 
     // 设置下载模块的主窗口引用
@@ -125,18 +128,23 @@ app.whenReady().then(function () {
     setTimeout(checkForUpdates, 5000);
     // 后台异步：全量海报重建（60s后开始）
     setTimeout(async function () {
+        // 窗口已关闭则跳过全部后台任务
+        if (!mainWindow || mainWindow.isDestroyed()) return;
         try {
             // 1. 导入日本电影海报（直接使用popcornhive图片URL）
+            if (!mainWindow || mainWindow.isDestroyed()) return;
             var jpMovieCatalogPath = require('path').join(__dirname, 'jp-movie-catalog.json');
             var jpResult = posterFetcher.importFromJsonCatalog(jpMovieCatalogPath, 'name', 'image', 'jp-movie');
             console.log('[海报] 日影导入: ' + jpResult.imported + ' 条');
 
             // 2. 导入韩国电影海报
+            if (!mainWindow || mainWindow.isDestroyed()) return;
             var krMovieCatalogPath = require('path').join(__dirname, 'kr-movie-catalog.json');
             var krResult = posterFetcher.importFromJsonCatalog(krMovieCatalogPath, 'name', 'img', 'kr-movie');
             console.log('[海报] 韩影导入: ' + krResult.imported + ' 条');
 
             // 3. 收集 year-catalog 全部条目（带 type 和 tags）
+            if (!mainWindow || mainWindow.isDestroyed()) return;
             var yearCatalog = require('./shared/year-catalog.js');
             var allShows = [];
             var allTypes = ['tv', 'movie', 'anime'];
@@ -174,27 +182,36 @@ app.whenReady().then(function () {
                 var result = await posterFetcher.batchFetchPosters(needRefetch, null, 2500);
                 console.log('[海报] 全量重搜完成: ' + Object.keys(result).length + '/' + needRefetch.length);
             }
-            // 用腾讯视频官方封面替换所有条目海报
-            console.log('[海报] 开始腾讯视频官方封面同步...');
+            // 用腾讯视频官方封面替换所有条目海报（限制最多200部，避免过长运行时间）
+            var TEN = { MAX: 200 };
+            console.log('[海报] 开始腾讯视频官方封面同步（最多 ' + TEN.MAX + ' 部）...');
             var synced = 0;
-            for (var si = 0; si < allShows.length; si++) {
+            var tencentCount = Math.min(allShows.length, TEN.MAX);
+            for (var si = 0; si < tencentCount; si++) {
+                // 窗口已关闭则停止
+                if (!mainWindow || mainWindow.isDestroyed()) break;
                 var show = allShows[si];
                 var officialUrl = await posterFetcher.fetchFromTencentVideo(show.name);
                 if (officialUrl) {
                     posterFetcher.setPosterUrl(show.name, show.year, officialUrl);
                     synced++;
                 }
-                if (si % 10 === 0) console.log('[海报] 腾讯视频进度: ' + si + '/' + allShows.length);
-                if (si < allShows.length - 1) await new Promise(function (r) { setTimeout(r, 2000); });
+                if (si % 10 === 0) console.log('[海报] 腾讯视频进度: ' + si + '/' + tencentCount);
+                if (si < tencentCount - 1) await new Promise(function (r) { setTimeout(r, 2000); });
             }
-            console.log('[海报] 腾讯视频同步完成: ' + synced + '/' + allShows.length);
+            console.log('[海报] 腾讯视频同步完成: ' + synced + '/' + tencentCount);
             // 将远程URL全部下载到本地
             var locResult = await posterFetcher.localizeAllPosters(2000);
-            console.log('[海报] 本地化完成: ' + locResult.downloaded + '/' + locResult.total);
+            console.log('[海报] 本地化完成: ' + (locResult.alreadyLocal + locResult.queued) + '/' + locResult.total);
         } catch (e) {
             console.error('[海报] 后台任务失败:', e.message);
         }
     }, 60000);
 });
-app.on('window-all-closed', async function () { catalog.stopAutoUpdate(); await scraper.closeBrowser(); await posterFetcher.closeBrowser(); app.quit(); });
+app.on('window-all-closed', async function () {
+    catalog.stopAutoUpdate();
+    try { await scraper.closeBrowser(); } catch (e) {}
+    try { await posterFetcher.closeBrowser(); } catch (e) {}
+    app.quit();
+});
 app.on('activate', function () { if (mainWindow === null) createWindow(); });

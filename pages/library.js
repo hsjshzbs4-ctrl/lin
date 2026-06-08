@@ -32,7 +32,7 @@
                     '<div class="empty-state">' +
                     '<div class="empty-icon">📭</div>' +
                     '<div class="empty-text">还没有下载的剧集</div>' +
-                    '<div style="font-size:13px;color:#888;margin-bottom:16px;">去首页找剧，点击下载按钮即可保存到本地</div>' +
+                    '<div style="font-size:13px;color:#888;margin-bottom:16px;">去首页找剧，在播放页即可下载到本地</div>' +
                     '<button data-nav="home">去首页</button>' +
                     '</div>';
 

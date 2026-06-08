@@ -45,10 +45,12 @@ function decrypt(encoded) {
 // 虽不如 safeStorage 安全，但优于硬编码常量
 
 function getFallbackKey() {
+    // 使用机器名+用户目录+固定盐值作为稳定密钥（不依赖 PID，确保重启后可解密）
+    var os = require('os');
     var parts = [
-        String(process.pid),
-        __dirname.replace(/\\/g, '/'),
-        'tv_app_fallback_salt'
+        os.hostname() || 'unknown-host',
+        (process.env.USERPROFILE || process.env.HOME || __dirname).replace(/\\/g, '/'),
+        'tv_app_fallback_salt_v2'
     ];
     return parts.join('_');
 }

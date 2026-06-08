@@ -45,8 +45,8 @@
         for (var i = 0; i < favorites.length; i++) {
             var s = favorites[i];
             html +=
-                '<div class="show-card" data-id="' + s.id + '">' +
-                '<img class="card-image" src="' + s.image + '" alt="' + s.name + '" loading="lazy">' +
+                '<div class="show-card" data-name="' + escAttr(s.name) + '">' +
+                '<img class="card-image" src="' + escAttr(s.image) + '" alt="' + escAttr(s.name) + '" loading="lazy">' +
                 '<div class="card-info">' +
                 '<div class="card-title" title="' + s.name + '">' + s.name + '</div>' +
                 '<div class="card-meta">' +
@@ -61,10 +61,19 @@
         var cards = gridEl.querySelectorAll('.show-card');
         for (var c = 0; c < cards.length; c++) {
             cards[c].addEventListener('click', function () {
-                var showId = this.getAttribute('data-id');
-                window.location.href = getPagePrefix() + 'play.html?id=' + showId;
+                var showName = this.getAttribute('data-name');
+                window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(showName);
             });
         }
+    }
+
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escAttr(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
     init();

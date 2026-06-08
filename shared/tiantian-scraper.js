@@ -1,7 +1,10 @@
 // tiantian-scraper.js - 天天动漫爬虫
 // 职责：解析 HTML 页面，提取动漫列表/详情/剧集/m3u8
 // 来源：https://m.tiantiandongman.com
-// 基于 anime-scraper.js 适配，HTML 结构 99% 相同
+//
+// ⚠️ TODO: 与 anime-scraper.js 有 95%+ 代码重复（parseArticleItem, getAnimeList,
+//    getAnimeDetail, getPlayUrl 等），应抽取公共基类 anime-base.js 避免双份维护。
+//    差异仅在 BASE_URL、部分正则和详情页 HTML 结构。
 
 const { httpGet } = require('./http-client.js');
 
@@ -58,7 +61,7 @@ async function getAnimeList(catId, page) {
     if (!pageMatch) pageMatch = html.match(/class=\"last\"[^>]*href=\"[^\"]*page\/(\d+)\//);
     if (pageMatch) totalPages = parseInt(pageMatch[1], 10);
     // 如果只有一页内容且不足12个，totalPages=1
-    if (items.length < 12 && totalPages === 1) totalPages = 1;
+    if (items.length < 12) totalPages = 1;
 
     return { list: items, page: page || 1, totalPages: totalPages };
 }

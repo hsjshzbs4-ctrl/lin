@@ -13,7 +13,7 @@
             // 下载设置
             '<div style="background:var(--bg-card);border-radius:8px;padding:20px;">' +
             '<h3 style="color:#fff;margin-bottom:12px;">📥 下载设置</h3>' +
-            '<div style="font-size:13px;color:#888;margin-bottom:8px;">下载目录: E:\\vsd2026\\11\\downloads</div>' +
+            '<div style="font-size:13px;color:#888;margin-bottom:8px;">已下载文件保存在应用目录下的 downloads 文件夹</div>' +
             '<button id="openDownloadDir" style="padding:6px 16px;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;">打开下载目录</button>' +
             '</div>' +
 

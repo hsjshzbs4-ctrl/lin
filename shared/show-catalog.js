@@ -169,7 +169,6 @@ async function performUpdate() {
         // 更新目录
         catalog.lastUpdated = new Date().toISOString();
         catalog.recentUpdates = latestUpdates.slice(0, 50);
-        catalog.totalShows = latestUpdates.length;
 
         // 更新热门列表（保留旧的+新的，去重）
         var merged = {};
@@ -188,6 +187,9 @@ async function performUpdate() {
             return (b.updateTime || '').localeCompare(a.updateTime || '');
         });
         catalog.hotShows = catalog.hotShows.slice(0, 200);
+
+        // 更新总量（使用合并后的真实总数）
+        catalog.totalShows = catalog.hotShows.length;
 
         // 更新分类
         try {

@@ -92,20 +92,39 @@ function autoFixLocalPaths() {
         }
     }
 
-    if (fixedCount > 0 || removedCount > 0) {
-        console.log('[海报] 路径修复:', fixedCount, '条, 清除过期:', removedCount, '条');
+    // 第二轮：远程 URL 重新尝试下载到本地
+    var retryDownloadCount = 0;
+    for (var j = 0; j < keys.length; j++) {
+        var remoteUrl = posterCache[keys[j]];
+        // 只处理远程 URL（尚未本地化的）
+        if (!remoteUrl || remoteUrl.indexOf('file:///') === 0) continue;
+        if (remoteUrl.indexOf('http') !== 0) continue;
+        var parts = keys[j].split('::');
+        // 异步重新下载，不阻塞
+        downloadToLocal(parts[0], parts[1] || '', remoteUrl);
+        retryDownloadCount++;
+    }
+
+    if (fixedCount > 0 || removedCount > 0 || retryDownloadCount > 0) {
+        console.log('[海报] 路径修复:', fixedCount, '条, 清除过期:', removedCount, '条, 重试下载:', retryDownloadCount, '条');
         saveCache();
     }
 }
 
+// 防抖保存计时器 — 避免多异步竞态同时写文件导致数据丢失
+var _saveTimer = null;
+
 function saveCache() {
-    try {
-        var dir = path.dirname(CACHE_FILE);
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(CACHE_FILE, JSON.stringify(posterCache, null, 2), 'utf-8');
-    } catch (e) {
-        console.log('[海报] 缓存保存失败:', e.message);
-    }
+    if (_saveTimer) clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(function () {
+        try {
+            var dir = path.dirname(CACHE_FILE);
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(CACHE_FILE, JSON.stringify(posterCache, null, 2), 'utf-8');
+        } catch (e) {
+            console.log('[海报] 缓存保存失败:', e.message);
+        }
+    }, 500);  // 500ms 防抖窗口，多次调用合并为一次写入
 }
 
 function getCacheKey(showName, year) {
@@ -144,15 +163,19 @@ function searchPosterByName(showName) {
 }
 
 function setCachedPoster(showName, year, url) {
-    if (url) {
-        posterCache[getCacheKey(showName, year)] = url;
-        // 异步下载到本地文件夹
-        downloadToLocal(showName, year, url);
+    if (!url) return;
+    var cacheKey = getCacheKey(showName, year);
+    var existing = posterCache[cacheKey];
+    // 如果已有有效本地文件，不覆盖（远程URL下载可能失败导致降级）
+    if (existing && existing.indexOf('file:///') === 0) {
+        var fp = existing.replace('file:///', '');
+        try { if (fs.existsSync(fp) && fs.statSync(fp).size > 0) return; } catch (e) {}
     }
+    posterCache[cacheKey] = url;
+    // 异步下载到本地文件夹
+    downloadToLocal(showName, year, url);
 }
 
-// URL 解析（Node.js url 模块）
-var urlModule = require('url');
 var httpsModule = require('https');
 var httpModule = require('http');
 
@@ -191,7 +214,7 @@ function downloadToLocal(showName, year, url, _redirectCount) {
         fs.unlinkSync(filePath);
     } catch (e) { /* 文件不存在，继续下载 */ }
 
-    var parsedUrl = urlModule.parse(url);
+    var parsedUrl = new URL(url);
     var transport = parsedUrl.protocol === 'https:' ? httpsModule : httpModule;
 
     // 针对不同CDN使用正确的Referer，防止防盗链403
@@ -208,7 +231,7 @@ function downloadToLocal(showName, year, url, _redirectCount) {
 
     var reqOptions = {
         hostname: parsedUrl.hostname,
-        path: parsedUrl.path,
+        path: parsedUrl.pathname + parsedUrl.search,
         timeout: 15000,
         headers: {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
@@ -225,7 +248,7 @@ function downloadToLocal(showName, year, url, _redirectCount) {
                 var location = res.headers.location;
                 if (location) {
                     if (Array.isArray(location)) location = location[0];
-                    var redirectUrl = urlModule.resolve(url, location);
+                    var redirectUrl = new URL(location, url).href;
                     downloadToLocal(showName, year, redirectUrl, redirectCount + 1);
                 }
                 return;
@@ -267,7 +290,7 @@ function downloadToLocal(showName, year, url, _redirectCount) {
 var browser = null;
 
 async function getBrowser() {
-    if (browser && browser.connected) return browser;
+    if (browser && typeof browser.isConnected === 'function' && browser.isConnected()) return browser;
     console.log('[海报] 启动 Edge 浏览器...');
     var puppeteer = await getPuppeteer();
     browser = await puppeteer.launch({
@@ -699,12 +722,10 @@ function cleanCorruptedPosters(dryRun) {
                 doDelete = true;
                 reason = '零字节';
             } else if (stat.size < 5000) {
-                // 检查是否是已知坏图（3875字节的错误占位图）
+                // 小于 5KB 的图片很可能是占位图/坏图（常见坏图指纹：3875, 4096, 2048 字节等）
                 suspected.push({ file: files[i], size: stat.size });
-                if (stat.size === 3875) {
-                    doDelete = true;
-                    reason = '已知坏图指纹(3875字节)';
-                }
+                doDelete = true;
+                reason = '疑似坏图(' + stat.size + '字节)';
             }
 
             if (doDelete) {
@@ -755,7 +776,8 @@ async function localizeAllPosters(delayMs) {
     }
 
     console.log('[海报] 开始本地化 ' + toDownload.length + ' 张海报...');
-    var downloaded = 0;
+    var alreadyLocal = 0;
+    var queued = 0;
 
     for (var j = 0; j < toDownload.length; j++) {
         var item = toDownload[j];
@@ -767,19 +789,18 @@ async function localizeAllPosters(delayMs) {
                 var stat = fs.statSync(filePath);
                 if (stat.size > 0) {
                     posterCache[item.key] = 'file:///' + filePath.replace(/\\/g, '/');
-                    downloaded++;
+                    alreadyLocal++;
                     continue;
                 } else {
-                    fs.unlinkSync(filePath); // 0 字节，重新下载
+                    try { fs.unlinkSync(filePath); } catch (e) {}
                 }
             } catch (e) {
-                fs.unlinkSync(filePath);
+                try { fs.unlinkSync(filePath); } catch (e2) {}
             }
         }
 
         downloadToLocal(item.name, item.year, item.url);
-        // downloadToLocal 是异步的，但不阻塞
-        downloaded++;
+        queued++;  // 已发起异步下载（不阻塞，由 downloadToLocal 回调更新缓存）
 
         if (j % 10 === 0 && j > 0) {
             console.log('[海报] 本地化进度: ' + j + '/' + toDownload.length);
@@ -791,8 +812,8 @@ async function localizeAllPosters(delayMs) {
     }
 
     saveCache();
-    console.log('[海报] 本地化完成: ' + downloaded + '/' + toDownload.length);
-    return { total: toDownload.length, downloaded: downloaded };
+    console.log('[海报] 本地化完成: 已有' + alreadyLocal + ' + 发起' + queued + '/' + toDownload.length);
+    return { total: toDownload.length, alreadyLocal: alreadyLocal, queued: queued };
 }
 
 /**

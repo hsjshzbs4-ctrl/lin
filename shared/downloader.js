@@ -322,7 +322,11 @@ function downloadSegments(task, segments, filePath, resolve, reject) {
 
 function downloadSingleSegmentToFile(url, index, callback) {
     var urlObj;
-    try { urlObj = new URL(url); } catch (e) { callback(e); return; }
+    try { urlObj = new URL(url); } catch (e) {
+        // URL 解析失败时也标记该段为失败，让上层统一清理临时文件
+        callback(e);
+        return;
+    }
 
     var transport = urlObj.protocol === 'https:' ? require('https') : require('http');
 
@@ -342,10 +346,15 @@ function downloadSingleSegmentToFile(url, index, callback) {
         }
 
         var tmpPath = path.join(DOWNLOAD_DIR, '_tmp_' + Date.now() + '_' + index + '.part');
+        var tmpCreated = true;
         var ws = fs.createWriteStream(tmpPath);
         res.pipe(ws);
         ws.on('finish', function () { callback(null, tmpPath); });
-        ws.on('error', function (e) { callback(e); });
+        ws.on('error', function (e) {
+            // 写入失败时尝试清理该临时文件
+            if (tmpCreated) { try { fs.unlinkSync(tmpPath); } catch (e2) {} }
+            callback(e);
+        });
     });
 
     req.on('error', function (e) { callback(e); });
@@ -502,11 +511,18 @@ function getLocalShows() {
  * 删除本地剧集文件
  */
 function deleteLocalEpisode(filePath) {
-    if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
+    // 安全检查：确保路径在 DOWNLOAD_DIR 内，防止路径遍历攻击
+    var resolvedPath = path.resolve(filePath);
+    var resolvedBase = path.resolve(DOWNLOAD_DIR);
+    if (resolvedPath.indexOf(resolvedBase) !== 0) {
+        console.log('[下载] 拒绝删除: 路径不在下载目录内 —', filePath);
+        return false;
+    }
+    if (fs.existsSync(resolvedPath)) {
+        fs.unlinkSync(resolvedPath);
     }
     completedDownloads = completedDownloads.filter(function (item) {
-        return item.filePath !== filePath;
+        return item.filePath !== filePath && item.filePath !== resolvedPath;
     });
     saveRecords();
     return true;
@@ -541,6 +557,30 @@ function getDownloadStatus() {
 // 初始化
 loadRecords();
 ensureDownloadDir();
+cleanupTempFiles();
+
+// 清理残留临时文件（上次崩溃可能留下的 .part 文件）
+function cleanupTempFiles() {
+    try {
+        var files = fs.readdirSync(DOWNLOAD_DIR);
+        var now = Date.now();
+        var cleaned = 0;
+        for (var i = 0; i < files.length; i++) {
+            if (files[i].indexOf('_tmp_') === 0 && files[i].indexOf('.part') !== -1) {
+                var fp = path.join(DOWNLOAD_DIR, files[i]);
+                try {
+                    var stat = fs.statSync(fp);
+                    // 只清理超过1小时的旧临时文件，避免误删正在进行的下载
+                    if (now - stat.mtimeMs > 3600000) {
+                        fs.unlinkSync(fp);
+                        cleaned++;
+                    }
+                } catch (e) { /* 无法读取就跳过 */ }
+            }
+        }
+        if (cleaned > 0) console.log('[下载] 清理了 ' + cleaned + ' 个残留临时文件');
+    } catch (e) { /* downloads 目录可能不存在 */ }
+}
 
 module.exports = {
     downloadEpisode: downloadEpisode,

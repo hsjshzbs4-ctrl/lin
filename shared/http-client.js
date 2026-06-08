@@ -24,7 +24,7 @@ function httpGet(url, opts) {
         var maxRedirects = options.maxRedirects || 5;
         var redirectCount = 0;
 
-        function doRequest(targetUrl) {
+        function doRequest(targetUrl, inheritedHeaders) {
             var urlObj;
             try { urlObj = new URL(targetUrl); } catch (e) { reject(e); return; }
 
@@ -37,7 +37,7 @@ function httpGet(url, opts) {
                 headers: Object.assign({
                     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                     'Accept': '*/*'
-                }, options.headers || {}),
+                }, inheritedHeaders || {}, options.headers || {}),
                 timeout: timeout
             }, function (res) {
                 // 处理重定向
@@ -47,7 +47,8 @@ function httpGet(url, opts) {
                         reject(new Error('重定向次数过多'));
                         return;
                     }
-                    doRequest(res.headers.location);
+                    // 传递已合并的请求头，确保重定向链不丢失自定义头
+                    doRequest(res.headers.location, Object.assign({}, options.headers || {}, inheritedHeaders || {}));
                     return;
                 }
 
@@ -60,10 +61,15 @@ function httpGet(url, opts) {
                         resolve({ status: res.statusCode, data: buf, headers: res.headers });
                     } else {
                         var body = buf.toString('utf-8');
-                        // 尝试解析 JSON
-                        try {
-                            resolve({ status: res.statusCode, data: JSON.parse(body), headers: res.headers });
-                        } catch (e) {
+                        // 尝试解析 JSON（仅当响应以 { 或 [ 开头）
+                        if (body && (body.trim()[0] === '{' || body.trim()[0] === '[')) {
+                            try {
+                                resolve({ status: res.statusCode, data: JSON.parse(body), headers: res.headers });
+                            } catch (e) {
+                                console.log('[HTTP] JSON解析失败:', targetUrl, e.message);
+                                resolve({ status: res.statusCode, data: body, headers: res.headers });
+                            }
+                        } else {
                             resolve({ status: res.statusCode, data: body, headers: res.headers });
                         }
                     }

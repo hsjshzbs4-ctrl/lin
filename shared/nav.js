@@ -73,10 +73,6 @@ function initNav() {
     });
     if (winClose) winClose.addEventListener('click', function () { window.app.closeWindow(); });
 
-    // 未登录重定向
-    if (current !== 'login' && current !== 'user' && !isLoggedIn()) {
-        window.location.href = getPagePrefix() + 'login.html';
-    }
 }
 
 function getCurrentPage() {

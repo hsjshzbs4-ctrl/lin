@@ -98,3 +98,98 @@ function showToast(message, durationMs) {
     document.body.appendChild(toast);
     setTimeout(function () { toast.remove(); }, durationMs || 3000);
 }
+
+// ==================== 通用影视卡片构建（首页/电视剧/电影/动漫共享） ====================
+
+var CARD_COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#1abc9c', '#e91e63'];
+
+/**
+ * 构建单个影视卡片 HTML
+ * @param {Object} v - { name, image, rating, remarks }
+ * @returns {string} HTML 字符串
+ */
+function buildCard(v) {
+    var initial = (v.name || '影').charAt(0);
+    var colorIdx = 0;
+    for (var ci = 0; ci < (v.name || '').length; ci++) { colorIdx += (v.name || '').charCodeAt(ci); }
+    var bgColor = CARD_COLORS[colorIdx % CARD_COLORS.length];
+    var imageHtml = v.image
+        ? '<img class="poster-img" src="' + escAttr(v.image) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+          '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>'
+        : '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>';
+    return '<div class="poster-card" data-name="' + escAttr(v.name || '') + '">' +
+        imageHtml +
+        '<div class="poster-title">' + escHtml(v.name || '') + '</div>' +
+        '<div class="poster-meta">' + (v.rating ? '⭐' + (typeof v.rating === 'number' ? v.rating.toFixed(1) : v.rating) : '') +
+        (v.remarks ? ' · ' + escHtml(v.remarks) : '') + '</div></div>';
+}
+
+/**
+ * 增量补充海报（不替换 DOM，避免闪烁）
+ * @param {HTMLElement} row - 卡片行元素，需挂载 _localItems
+ * @param {Array} onlineVideos - 在线视频列表
+ */
+function mergeLocalAndOnline(row, onlineVideos) {
+    if (!row || !row._localItems) return;
+
+    var localItems = row._localItems;
+    onlineVideos = onlineVideos || [];
+
+    var posterMap = {};
+    for (var li = 0; li < localItems.length; li++) {
+        var ln = (localItems[li].name || '').replace(/\s+/g, '');
+        if (localItems[li].image && !posterMap[ln]) posterMap[ln] = localItems[li].image;
+    }
+    for (var oi = 0; oi < onlineVideos.length; oi++) {
+        var on = (onlineVideos[oi].name || '').replace(/\s+/g, '');
+        if (onlineVideos[oi].image && !posterMap[on]) posterMap[on] = onlineVideos[oi].image;
+    }
+
+    var cards = row.querySelectorAll('.poster-card');
+    for (var c = 0; c < cards.length; c++) {
+        var card = cards[c];
+        var cardName = (card.getAttribute('data-name') || '').replace(/\s+/g, '');
+        var img = card.querySelector('img.poster-img');
+        var placeholder = card.querySelector('.poster-placeholder');
+
+        if (img && img.style.display !== 'none' && img.src && img.src.length > 5) continue;
+
+        var posterUrl = posterMap[cardName];
+        if (posterUrl && posterUrl.indexOf('http') === 0) {
+            if (img) {
+                img.src = posterUrl;
+                img.style.display = '';
+                if (placeholder) placeholder.style.display = 'none';
+            } else if (placeholder) {
+                var newImg = document.createElement('img');
+                newImg.className = 'poster-img';
+                newImg.src = posterUrl;
+                newImg.loading = 'lazy';
+                newImg.onerror = function () { this.style.display = 'none'; if (this.nextElementSibling) this.nextElementSibling.style.display = 'flex'; };
+                card.insertBefore(newImg, card.firstChild);
+            }
+        }
+    }
+}
+
+/**
+ * 绑定卡片点击 → 跳转播放页
+ * @param {HTMLElement} el - 包含 .poster-card 的容器
+ */
+function bindCardClicks(el) {
+    el.querySelectorAll('.poster-card').forEach(function (c) {
+        c.addEventListener('click', function () {
+            window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(this.getAttribute('data-name'));
+        });
+    });
+}
+
+// HTML/属性转义
+function escHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escAttr(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}

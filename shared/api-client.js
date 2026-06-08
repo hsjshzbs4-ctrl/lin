@@ -296,7 +296,7 @@ function extractEpNumber(label) {
 /**
  * 从第一个可用站点获取数据
  */
-async function getFromFirstSite(fn) {
+async function getFromFirstSite(fn, expectArray) {
     for (var i = 0; i < SITES.length; i++) {
         try {
             var result = await fn(SITES[i]);
@@ -307,7 +307,7 @@ async function getFromFirstSite(fn) {
             // 尝试下一个
         }
     }
-    return { site: null, data: Array.isArray(fn) ? [] : null };
+    return { site: null, data: expectArray ? [] : null };
 }
 
 module.exports = {

@@ -9,10 +9,10 @@ var rateLimiters = {};
 
 function rateLimitedInvoke(channel, maxCallsPerSec) {
     if (!rateLimiters[channel]) {
-        rateLimiters[channel] = { count: 0, resetAt: Date.now() + 1000 };
+        rateLimiters[channel] = { count: 0, resetAt: performance.now() + 1000 };
     }
     var limiter = rateLimiters[channel];
-    var now = Date.now();
+    var now = performance.now();
     if (now > limiter.resetAt) {
         limiter.count = 0;
         limiter.resetAt = now + 1000;
@@ -132,9 +132,12 @@ contextBridge.exposeInMainWorld('app', {
     },
 
     // ==================== 事件监听 ====================
-    /** @param {Function} callback */
+    /** @param {Function} callback @returns {Function} 返回取消监听函数 */
     onAppError: function (callback) {
-        ipcRenderer.on('app-error', function (event, data) { callback(data); });
+        function handler(event, data) { callback(data); }
+        ipcRenderer.on('app-error', handler);
+        // 返回取消订阅函数，防止监听器泄漏
+        return function () { ipcRenderer.removeListener('app-error', handler); };
     },
 
     // ==================== 年份目录 ====================
@@ -168,6 +171,12 @@ contextBridge.exposeInMainWorld('app', {
     batchFetchPosters: function () { return ipcRenderer.invoke('batch-fetch-posters'); },
     /** @returns {Promise<void>} */
     stopPosterFetch: function () { return ipcRenderer.invoke('stop-poster-fetch'); },
+    /** @param {string} type @param {string} sub @returns {Promise<Array>} */
+    getCatalogWithPosters: function (type, sub) { return ipcRenderer.invoke('get-catalog-with-posters', type, sub); },
+    /** @param {boolean} dryRun @returns {Promise<{cleaned, suspected}>} */
+    cleanCorruptedPosters: function (dryRun) { return ipcRenderer.invoke('clean-corrupted-posters', dryRun || false); },
+    /** @param {string} type @returns {Promise<{fetched, total}>} */
+    refetchTypePosters: function (type) { return ipcRenderer.invoke('refetch-type-posters', type); },
 
     // ==================== 窗口控制 ====================
     minimizeWindow: function () { ipcRenderer.invoke('win-minimize'); },

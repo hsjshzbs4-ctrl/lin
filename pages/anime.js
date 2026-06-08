@@ -82,7 +82,7 @@
                 var row = document.getElementById(rowId);
                 if (row) {
                     row.innerHTML = d.videos.slice(0, 12).map(buildCard).join('');
-                    bindClicks(row);
+                    bindCardClicks(row);
                 }
             }
         }).catch(function () {});
@@ -95,33 +95,7 @@
             return;
         }
         row.innerHTML = items.map(buildCard).join('');
-        bindClicks(row);
-    }
-
-    function buildCard(v) {
-        var initial = (v.name || '动').charAt(0);
-        var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
-        var colorIdx = 0;
-        for (var ci = 0; ci < (v.name || '').length; ci++) { colorIdx += (v.name || '').charCodeAt(ci); }
-        var bgColor = colors[colorIdx % colors.length];
-        var imageHtml = v.image
-            ? '<img class="poster-img" src="' + v.image + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
-              '<div class="poster-placeholder" style="display:none;background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>'
-            : '<div class="poster-placeholder" style="background:' + bgColor + ';font-size:40px;font-weight:700;color:#fff;">' + initial + '</div>';
-        return '<div class="poster-card" data-name="' + (v.name || '') + '">' +
-            imageHtml +
-            '<div class="poster-title">' + (v.name || '') + '</div>' +
-            '<div class="poster-meta">' +
-            (v.rating ? '⭐' + (typeof v.rating === 'number' ? v.rating.toFixed(1) : v.rating) + ' ' : '') +
-            (v.status || v.year || '') + '</div></div>';
-    }
-
-    function bindClicks(el) {
-        el.querySelectorAll('.poster-card').forEach(function (c) {
-            c.addEventListener('click', function () {
-                window.location.href = getPagePrefix() + 'play.html?name=' + encodeURIComponent(this.getAttribute('data-name'));
-            });
-        });
+        bindCardClicks(row);
     }
 
     init();

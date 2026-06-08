@@ -4,26 +4,20 @@
 
     function init() {
         initNav(); setActiveNav('user');
-        if (!isLoggedIn()) { window.location.href = getPagePrefix() + 'login.html'; return; }
 
-        var user = getCurrentUser();
         var main = document.getElementById('mainContent');
         if (!main) return;
 
         main.innerHTML =
             '<div style="display:flex;align-items:center;gap:16px;padding:20px 0 16px;">' +
             '<div style="width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>' +
-            '<div><h2 style="color:#fff;margin:0;">' + (user ? user.username : '') + '</h2>' +
-            '<div style="font-size:12px;color:#888;">上次登录: ' + (user ? new Date(user.lastLogin).toLocaleString('zh-CN') : '') + '</div></div>' +
-            '<button id="logoutBtn" style="padding:4px 16px;background:transparent;color:#f66;border:1px solid #f66;border-radius:4px;cursor:pointer;font-size:12px;">退出登录</button>' +
+            '<div><h2 style="color:#fff;margin:0;">本地用户</h2>' +
+            '<div style="font-size:12px;color:#888;">观影数据存储在本机</div></div>' +
             '</div>' +
-            '<div style="font-size:11px;color:#555;margin-bottom:20px;">⚠ 超过30天未登录将清除账号数据</div>' +
             '<div class="scroll-row-header"><span class="scroll-row-title">🕐 观看历史</span></div>' +
             '<div id="historyList"></div>' +
             '<div class="scroll-row-header" style="margin-top:24px;"><span class="scroll-row-title">⭐ 我的收藏</span></div>' +
             '<div id="favList"></div>';
-
-        document.getElementById('logoutBtn').addEventListener('click', logout);
 
         renderHistory();
         renderFavorites();

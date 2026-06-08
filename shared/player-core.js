@@ -84,11 +84,15 @@ function createHlsPlayer(container, m3u8Url, options) {
             });
         },
         onReady: function (callback) {
+            var fired = false;
+            function fireOnce() {
+                if (!fired) { fired = true; callback(); }
+            }
             hls.on(Hls.Events.MANIFEST_PARSED, function () {
-                callback();
+                fireOnce();
             });
             video.addEventListener('loadedmetadata', function () {
-                callback();
+                fireOnce();
             });
         }
     };

@@ -1,11 +1,11 @@
 {
-  "lastUpdated": "2026-06-05T12:23:48.998Z",
-  "totalShows": 38,
+  "lastUpdated": "2026-06-08T02:07:03.335Z",
+  "totalShows": 200,
   "recentUpdates": [
     {
-      "id": 166630,
-      "name": "爱情同课程3",
-      "image": "https://img.guangsuimage.com/cover/08a8763625fd0e43f1600b99fe7a99ea.jpg",
+      "id": 166752,
+      "name": "新进职员姜会长",
+      "image": "https://img.guangsuimage.com/cover/dfa128261ad5e926e8df1ff6e40c7481.jpg",
       "genres": [
         "韩剧"
       ],
@@ -13,69 +13,139 @@
       "year": "2026",
       "remarks": "第4集",
       "typeName": "韩剧",
-      "updateTime": "2026-06-05 20:22:05",
+      "updateTime": "2026-06-08 10:06:02",
       "siteName": "光速资源"
     },
     {
-      "id": 130742,
-      "name": "惠 s CLUB-郑秀彬",
-      "image": "https://img.guangsuimage.com/cover/127f12c937b4baf0a8922eb1384391cf.jpg",
+      "id": 162394,
+      "name": "幽灵音乐会：遗失的歌曲",
+      "image": "https://img.guangsuimage.com/cover/7702a923358c66e2d5a1ad2c14497842.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:44:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162396,
+      "name": "茉莉花酱的好感度正在崩坏",
+      "image": "https://img.guangsuimage.com/cover/726a4e050db88e408d3bdab665222123.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第8集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:42:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162395,
+      "name": "淫狱团地",
+      "image": "https://img.guangsuimage.com/cover/98fc59b03fd6c485d07840715e283f16.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:42:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166388,
+      "name": "监狱星级餐厅",
+      "image": "https://img.guangsuimage.com/cover/8511e17e153877fecd5a9a4ea8eb0969.jpg",
+      "genres": [
+        "日剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第3集",
+      "typeName": "日剧",
+      "updateTime": "2026-06-08 03:24:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167199,
+      "name": "寻她 普通话版",
+      "image": "https://img.guangsuimage.com/cover/33ce538f76f7a4060a93caa7bfd6c8c3.jpg",
+      "genres": [
+        "剧情片"
+      ],
+      "rating": null,
+      "year": "2023",
+      "remarks": "正片",
+      "typeName": "剧情片",
+      "updateTime": "2026-06-08 03:12:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167204,
+      "name": "寻她（粤语版）",
+      "image": "https://img.guangsuimage.com/cover/b90101d27b2872f58a9af07bad671b49.jpg",
+      "genres": [
+        "剧情片"
+      ],
+      "rating": null,
+      "year": "2023",
+      "remarks": "正片",
+      "typeName": "剧情片",
+      "updateTime": "2026-06-08 00:32:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167203,
+      "name": "租爱实验室",
+      "image": "https://img.guangsuimage.com/cover/ffd101f5d1abd76d65aeeb4ab4f5d755.jpg",
+      "genres": [
+        "泰剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第4集完结",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-08 00:10:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 163093,
+      "name": "黑猫和魔女的课堂",
+      "image": "https://img.guangsuimage.com/cover/6a71825dbf6d876764b845e0fd664e0b.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第9集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 00:08:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 125319,
+      "name": "拜托了冰箱 第二季",
+      "image": "https://img.guangsuimage.com/cover/d90185103e3e122d26c0d4b836d67911.jpg",
       "genres": [
         "综艺"
       ],
       "rating": null,
       "year": "2024",
-      "remarks": "李彩领篇",
+      "remarks": "第74期",
       "typeName": "综艺",
-      "updateTime": "2026-06-05 20:22:03",
+      "updateTime": "2026-06-08 00:00:03",
       "siteName": "光速资源"
     },
     {
-      "id": 167070,
-      "name": "果宝特攻 第三季",
-      "image": "https://img.guangsuimage.com/cover/e53a549ff729e9e4473ce4ed383b9e76.jpg",
-      "genres": [
-        "动漫"
-      ],
-      "rating": 8.9,
-      "year": "2014",
-      "remarks": "第52集完结",
-      "typeName": "动漫",
-      "updateTime": "2026-06-05 20:22:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 99519,
-      "name": "斗罗大陆II绝世唐门",
-      "image": "https://img.guangsuimage.com/cover/4b34871ca5e89bdd680aa05db5e398ed.jpg",
-      "genres": [
-        "动漫"
-      ],
-      "rating": null,
-      "year": "2023",
-      "remarks": "第156集",
-      "typeName": "动漫",
-      "updateTime": "2026-06-05 20:10:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166858,
-      "name": "翘楚",
-      "image": "https://img.guangsuimage.com/cover/7dda04e2fa919dcbaaa8c916f52ba9f9.jpg",
-      "genres": [
-        "大陆剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第09集",
-      "typeName": "大陆剧",
-      "updateTime": "2026-06-05 20:08:06",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 167071,
-      "name": "雪地上的罪行",
-      "image": "https://img.guangsuimage.com/cover/c062a1dfbbf613834643fecf993c53fe.jpg",
+      "id": 167202,
+      "name": "特工蹦擦擦",
+      "image": "https://img.guangsuimage.com/cover/b52fba25a5e369a01857d2e099510b3b.jpg",
       "genres": [
         "喜剧片"
       ],
@@ -83,459 +153,417 @@
       "year": "2026",
       "remarks": "正片",
       "typeName": "喜剧片",
-      "updateTime": "2026-06-05 20:06:02",
+      "updateTime": "2026-06-07 23:40:04",
       "siteName": "光速资源"
     },
     {
-      "id": 57241,
-      "name": "斗罗大陆2：绝世唐门",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20240618-1/3b735b915faa7d24daebf156bae1cd69.jpg",
+      "id": 165878,
+      "name": "我的爷爷是耽美作家",
+      "image": "https://img.guangsuimage.com/cover/47f0bed2c5488397bbd4e1e930e7fa1d.jpg",
       "genres": [
-        "国产动漫"
+        "泰剧"
       ],
-      "rating": 6.4,
-      "year": "2023",
-      "remarks": "更新至156集",
-      "typeName": "国产动漫",
-      "updateTime": "2026-06-05 19:51:22",
-      "siteName": "360资源"
+      "rating": null,
+      "year": "2026",
+      "remarks": "第8集",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-07 23:26:04",
+      "siteName": "光速资源"
     },
     {
-      "id": 98726,
-      "name": "谜印女子",
-      "image": "https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2932557939.webp",
+      "id": 164890,
+      "name": "宿敌恋人",
+      "image": "https://img.guangsuimage.com/cover/2e90712a9832240992b94ec34d575c0c.jpg",
       "genres": [
-        "悬疑片"
+        "泰剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第6集",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-07 23:24:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167201,
+      "name": "狙击7队",
+      "image": "https://img.guangsuimage.com/cover/84962ccc5c85ff17356038460051043a.jpg",
+      "genres": [
+        "动作片"
       ],
       "rating": null,
       "year": "2026",
       "remarks": "正片",
-      "typeName": "悬疑片",
-      "updateTime": "2026-06-05 19:50:54",
-      "siteName": "360资源"
-    },
-    {
-      "id": 167069,
-      "name": "铁拳教育",
-      "image": "https://img.guangsuimage.com/cover/4ae07c5784b22b90843e98c6406f81c7.jpg",
-      "genres": [
-        "韩剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第4集",
-      "typeName": "韩剧",
-      "updateTime": "2026-06-05 19:48:03",
+      "typeName": "动作片",
+      "updateTime": "2026-06-07 23:20:03",
       "siteName": "光速资源"
     },
     {
-      "id": 125196,
-      "name": "出家门的大声",
-      "image": "https://img.guangsuimage.com/cover/36b9eab582c83b7595bb273763ea2e6e.jpg",
-      "genres": [
-        "综艺"
-      ],
-      "rating": null,
-      "year": "2024",
-      "remarks": "LISA篇",
-      "typeName": "综艺",
-      "updateTime": "2026-06-05 19:44:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 98206,
-      "name": "犯罪心理：演变第十九季",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260528-1/6a67d6f3340435fe22bf0aa538a188e9.webp",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至03集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-05 19:23:23",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98725,
-      "name": "神圣喜剧",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260605-1/98802b08ccc932bd17453d1ccee7e4eb.webp",
-      "genres": [
-        "剧情片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "剧情片",
-      "updateTime": "2026-06-05 19:17:53",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98724,
-      "name": "同事以上，恋人未满",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260605-1/aeecebea78b53a2d24dab2a88bda6ada.webp",
-      "genres": [
-        "喜剧片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "喜剧片",
-      "updateTime": "2026-06-05 19:16:17",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98723,
-      "name": "金鸡一朵云",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260605-1/4c28a1ad32f03e32c771b7ca67fff5b1.webp",
-      "genres": [
-        "剧情片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "剧情片",
-      "updateTime": "2026-06-05 18:57:20",
-      "siteName": "360资源"
-    },
-    {
-      "id": 96842,
-      "name": "极地恶灵第三季",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260508-1/d3e16ba3aa746f4f177c0cc6ab1131e3.webp",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至05集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-05 18:55:44",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98265,
-      "name": "星城",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260529-1/496a594d5205733c703a10ed0acc6fc5.webp",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至03集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-05 18:55:25",
-      "siteName": "360资源"
-    },
-    {
-      "id": 97406,
-      "name": "对手第二季",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260516-1/05c0d030b4c10fc8c203dd76b7accaa9.webp",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至06集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-05 18:49:27",
-      "siteName": "360资源"
-    },
-    {
-      "id": 94459,
-      "name": "灰原君的青春二周目",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260403-1/4487ea97758422c6502d88cd1d72e4e5.webp",
-      "genres": [
-        "日韩动漫"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至10集",
-      "typeName": "日韩动漫",
-      "updateTime": "2026-06-05 18:46:55",
-      "siteName": "360资源"
-    },
-    {
-      "id": 97840,
-      "name": "这是我的西游第二季",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260523-1/87a70364551632aa36f05f3edb407912.webp",
-      "genres": [
-        "大陆综艺"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至20260605期试炼场",
-      "typeName": "大陆综艺",
-      "updateTime": "2026-06-05 18:46:34",
-      "siteName": "360资源"
-    },
-    {
-      "id": 95926,
-      "name": "致敬之夜",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260424-1/509c4415053384a4ba411aab9807665c.jpg",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至07集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-06-05 18:46:13",
-      "siteName": "360资源"
-    },
-    {
-      "id": 94462,
-      "name": "露奈之殇",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260403-1/c7be72b43ecd78cfe16a135729b45aed.webp",
-      "genres": [
-        "日本剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至10集",
-      "typeName": "日本剧",
-      "updateTime": "2026-06-05 18:45:47",
-      "siteName": "360资源"
-    },
-    {
-      "id": 94392,
-      "name": "鬼女之家",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260402-1/1a2adc78cffcfc9b31e2d98f690c2559.webp",
-      "genres": [
-        "日本剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全10集",
-      "typeName": "日本剧",
-      "updateTime": "2026-06-05 18:45:24",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98722,
-      "name": "白色花果",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260605-1/d9e8371f61ea7a2ced17fcf6b16ed67d.webp",
-      "genres": [
-        "剧情片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "剧情片",
-      "updateTime": "2026-06-05 18:44:27",
-      "siteName": "360资源"
-    },
-    {
-      "id": 164696,
-      "name": "TXT的育儿日记",
-      "image": "https://img.guangsuimage.com/cover/a7a6f365a5a569a14a4c76ddc6ec6f60.jpg",
-      "genres": [
-        "综艺"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第7期",
-      "typeName": "综艺",
-      "updateTime": "2026-06-05 18:42:05",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 94983,
-      "name": "恶之华2026",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260410-1/1198edd8a3d6511f7de150167faf95b5.webp",
-      "genres": [
-        "日本剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至09集",
-      "typeName": "日本剧",
-      "updateTime": "2026-06-05 18:35:23",
-      "siteName": "360资源"
-    },
-    {
-      "id": 167068,
-      "name": "你当我是弃婿，我反手重掌天河",
-      "image": "https://img.guangsuimage.com/cover/c441d43bb1f0afae36f76063c4d19392.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 18:34:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 167067,
-      "name": "妖魔当道，我在乱世以香火封神",
-      "image": "https://img.guangsuimage.com/cover/01f34dfe5d0c4e5aa25d00beea480eab.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 18:34:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 167066,
-      "name": "玄幻：上交机缘，万倍补偿",
-      "image": "https://img.guangsuimage.com/cover/7441b20d4fb23b3d4e0549b7de236a23.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 18:30:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 108040,
-      "name": "从今天开始当城主 动态漫画 第二季",
-      "image": "https://img.guangsuimage.com/cover/e660ad2ec14a37753326e8f6487ea2dc.jpg",
+      "id": 161901,
+      "name": "女仆小姐的贪吃日常",
+      "image": "https://img.guangsuimage.com/cover/1405b92bd2d27ad3ee55a596b034a7d3.jpg",
       "genres": [
         "动漫"
-      ],
-      "rating": null,
-      "year": "2024",
-      "remarks": "第172集",
-      "typeName": "动漫",
-      "updateTime": "2026-06-05 18:20:04",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 96554,
-      "name": "逆天邪神 第二季",
-      "image": "https://img.guangsuimage.com/cover/9d1cedfbd54ff2444c04f3730c562b75.jpg",
-      "genres": [
-        "动漫"
-      ],
-      "rating": 6.8,
-      "year": "2021",
-      "remarks": "第374集",
-      "typeName": "动漫",
-      "updateTime": "2026-06-05 18:20:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166896,
-      "name": "灵魂摆渡·十年",
-      "image": "https://img.guangsuimage.com/cover/b9e3838697233778ccae1bbca00ae4de.jpg",
-      "genres": [
-        "大陆剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第16集",
-      "typeName": "大陆剧",
-      "updateTime": "2026-06-05 18:18:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 167065,
-      "name": "回档少年时",
-      "image": "https://img.guangsuimage.com/cover/585b4065a080ca349c9235e76615f023.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 17:58:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 161486,
-      "name": "爱在连理里",
-      "image": "https://img.guangsuimage.com/cover/3221bb921d2a64015c56cecc9799e417.jpg",
-      "genres": [
-        "韩剧"
       ],
       "rating": null,
       "year": "2026",
       "remarks": "第11集",
-      "typeName": "韩剧",
-      "updateTime": "2026-06-05 17:26:05",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:08",
       "siteName": "光速资源"
     },
     {
-      "id": 167064,
-      "name": "与你同梦，宿命为婚",
-      "image": "https://img.guangsuimage.com/cover/1097134a40721733064a1bc713247e8c.jpg",
+      "id": 162367,
+      "name": "钻石王牌第四季",
+      "image": "https://img.guangsuimage.com/cover/1cb0eb972948f13f49f72048ae5a740d.jpg",
       "genres": [
-        "短剧"
+        "动漫"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 17:14:02",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:07",
       "siteName": "光速资源"
     },
     {
-      "id": 167063,
-      "name": "让你卧底，你怎么还卧成大哥了",
-      "image": "https://img.guangsuimage.com/cover/df475127cceb05a18c1441c7d00dd661.jpg",
+      "id": 163024,
+      "name": "夜樱家的大作战第二季",
+      "image": "https://img.guangsuimage.com/cover/1c3e0c50f5fc2c8da3442b8beb2de88e.jpg",
       "genres": [
-        "短剧"
+        "动漫"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 17:14:02",
+      "remarks": "第9集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:05",
       "siteName": "光速资源"
     },
     {
-      "id": 167062,
-      "name": "伪灵根当天灵根修成仙！很合理吧",
-      "image": "https://img.guangsuimage.com/cover/3369fb10f947099c05887b1824e6aed3.jpg",
+      "id": 162392,
+      "name": "魔法姐妹露露与莉莉",
+      "image": "https://img.guangsuimage.com/cover/00a9849ddb1168ffca2d599d316a7b19.jpg",
       "genres": [
-        "短剧"
+        "动漫"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-06-05 17:12:02",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:04",
       "siteName": "光速资源"
     },
     {
-      "id": 98721,
-      "name": "主母重生，气运清零这家人",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260605-1/e26dfa6d71c2c5a57fe8103cb948d5e2.jpg",
+      "id": 162681,
+      "name": "杖与剑的魔剑谭第二季",
+      "image": "https://img.guangsuimage.com/cover/0099443c6f86971aa64cce32748bec99.jpg",
       "genres": [
-        "爽文短剧"
+        "动漫"
       ],
       "rating": null,
       "year": "2026",
-      "remarks": "全79集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-06-05 15:06:35",
-      "siteName": "360资源"
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:03",
+      "siteName": "光速资源"
     },
     {
-      "id": 74294,
-      "name": "娱乐百分百",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20250627-1/a03420f5b91f36a952d48cd724f1381b.jpg",
+      "id": 68910,
+      "name": "无名女尸",
+      "image": "https://img.guangsuimage.com/cover/bb8fbba83e94ed1b810468317bf9d286.jpg",
       "genres": [
-        "港台综艺"
+        "恐怖片"
       ],
-      "rating": 7.9,
-      "year": "2025",
-      "remarks": "更新至20260604期",
-      "typeName": "港台综艺",
-      "updateTime": "2026-06-05 14:42:26",
-      "siteName": "360资源"
+      "rating": 7.6,
+      "year": "2016",
+      "remarks": "正片",
+      "typeName": "恐怖片",
+      "updateTime": "2026-06-07 22:54:05",
+      "siteName": "光速资源"
     }
   ],
   "hotShows": [
+    {
+      "id": 166752,
+      "name": "新进职员姜会长",
+      "image": "https://img.guangsuimage.com/cover/dfa128261ad5e926e8df1ff6e40c7481.jpg",
+      "genres": [
+        "韩剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第4集",
+      "typeName": "韩剧",
+      "updateTime": "2026-06-08 10:06:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162394,
+      "name": "幽灵音乐会：遗失的歌曲",
+      "image": "https://img.guangsuimage.com/cover/7702a923358c66e2d5a1ad2c14497842.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:44:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162396,
+      "name": "茉莉花酱的好感度正在崩坏",
+      "image": "https://img.guangsuimage.com/cover/726a4e050db88e408d3bdab665222123.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第8集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:42:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162395,
+      "name": "淫狱团地",
+      "image": "https://img.guangsuimage.com/cover/98fc59b03fd6c485d07840715e283f16.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 09:42:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 166388,
+      "name": "监狱星级餐厅",
+      "image": "https://img.guangsuimage.com/cover/8511e17e153877fecd5a9a4ea8eb0969.jpg",
+      "genres": [
+        "日剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第3集",
+      "typeName": "日剧",
+      "updateTime": "2026-06-08 03:24:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167199,
+      "name": "寻她 普通话版",
+      "image": "https://img.guangsuimage.com/cover/33ce538f76f7a4060a93caa7bfd6c8c3.jpg",
+      "genres": [
+        "剧情片"
+      ],
+      "rating": null,
+      "year": "2023",
+      "remarks": "正片",
+      "typeName": "剧情片",
+      "updateTime": "2026-06-08 03:12:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167204,
+      "name": "寻她（粤语版）",
+      "image": "https://img.guangsuimage.com/cover/b90101d27b2872f58a9af07bad671b49.jpg",
+      "genres": [
+        "剧情片"
+      ],
+      "rating": null,
+      "year": "2023",
+      "remarks": "正片",
+      "typeName": "剧情片",
+      "updateTime": "2026-06-08 00:32:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167203,
+      "name": "租爱实验室",
+      "image": "https://img.guangsuimage.com/cover/ffd101f5d1abd76d65aeeb4ab4f5d755.jpg",
+      "genres": [
+        "泰剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第4集完结",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-08 00:10:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 163093,
+      "name": "黑猫和魔女的课堂",
+      "image": "https://img.guangsuimage.com/cover/6a71825dbf6d876764b845e0fd664e0b.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第9集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-08 00:08:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 125319,
+      "name": "拜托了冰箱 第二季",
+      "image": "https://img.guangsuimage.com/cover/d90185103e3e122d26c0d4b836d67911.jpg",
+      "genres": [
+        "综艺"
+      ],
+      "rating": null,
+      "year": "2024",
+      "remarks": "第74期",
+      "typeName": "综艺",
+      "updateTime": "2026-06-08 00:00:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167202,
+      "name": "特工蹦擦擦",
+      "image": "https://img.guangsuimage.com/cover/b52fba25a5e369a01857d2e099510b3b.jpg",
+      "genres": [
+        "喜剧片"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "正片",
+      "typeName": "喜剧片",
+      "updateTime": "2026-06-07 23:40:04",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 165878,
+      "name": "我的爷爷是耽美作家",
+      "image": "https://img.guangsuimage.com/cover/47f0bed2c5488397bbd4e1e930e7fa1d.jpg",
+      "genres": [
+        "泰剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第8集",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-07 23:26:04",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 164890,
+      "name": "宿敌恋人",
+      "image": "https://img.guangsuimage.com/cover/2e90712a9832240992b94ec34d575c0c.jpg",
+      "genres": [
+        "泰剧"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第6集",
+      "typeName": "泰剧",
+      "updateTime": "2026-06-07 23:24:02",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 167201,
+      "name": "狙击7队",
+      "image": "https://img.guangsuimage.com/cover/84962ccc5c85ff17356038460051043a.jpg",
+      "genres": [
+        "动作片"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "正片",
+      "typeName": "动作片",
+      "updateTime": "2026-06-07 23:20:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 161901,
+      "name": "女仆小姐的贪吃日常",
+      "image": "https://img.guangsuimage.com/cover/1405b92bd2d27ad3ee55a596b034a7d3.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第11集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:08",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162367,
+      "name": "钻石王牌第四季",
+      "image": "https://img.guangsuimage.com/cover/1cb0eb972948f13f49f72048ae5a740d.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:07",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 163024,
+      "name": "夜樱家的大作战第二季",
+      "image": "https://img.guangsuimage.com/cover/1c3e0c50f5fc2c8da3442b8beb2de88e.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第9集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:05",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162392,
+      "name": "魔法姐妹露露与莉莉",
+      "image": "https://img.guangsuimage.com/cover/00a9849ddb1168ffca2d599d316a7b19.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:04",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 162681,
+      "name": "杖与剑的魔剑谭第二季",
+      "image": "https://img.guangsuimage.com/cover/0099443c6f86971aa64cce32748bec99.jpg",
+      "genres": [
+        "动漫"
+      ],
+      "rating": null,
+      "year": "2026",
+      "remarks": "第10集",
+      "typeName": "动漫",
+      "updateTime": "2026-06-07 23:16:03",
+      "siteName": "光速资源"
+    },
+    {
+      "id": 68910,
+      "name": "无名女尸",
+      "image": "https://img.guangsuimage.com/cover/bb8fbba83e94ed1b810468317bf9d286.jpg",
+      "genres": [
+        "恐怖片"
+      ],
+      "rating": 7.6,
+      "year": "2016",
+      "remarks": "正片",
+      "typeName": "恐怖片",
+      "updateTime": "2026-06-07 22:54:05",
+      "siteName": "光速资源"
+    },
     {
       "id": 166630,
       "name": "爱情同课程3",
@@ -1080,20 +1108,6 @@
       "remarks": "更新至09集",
       "typeName": "日韩动漫",
       "updateTime": "2026-06-02 21:49:44",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98532,
-      "name": "租爱实验室",
-      "image": "https://ynztctv.com/upload/vod/20260602-1/830abf0b05519c2593982ea1a35c438a.jpg",
-      "genres": [
-        "泰国剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "更新至01集",
-      "typeName": "泰国剧",
-      "updateTime": "2026-06-02 21:44:07",
       "siteName": "360资源"
     },
     {
@@ -3069,272 +3083,6 @@
       "typeName": "爽文短剧",
       "updateTime": "2026-05-30 14:56:47",
       "siteName": "360资源"
-    },
-    {
-      "id": 98318,
-      "name": "那年烟花散尽",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/a9940d3d0ec82b88cf3c4681d0633716.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全50集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 14:53:12",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98317,
-      "name": "濒死开局，我激活怨气收集系统",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/41c98616611458c5f02ef986bd0b2afa.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全80集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 14:50:49",
-      "siteName": "360资源"
-    },
-    {
-      "id": 165712,
-      "name": "欢迎来到雷克瑟姆第五季",
-      "image": "https://img.guangsuimage.com/cover/350111cbc20830d49aa0fa9b980009aa.jpg",
-      "genres": [
-        "欧美剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第4集",
-      "typeName": "欧美剧",
-      "updateTime": "2026-05-30 14:08:07",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166296,
-      "name": "大叔再出招",
-      "image": "https://img.guangsuimage.com/cover/6a6331cd682c28bd1d95cb865c69cbdd.jpg",
-      "genres": [
-        "韩剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第3集",
-      "typeName": "韩剧",
-      "updateTime": "2026-05-30 14:08:05",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 165283,
-      "name": "你好面包店",
-      "image": "https://img.guangsuimage.com/cover/63d3a6c9689d0a310bdb33ba48a9f341.jpg",
-      "genres": [
-        "综艺"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第4期",
-      "typeName": "综艺",
-      "updateTime": "2026-05-30 14:06:11",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166723,
-      "name": "逆子，开门！你娘回来整顿家风了",
-      "image": "https://img.guangsuimage.com/cover/35bbc14f7a1f9bdb556bd3235832e073.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-05-30 14:06:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166722,
-      "name": "神豪养儿日常",
-      "image": "https://img.guangsuimage.com/cover/2023913bcd0b798e30803c3add96aa1e.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-05-30 14:06:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166721,
-      "name": "花轿一掀，侯府天翻地覆",
-      "image": "https://img.guangsuimage.com/cover/8e600ff57a4bf285444f6ccb22603f18.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-05-30 14:06:02",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 166720,
-      "name": "江少茶香四溢，每天都想上位",
-      "image": "https://img.guangsuimage.com/cover/e73562869635139c2688bf31a791bef1.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-05-30 14:00:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 98310,
-      "name": "人在泰缅交界，我能看到财富值",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/fea311f6040a45c42d3d73277fc45f25.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全73集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:58:12",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98309,
-      "name": "彩票中奖后，我看穿人性",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/ce07a7eda7ce7b2495754c56afeb801e.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全40集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:56:18",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98308,
-      "name": "肥妻的涅槃反击",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/356a77b96769d5c3c8ee02ce8d83562f.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全66集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:55:05",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98307,
-      "name": "开除我！怕你赔不起",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/eedfb7ae7e08cf7c671dfe5d146b512b.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全80集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:54:07",
-      "siteName": "360资源"
-    },
-    {
-      "id": 166719,
-      "name": "穿越时空来爱你",
-      "image": "https://img.guangsuimage.com/cover/b906977b7225989df4a009eed43a21ab.jpg",
-      "genres": [
-        "短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全集完结",
-      "typeName": "短剧",
-      "updateTime": "2026-05-30 13:54:03",
-      "siteName": "光速资源"
-    },
-    {
-      "id": 98306,
-      "name": "往返80致富我醉卧美人膝",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/e3f2fe593b656e055b8636e6bf156ec2.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全100集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:53:07",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98305,
-      "name": "为救妹妹奔赴缅国，我以千术定乾坤",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/5433cdbc3e4ef8119f31acc7abb42a9e.jpg",
-      "genres": [
-        "爽文短剧"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "全103集（合全集）",
-      "typeName": "爽文短剧",
-      "updateTime": "2026-05-30 13:51:47",
-      "siteName": "360资源"
-    },
-    {
-      "id": 89461,
-      "name": "豆腐妈妈",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260117-1/26a41dc3cb6841472512321e73963474.webp",
-      "genres": [
-        "台湾剧"
-      ],
-      "rating": 2.7,
-      "year": "2025",
-      "remarks": "更新至113集",
-      "typeName": "台湾剧",
-      "updateTime": "2026-05-30 13:50:51",
-      "siteName": "360资源"
-    },
-    {
-      "id": 98304,
-      "name": "你在山顶的那一边",
-      "image": "https://www.imgzy360.com:7788/upload/vod/20260530-1/9a0d9421c7c39f572dce5741ed636ad6.webp",
-      "genres": [
-        "剧情片"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "正片",
-      "typeName": "剧情片",
-      "updateTime": "2026-05-30 13:50:27",
-      "siteName": "360资源"
-    },
-    {
-      "id": 166718,
-      "name": "被迫成为隐藏职业 动态漫画",
-      "image": "https://img.guangsuimage.com/cover/4f893b92c235e03105d4aa587c3d8d31.jpg",
-      "genres": [
-        "动漫"
-      ],
-      "rating": null,
-      "year": "2026",
-      "remarks": "第120集已完结",
-      "typeName": "动漫",
-      "updateTime": "2026-05-30 13:50:03",
-      "siteName": "光速资源"
     }
   ],
   "categories": [
@@ -3480,6 +3228,11 @@
     }
   ],
   "updateLog": [
+    {
+      "time": "2026-06-08T02:07:03.335Z",
+      "newCount": 19,
+      "totalFetched": 20
+    },
     {
       "time": "2026-06-05T12:23:48.998Z",
       "newCount": 32,

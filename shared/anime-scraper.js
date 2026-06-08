@@ -1,6 +1,10 @@
 // anime-scraper.js - 樱花动漫爬虫
 // 职责：解析 HTML 页面，提取动漫列表/详情/剧集/m3u8
 // 来源：https://www.yinghuadongman.com.cn
+//
+// ⚠️ TODO: 与 tiantian-scraper.js 有 95%+ 代码重复（parseArticleItem, getAnimeList,
+//    getAnimeDetail, getPlayUrl 等），应抽取公共基类 anime-base.js 避免双份维护。
+//    差异仅在 BASE_URL、部分正则和详情页 HTML 结构。
 
 const { httpGet } = require('./http-client.js');
 
@@ -128,6 +132,26 @@ async function getAnimeDetail(animeId) {
                     label: altMatch[2].trim()
                 });
             }
+        }
+    }
+
+    // 兜底：更宽松的 /v/ 格式 + 任意链接文本
+    if (episodes.length === 0) {
+        var looseRegex = /<a[^>]*href=\"(\/[^"]*\/v\/[^"]+)\"[^>]*>([^<]+)<\/a>/gi;
+        var looseMatch;
+        var epNumFallback = 1;
+        while ((looseMatch = looseRegex.exec(html)) !== null) {
+            var label = looseMatch[2].trim();
+            var numMatch = label.match(/(\d+)/);
+            var numFromLabel = numMatch ? parseInt(numMatch[0], 10) : epNumFallback;
+            episodes.push({
+                url: looseMatch[1],
+                animeId: animeId,
+                season: 1,
+                number: numFromLabel,
+                label: label || ('第' + epNumFallback + '集')
+            });
+            epNumFallback++;
         }
     }
 
