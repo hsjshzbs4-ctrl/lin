@@ -16,7 +16,7 @@ test.describe('搜索和播放', function () {
             args: [APP_DIR]
         });
         page = await helpers.waitForAppWindow(electronApp);
-        await helpers.mockLogin(page);
+
     });
 
     test.afterEach(async function () {
@@ -24,18 +24,16 @@ test.describe('搜索和播放', function () {
     });
 
     test('搜索页应正确加载', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/search.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1500);
+        await page.evaluate(function() { window.location.href = 'search.html'; });
+        await page.waitForTimeout(2500);
 
         var title = await page.title();
         expect(title).toContain('搜索');
     });
 
     test('搜索页应有搜索框', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/search.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1500);
+        await page.evaluate(function() { window.location.href = 'search.html'; });
+        await page.waitForTimeout(2500);
 
         // 搜索框可能在不同位置
         var searchBoxes = page.locator('input[type="text"], input:not([type])');
@@ -45,18 +43,16 @@ test.describe('搜索和播放', function () {
 
     test('播放页应能加载', async function () {
         // 用本地文件参数打开播放页
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/play.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(2000);
+        await page.evaluate(function() { window.location.href = 'play.html'; });
+        await page.waitForTimeout(3000);
 
         var title = await page.title();
         expect(title).toContain('播放');
     });
 
     test('播放页应显示空状态提示', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/play.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(2000);
+        await page.evaluate(function() { window.location.href = 'play.html'; });
+        await page.waitForTimeout(3000);
 
         var bodyText = await page.evaluate(function () {
             return document.body.innerText;
@@ -66,18 +62,16 @@ test.describe('搜索和播放', function () {
     });
 
     test('设置页应正确加载', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/settings.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1500);
+        await page.evaluate(function() { window.location.href = 'settings.html'; });
+        await page.waitForTimeout(2500);
 
         var title = await page.title();
         expect(title).toContain('设置');
     });
 
     test('我的页面应正确加载', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/user.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1500);
+        await page.evaluate(function() { window.location.href = 'user.html'; });
+        await page.waitForTimeout(2500);
 
         var title = await page.title();
         expect(title).toContain('我的');

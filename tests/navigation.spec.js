@@ -16,11 +16,8 @@ test.describe('导航和首页', function () {
             args: [APP_DIR]
         });
         page = await helpers.waitForAppWindow(electronApp);
-        // 模拟登录后直接跳转首页
-        await helpers.mockLogin(page);
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(2000);
+        // Electron 通过 main.js 已加载 index.html，等待页面就绪
+        await page.waitForTimeout(3000);
     });
 
     test.afterEach(async function () {

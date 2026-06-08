@@ -16,7 +16,7 @@ test.describe('海报显示 — 首页/电视剧/电影', function () {
             args: [APP_DIR]
         });
         page = await helpers.waitForAppWindow(electronApp);
-        await helpers.mockLogin(page);
+
     });
 
     test.afterEach(async function () {
@@ -24,9 +24,8 @@ test.describe('海报显示 — 首页/电视剧/电影', function () {
     });
 
     test('首页应加载三个板块：TOP10 电视剧/电影/动漫', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(3000);
+        await page.evaluate(function() { window.location.href = 'index.html'; });
+        await page.waitForTimeout(4000);
 
         var bodyText = await page.evaluate(function () {
             return document.body.innerText;
@@ -37,9 +36,8 @@ test.describe('海报显示 — 首页/电视剧/电影', function () {
     });
 
     test('首页电视剧板块应有卡片（本地数据秒开）', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(4000);
+        await page.evaluate(function() { window.location.href = 'index.html'; });
+        await page.waitForTimeout(5000);
 
         var tvRow = page.locator('#tvRow');
         var cards = tvRow.locator('.poster-card');
@@ -52,9 +50,8 @@ test.describe('海报显示 — 首页/电视剧/电影', function () {
     });
 
     test('首页合并后不应全部是首字占位符', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(5000); // 等待在线合并
+        await page.evaluate(function() { window.location.href = 'index.html'; });
+        await page.waitForTimeout(6000); // 等待在线合并
 
         // 检查合并后 visible 的 placeholder 数量不应过多（大部分应有海报图）
         var visiblePlaceholders = await page.evaluate(function () {
@@ -87,7 +84,7 @@ test.describe('下载功能已关闭', function () {
             args: [APP_DIR]
         });
         page = await helpers.waitForAppWindow(electronApp);
-        await helpers.mockLogin(page);
+
     });
 
     test.afterEach(async function () {
@@ -95,9 +92,8 @@ test.describe('下载功能已关闭', function () {
     });
 
     test('播放页不应有下载按钮', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/play.html?name=' + encodeURIComponent('测试剧集'));
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(3000);
+        await page.evaluate(function() { window.location.href = 'play.html?name=' + encodeURIComponent('测试剧集'); });
+        await page.waitForTimeout(4000);
 
         var dlBtns = page.locator('.ep-dl-btn');
         var count = await dlBtns.count();
@@ -105,9 +101,8 @@ test.describe('下载功能已关闭', function () {
     });
 
     test('window.app 不应暴露下载方法', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1000);
+        await page.evaluate(function() { window.location.href = 'index.html'; });
+        await page.waitForTimeout(2000);
 
         var hasDownload = await page.evaluate(function () {
             return typeof window.app.downloadEpisode !== 'undefined';
@@ -116,9 +111,8 @@ test.describe('下载功能已关闭', function () {
     });
 
     test('window.app 不应暴露下载状态/事件方法', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/index.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(1000);
+        await page.evaluate(function() { window.location.href = 'index.html'; });
+        await page.waitForTimeout(2000);
 
         var results = await page.evaluate(function () {
             return {
@@ -143,7 +137,7 @@ test.describe('各页面正常加载', function () {
             args: [APP_DIR]
         });
         page = await helpers.waitForAppWindow(electronApp);
-        await helpers.mockLogin(page);
+
     });
 
     test.afterEach(async function () {
@@ -151,9 +145,8 @@ test.describe('各页面正常加载', function () {
     });
 
     test('电视剧页国产板块应正常加载', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/tv.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(3000);
+        await page.evaluate(function() { window.location.href = 'tv.html'; });
+        await page.waitForTimeout(4000);
 
         var bodyText = await page.evaluate(function () {
             return document.body.innerText;
@@ -162,9 +155,8 @@ test.describe('各页面正常加载', function () {
     });
 
     test('电影页应正常加载并显示海报', async function () {
-        await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/movies.html');
-        await page.waitForLoadState('domcontentloaded');
-        await page.waitForTimeout(3000);
+        await page.evaluate(function() { window.location.href = 'movies.html'; });
+        await page.waitForTimeout(4000);
 
         var imgs = page.locator('img.poster-img');
         var imgCount = await imgs.count();
@@ -178,9 +170,8 @@ test.describe('各页面正常加载', function () {
             var errors = [];
             var onError = function (err) { errors.push(err.message); };
             page.on('pageerror', onError);
-            await page.goto('file:///' + APP_DIR.replace(/\\/g, '/') + '/pages/' + pageNames[i] + '.html');
-            await page.waitForLoadState('domcontentloaded');
-            await page.waitForTimeout(2500);
+            await page.evaluate(function(url) { window.location.href = url; }, pageNames[i] + '.html');
+            await page.waitForTimeout(3500);
             page.removeListener('pageerror', onError);
             // 忽略不需要关注的非关键错误
             var criticalErrors = errors.filter(function (e) {
